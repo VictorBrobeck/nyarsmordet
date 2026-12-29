@@ -79,12 +79,12 @@ const lines: string[] = [
 ];
 for (const w of results) {
   lines.push(`## ${w.title} (\`${w.name}\`)`, '');
-  lines.push('| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 6 av 10 |');
-  lines.push('|---|---|---|---|---|---|---|---|---|---|');
+  lines.push(`| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid ${recommended} (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 6 av 10 |`);
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of w.rows) {
     const s = r.stats;
     lines.push(
-      `| ${s.players} | ${s.games} | ${s.medianSolvedRound > CAP ? `>${CAP}` : s.medianSolvedRound} | ${r.recommended} | ${pct(s.winRate[4] ?? 0)} | ${pct(s.winRate[6] ?? 0)} | ${pct(s.winRate[r.recommended] ?? 0)} | ${pct(s.winRate[CAP] ?? 0)} | ${pct(s.solvedBy[6] ?? 0)} | ${pct(r.sixOfTen)} |`,
+      `| ${s.players} | ${s.games} | ${s.medianSolvedRound > CAP ? `>${CAP}` : s.medianSolvedRound} | ${r.recommended} | ${pct(s.winRate[4] ?? 0)} | ${pct(s.winRate[6] ?? 0)} | ${pct(s.winRate[recommended] ?? 0)} | ${pct(s.winRate[r.recommended] ?? 0)} | ${pct(s.winRate[CAP] ?? 0)} | ${pct(s.solvedBy[6] ?? 0)} | ${pct(r.sixOfTen)} |`,
     );
   }
   lines.push('');
