@@ -17,14 +17,15 @@ Plan för en färdig, polerad app till nyårsfesten 31 december 2026. Spelregler
  ┌───────────────────┐  RPC     ┌──────────────────────┐  RLS/RPC  ┌──────────────────┐
  │ React-app          │────────▶│ Postgres + RLS       │◀──────────│ React-app        │
  │ motor (Web Worker) │          │ Realtime (ändringar) │──────────▶│ GameTransport    │
- │ GameTransport      │◀─────────│ Storage (selfies)    │           └──────────────────┘
+ │ GameTransport      │◀─────────│ selfies (tabell)     │           └──────────────────┘
  └───────────────────┘ Realtime  └──────────────────────┘
 ```
 
 - **Klient:** Vite + React + TypeScript som PWA (vite-plugin-pwa). Statisk, utan server-only beroenden, så den kan paketeras med Capacitor. `base: './'` och `HashRouter` gör att samma bygge fungerar på GitHub Pages, lokalt och i Capacitor.
 - **Motor (`src/engine/`):** ren TypeScript utan DOM/React, seedad PRNG. Världsoberoende: allt innehåll kommer ur världsfilen. Körs i värdens klient (i en Web Worker i fas 2 så att UI:t inte hackar; ett fall tar normalt 20–200 ms).
 - **Nätverk:** allt går via gränssnittet `GameTransport` (`src/net/transport.ts`). Två implementationer:
-  - `SupabaseTransport` (fas 2): Realtime för lobby, faser, tidslinje och röstläge; RPC för alla skrivningar.
+  - `SupabaseTransport` (klar): alla läsningar och skrivningar via RPC:er `nm_*`; Realtime Broadcast + Presence på kanalen `nm:<KOD>` signalerar bara "ändrat", klienten hämtar sedan via RPC.
+  - Val av transport (`src/net/select.ts`): Supabase om `VITE_SUPABASE_URL` och `VITE_SUPABASE_PUBLISHABLE_KEY` finns, annars lokal. `?transport=local` tvingar lokal (tester).
   - `LocalTransport` (klar): minnesbuss för Vitest och `BroadcastChannel` mellan flikar för Playwright och provspel på en dator.
 - **Tillstånd i klienten:** serverns tillstånd (spel, spelare, tidslinje) speglas från Realtime och läses aldrig från lokala kopior som sanning. Klientens egna val (vald rad, språk, utkast till tidsfönster) är lokal UI-state. Spelkoden ligger i URL:en (`#/?code=KRAN`), så en delad länk fyller i koden.
 
@@ -93,24 +94,11 @@ Rader lagras alltid som strukturerad data. `renderObservation(obs, lang)` skrive
 
 ### 4.3 Supabase-tabeller
 
-Se `supabase/migrations/0001_init.sql`. Sammanfattning:
-
-| Tabell | Innehåll | RLS |
-|---|---|---|
-| `games` | kod, värd, fas, omgång, `phase_ends_at`, `max_rounds`, häktad | läsa: medlemmar |
-| `players` | namn, språk, karaktär, sticker, klar, selfie-sökväg | läsa: medlemmar |
-| `player_secrets` | rollkort, egna rader, förberäknade tvingade kort | läsa: bara ägaren (`auth.uid()`) |
-| `game_secrets` | lösning, falska markeringar, avslöjande | ingen select-policy alls |
-| `timeline_entries` | lagda rader (strukturerade, utan metadata), ordning | läsa: medlemmar |
-| `group_window` | gruppens tidsfönster | läsa: medlemmar |
-| `votes` | röst per spelare och omgång | ingen select-policy (anonymt) |
-| `detentions` | fråga (rum, fönster) och tvingat kort | läsa: medlemmar |
-
-Alla skrivningar går via RPC:er med `security definer`: `create_game`, `join_game`, `host_seed_case`, `set_phase`, `add_line` (kopierar raden ur spelarens egen hemlighet så den inte går att förfalska), `set_window`, `cast_vote`, `vote_tally` (bara antal), `ask_detention`, `reveal_case` (bara i fasen `reveal`), `end_game` (raderar selfies och hemligheter).
+Se `supabase/migrations/20261229120000_init.sql` och `supabase/README.md` (tabellöversikt, ordning, test). Kort: `games`, `players`, `roles`, `case_secrets`, `timeline_lines`, `votes`, `detentions`, `selfies`. RLS är påslaget och tvingat på alla tabeller med en restriktiv deny-all-policy för `anon` och `authenticated`, och klientrollerna har inga tabellrättigheter. All åtkomst går via `security definer`-RPC:er (`set search_path = ''`) som kräver spelarens token eller värdens token; bara sha256-hashen av en token lagras.
 
 ### 4.4 Tvingade kort i backend
 
-Frågan är rum + tidsfönster. UI:t låter gruppen välja fönster i steg om 5 minuter inom mordfönstret ±30 min och längd 10–30 min. Värden förberäknar kort för varje (rum, start, längd, gång 1/2) per spelare och laddar upp dem i `player_secrets.forced_cards` (cirka 10 rum × 25 starter × 5 längder × 2 ≈ 2 500 små poster per spelare, komprimerat några tiotal kB). `ask_detention` hämtar exakt det kortet. Gång 2 är genererad med gång 1:s mall som använd, så en dubbelhäktning aldrig visar samma mall.
+Frågan är rum + tidsfönster. UI:t låter gruppen välja fönster i steg om 5 minuter inom mordfönstret ±30 min och längd 10–30 min. Värden förberäknar kort för varje (rum, start, längd, gång 1/2) per spelare och laddar upp dem i `roles` (`src/game/queries.ts`) (cirka 10 rum × 25 starter × 5 längder × 2 ≈ 2 500 små poster per spelare, komprimerat några tiotal kB). `ask_detention` hämtar exakt det kortet. Gång 2 är genererad med gång 1:s mall som använd, så en dubbelhäktning aldrig visar samma mall.
 
 ## 5. Branch-strategi och driftsättning
 
@@ -155,14 +143,24 @@ Rollkortet nås hela spelet via *Min roll* (ett tryck).
 
 ## 8. Säkerhet
 
-- **Hemligheter per spelare:** roll och egna rader i `player_secrets`, läsbara bara för ägaren via RLS. Lösning och falska markeringar i `game_secrets` utan select-policy; lämnas ut av `reveal_case()` först i fasen `reveal`.
+- **Hemligheter per spelare:** roll och egna rader i `roles`, lämnas bara ut till ägaren av `nm_get_role(token)`. Lösning och falska markeringar i `case_secrets`; lämnas ut av `nm_reveal` först i fasen `reveal`.
 - **Falska rader ser likadana ut:** tidslinjen innehåller bara strukturerade rader utan metadata. Personer som nämns via kännetecken lagras som kännetecken, inte som karaktärs-id, så klienten kan inte slå upp vem som avses.
-- **Anonyma röster:** `votes` saknar select-policy; `vote_tally` ger bara antal.
-- **Förfalskning:** spelare kan bara lägga rader ur sin egen lista (`add_line` kopierar från `player_secrets`), bara rösta som sig själva, och bara värden kan byta fas.
-- **Selfies:** privat bucket, sökväg `<game_id>/<player_id>.jpg`, läsbar för medlemmar via signerade URL:er, raderas av `end_game()`; spel löper ut efter 12 timmar.
+- **Anonyma röster:** `votes` lagrar en saltad hash av väljaren (förhindrar dubbelröst) och rösten, aldrig vem i läsbar form; raderna raderas när omgången räknats. Klienten ser bara hur många som röstat.
+- **Förfalskning:** spelare kan bara lägga rader ur sin egen lista (`nm_add_line` kopierar från spelarens egen roll), bara rösta som sig själva, och bara värden kan byta fas.
+- **Selfies:** komprimerad JPEG (max 512 px, cirka 60 kB) som data-URL i tabellen `selfies` via `nm_upload_selfie`, läsbar för spelare i samma spel via `nm_get_selfies`, raderas av `nm_host_end_game` och `nm_cleanup_expired` (pg_cron varje timme om tillägget finns); spel löper ut efter 12 timmar. Avvikelse mot Storage-bucket: se OPEN-QUESTIONS 31.
 - **Inmatning:** namn 1–24 tecken, kod `^[A-Z]{4}$`, språk `sv|en`, valideras både i klient och i SQL.
 - **CSP** på Pages via `<meta http-equiv>`: `default-src 'self'`; `connect-src` bara Supabase-projektets domän; inga externa typsnitt eller skript.
 - **Inga hemligheter i repot eller loggar.** `.env*` är ignorerade; `npm run generate` skriver ut lösningen och är bara ett utvecklarverktyg.
+
+## 8b. Flermobilspel utan Supabase
+
+`LocalTransport` fungerar bara mellan flikar i samma webbläsare på samma enhet (`BroadcastChannel`). För att flera mobiler ska spela utan Supabase skulle det krävas en annan tillståndsägare:
+
+- **Värdens mobil som server över WebRTC:** värden håller `LocalServer` och spelarna ansluter med datakanaler. Kräver signalering (QR-kod med SDP-erbjudande och svar fram och tillbaka, eller en liten signalserver) och STUN; i samma wifi räcker oftast värdnamn, men iOS Safari och gästnät blockerar ibland.
+- **Liten egen server i det lokala nätet** (t.ex. Node med WebSocket på en dator): `LocalServer` körs där oförändrad bakom ett WebSocket-transportlager. Kräver att alla når datorn och att sidan serveras över http i nätet (PWA-kamera kräver då https eller localhost).
+- I båda fallen gäller samma säkerhetsmodell (token per spelare, lösningen bara i avslöjandet) eftersom `LocalServer` redan implementerar reglerna.
+
+Inget av detta byggs i fas 2; Supabase är vägen för flera mobiler.
 
 ## 9. Spelmotorn i korthet
 
