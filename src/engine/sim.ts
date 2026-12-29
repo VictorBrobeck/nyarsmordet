@@ -74,7 +74,7 @@ function scheduleFor(
       if (t + 1 >= to) break;
       const next = t + 1;
       const remaining = to - next;
-      if (target) {
+      if (target && remaining <= idx.roomIds.length * STEP_MINUTES + 8) {
         const path = shortestPath(idx, cur, target, (r) => blocked(r, next));
         const hops = path ? path.length - 1 : Number.POSITIVE_INFINITY;
         if (cur === target && remaining <= 8 && !blocked(cur, next)) continue;

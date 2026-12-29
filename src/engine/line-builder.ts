@@ -85,7 +85,23 @@ export function choosePhrase(b: BuildContext, rng: Rng, within: Interval, opts: 
 }
 
 /** Sammanhängande minuter då alla personer var i samma rum. */
+const coRunCache = new WeakMap<Positions, Map<string, { room: string; from: number; to: number }[]>>();
+
 export function coRuns(b: BuildContext, people: readonly string[]): { room: string; from: number; to: number }[] {
+  let cache = coRunCache.get(b.pos);
+  if (!cache) {
+    cache = new Map();
+    coRunCache.set(b.pos, cache);
+  }
+  const key = people.join('|');
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const out = computeCoRuns(b, people);
+  cache.set(key, out);
+  return out;
+}
+
+function computeCoRuns(b: BuildContext, people: readonly string[]): { room: string; from: number; to: number }[] {
   const arrays = people.map((p) => b.pos.get(p));
   if (arrays.some((a) => !a)) return [];
   const first = arrays[0] as Int16Array;
