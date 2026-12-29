@@ -67,8 +67,17 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
   const [notice, setNotice] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const phaseRef = useRef<string | null>(null);
+  // Avslutat/raderat spel eller ogiltig session: sluta fråga servern (Lekas L3: 400 i konsolen efter avslut).
+  const stoppedRef = useRef(false);
+  const pollRef = useRef<number | null>(null);
+  const stopPolling = useCallback(() => {
+    stoppedRef.current = true;
+    if (pollRef.current !== null) window.clearInterval(pollRef.current);
+    pollRef.current = null;
+  }, []);
 
   const refresh = useCallback(async () => {
+    if (stoppedRef.current) return;
     try {
       const next = await transport.snapshot(session);
       setSnap(next);
@@ -82,14 +91,18 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
     } catch (e) {
       // Spelet borta (avslutat eller fel token) är permanent; nätfel är tillfälliga.
       if (isGameEnded(e, phaseRef.current)) {
+        stopPolling();
         forgetSession(session.code);
         setFatal(t.ended);
-      } else if (e instanceof GameError && (e.code === 'not-found' || e.code === 'forbidden')) setFatal(errorText(t, e));
-      else setNotice(errorText(t, e));
+      } else if (e instanceof GameError && (e.code === 'not-found' || e.code === 'forbidden')) {
+        stopPolling();
+        setFatal(errorText(t, e));
+      } else setNotice(errorText(t, e));
     }
-  }, [transport, session, t]);
+  }, [transport, session, t, stopPolling]);
 
   const refreshSelfies = useCallback(async () => {
+    if (stoppedRef.current) return;
     try {
       setSelfies(await transport.selfies(session));
     } catch {
@@ -105,10 +118,11 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
       (what) => void (what === 'selfies' ? refreshSelfies() : refresh()),
       (ids) => setOnline(new Set(ids)),
     );
-    const id = window.setInterval(() => void refresh(), REFRESH_MS);
+    if (!stoppedRef.current) pollRef.current = window.setInterval(() => void refresh(), REFRESH_MS);
     return () => {
       off();
-      window.clearInterval(id);
+      if (pollRef.current !== null) window.clearInterval(pollRef.current);
+      pollRef.current = null;
     };
   }, [transport, session, refresh, refreshSelfies]);
 

@@ -672,6 +672,14 @@ button:disabled {
   outline-offset: 2px;
 }
 
+.selfie-stage__sticker.is-gliding {
+  transition:
+    left 250ms var(--nm-ease),
+    top 250ms var(--nm-ease),
+    width 250ms var(--nm-ease),
+    transform 250ms var(--nm-ease);
+}
+
 .selfie-stage__sticker.is-fresh {
   animation: sticker-drop var(--nm-motion) var(--nm-ease);
 }
@@ -1047,4 +1055,12 @@ select.field {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--nm-gap);
+}
+
+/* Långa karaktärsnamn (t.ex. "Countess Viveka Stjernhielm") radbryts i stället för att klippas (Lekas L2). */
+.player-chip--large .player-chip__name,
+.player-chip--large .player-chip__sub {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
 }

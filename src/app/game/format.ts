@@ -144,3 +144,17 @@ export function buildBallot(action: BallotAction | null, target: string | null):
 export function sameBallot(a: Ballot | null, b: Ballot | null): boolean {
   return a?.action === b?.action && a?.target === b?.target;
 }
+
+/** Inledningar som upprepar kategorin, per kategori (Vizor BÖR 6: "Doft: Doft av punsch" → "Doft: punsch"). */
+const KIND_PREFIXES: Record<string, RegExp> = {
+  scent: /^(doft|lukt|smell|scent)( av| of)?\s+/i,
+  voice: /^(röst|voice)(:)?\s+/i,
+};
+
+/** Känneteckens värde utan en inledning som upprepar kategorin, som står före kolonet i galleriet. */
+export function traitValue(kind: string, label: string, kindLabel: string): string {
+  const own = new RegExp(`^${kindLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( av| of|:)?\\s+`, 'i');
+  const re = KIND_PREFIXES[kind];
+  const stripped = label.replace(own, '').replace(re ?? /^$/, '');
+  return stripped.length > 0 ? stripped : label;
+}

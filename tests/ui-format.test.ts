@@ -1,6 +1,6 @@
 // Skärmarnas hjälpfunktioner: klockor, nedräkning, filter, tidsfönster, ordning och röstval.
 import { describe, expect, it } from 'vitest';
-import { actionsFor, buildBallot, filterSlots, formatDuration, inRoom, matchesFilter, moveEntry, phaseRemaining, targetsFor, totalElapsed, windowIsRight, windowMinutes } from '../src/app/game/format';
+import { actionsFor, buildBallot, filterSlots, formatDuration, inRoom, matchesFilter, moveEntry, phaseRemaining, targetsFor, totalElapsed, traitValue, windowIsRight, windowMinutes } from '../src/app/game/format';
 import { buildWorldIndex, type World } from '../src/engine/world';
 import { DEFAULT_DURATIONS, type PublicGame, type PublicPlayer, type TimelineEntry } from '../src/game/types';
 import { STRINGS } from '../src/i18n/strings';
@@ -96,5 +96,14 @@ describe('i18n', () => {
   it('UI-texterna visar inga interna id:n', () => {
     const all = JSON.stringify(STRINGS);
     expect(all).not.toMatch(/charId|playerId|murderer_id|extra-/);
+  });
+});
+
+describe('gästgalleriets kännetecken (Vizor BÖR 6)', () => {
+  it('upprepar inte kategorin', () => {
+    expect(traitValue('scent', 'Doft av punsch', 'Doft')).toBe('punsch');
+    expect(traitValue('scent', 'Smell of camphor', 'Scent')).toBe('camphor');
+    expect(traitValue('clothing', 'Svart sammet', 'Kläder')).toBe('Svart sammet');
+    expect(traitValue('scent', 'Doft', 'Doft')).toBe('Doft');
   });
 });

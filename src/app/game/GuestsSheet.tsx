@@ -2,7 +2,7 @@
 // Lösaren antar att alla kännetecken är kända (Lekas punkt 3), så galleriet går att öppna under hela spelet.
 import { useEffect, useRef } from 'react';
 import { PlayerChip } from '../ui/PlayerChip';
-import { charName } from './format';
+import { charName, traitValue } from './format';
 import { useGame } from './GameContext';
 
 export function GuestsSheet({ onClose }: { onClose: () => void }) {
@@ -28,7 +28,7 @@ export function GuestsSheet({ onClose }: { onClose: () => void }) {
                   <ul className="plain-list guests__traits">
                     {c.traits.map((tr) => (
                       <li key={tr.id}>
-                        <span className="muted">{t.traitKind[tr.kind]}:</span> {tr.label[lang]}
+                        <span className="muted">{t.traitKind[tr.kind]}:</span> {traitValue(tr.kind, tr.label[lang], t.traitKind[tr.kind] ?? '')}
                       </li>
                     ))}
                   </ul>
