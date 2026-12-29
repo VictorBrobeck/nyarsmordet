@@ -41,7 +41,7 @@ export const DEFAULT_CONFIG: EngineConfig = {
   accompliceMinPlayers: 9,
   falseLinesMurderer: [2, 3],
   falseLinesAccomplice: 2,
-  maxAttempts: 400,
+  maxAttempts: 1000,
   innocentAmbiguousRate: 0.6,
   windowMax: 40,
 };
@@ -190,7 +190,12 @@ function makePlan(idx: WorldIndex, cfg: EngineConfig, n: number, rng: Rng): Plan
   const missingHolders = missingPool.slice(0, Math.min(rng.int(2, 3), missingPool.length));
   if (missingHolders.length < 2) fail('för få som kan se att vapnet saknas');
 
-  const decoyCands = [...(accomplice && rng.chance(0.5) ? [accomplice] : []), ...rng.shuffle(honest)];
+  // Lockbetet hinner från mordrummet (slutar M-42) till sitt alibilösa rum (från M-35).
+  const reachable = (id: string) => {
+    const z = zones.get(id);
+    return !z || (shortestPath(idx, mr, z)?.length ?? 99) - 1 <= 2;
+  };
+  const decoyCands = [...(accomplice && rng.chance(0.5) ? [accomplice] : []), ...rng.shuffle(honest)].filter(reachable);
   const decoy = decoyCands[0] as string;
   const observer = rng.pick(honest.filter((h) => h !== decoy && !noAlibi.includes(h)));
 
@@ -247,7 +252,8 @@ function commitmentsFor(idx: WorldIndex, p: Plan, rng: Rng): { commits: Map<stri
     const from = resolveTimeRef(s.window.from, idx.clock, idx.anchors);
     const to = resolveTimeRef(s.window.to, idx.clock, idx.anchors);
     if (to - from < 5 || from < 2 || to > D) continue;
-    const busy = (commits.get(id) ?? []).some((c) => from - 8 < c.to && c.from < to + 8);
+    const travel = (r: string) => Math.max(8, 2 * ((shortestPath(idx, r, s.room as string)?.length ?? 6) - 1) + 4);
+    const busy = (commits.get(id) ?? []).some((c) => from - travel(c.room) < c.to && c.from < to + travel(c.room));
     const zoned = forbidden.some((z) => z.room === s.room && from < z.to && z.from < to && !z.allowed.has(id));
     const shielded = id === p.murderer && overlaps({ from, to }, { from: M - SHIELD_BEFORE, to: M + SHIELD_AFTER });
     if (!busy && !zoned && !shielded) add(id, s.room, from, to);
@@ -384,18 +390,49 @@ export function buildAttempt(idx: WorldIndex, cfg: EngineConfig, n: number, rng:
     const sus = book.suspects.get(owner) as Set<string>;
     if (sus.size > 2) fail(`${owner} misstänker för många`);
     if (sus.size > 0) continue;
-    let added = false;
-    for (const q of rng.shuffle(p.cast.filter((c) => c !== owner))) {
-      const run = coRuns(b, [owner, 'victim', q]).find((r) => r.to <= M - 46 && r.to - r.from >= 15);
+    // Förstahand: sågs med offret tidigare på kvällen. Annars: sågs intill mordrummet en timme före mordet.
+    const nearMr = new Set(idx.adjacent.get(p.mr) ?? []);
+    const others = rng.shuffle(p.cast.filter((c) => c !== owner));
+    const candidates: (() => Draft | null)[] = [];
+    for (const q of others) {
+      const run = coRuns(b, [owner, 'victim', q]).find((r) => r.from <= M - 62 && r.to - r.from >= 16);
+      if (run) candidates.push(() => lastSeenLine(b, lr, owner, run.room, { from: run.from, to: Math.min(run.to, M - 46) }, q));
+    }
+    for (const q of others) {
+      const run = coRuns(b, [owner, q]).find((r) => nearMr.has(r.room) && r.to >= M - 70 && r.from <= M - 57 && r.to - r.from >= 16);
+      if (run) candidates.push(() => presenceLine(b, lr, owner, q, run.room, { from: run.from, to: Math.min(run.to, M - 41) }, false));
+    }
+    // Sist: ett falskt spår där någon beter sig konstigt (alltid misstänkt, men ofarligt).
+    const personHerrings = (idx.templatesByType.get('redHerring') ?? []).filter((t) => (t.requires ?? []).includes('person'));
+    for (const q of others) {
+      if (personHerrings.length === 0) break;
+      const run = coRuns(b, [owner, q]).find((r) => r.room !== p.mr && r.to - r.from >= 16 && (r.to < M - 45 || r.from > M + 35));
       if (!run) continue;
-      const d = lastSeenLine(b, lr, owner, run.room, { from: run.from, to: Math.min(run.to, M - 46) }, q);
-      if (d && !avoidGeneric(d)) {
-        put(d, 'suspicion');
-        added = true;
+      const t = rng.pick(personHerrings);
+      const props = idx.world.props;
+      const spec: HerringSpec = {
+        templateId: t.id,
+        room: run.room,
+        minute: Math.round((run.from + run.to) / 2),
+        personId: q,
+        ...((t.requires ?? []).includes('object') && props.length > 0 ? { objectId: rng.pick(props).id } : {}),
+      };
+      candidates.push(() => {
+        const x = herringLine(b, lr, owner, spec, run);
+        if (x) herrings.push(spec);
+        return x;
+      });
+    }
+    let d: Draft | null = null;
+    for (const make of candidates) {
+      const x = make();
+      if (x && !avoidGeneric(x) && suspiciousSubject(parsedDraft(b, x), idx, solution)) {
+        d = x;
         break;
       }
     }
-    if (!added) fail(`${owner} saknar startmisstanke`);
+    if (!d) fail(`${owner} saknar startmisstanke`);
+    put(d as Draft, 'suspicion');
   }
 
   // 5. Fyll upp med vardagliga rader tills alla har exakt 10.

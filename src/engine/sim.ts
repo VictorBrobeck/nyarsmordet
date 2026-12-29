@@ -78,7 +78,7 @@ function scheduleFor(
         const path = shortestPath(idx, cur, target, (r) => blocked(r, next));
         const hops = path ? path.length - 1 : Number.POSITIVE_INFINITY;
         if (cur === target && remaining <= 8 && !blocked(cur, next)) continue;
-        if (path && hops > 0 && remaining <= hops * STEP_MINUTES) {
+        if (path && hops > 0 && remaining <= hops * STEP_MINUTES + 1) {
           cur = path[1] as string;
           nextMove = next + STEP_MINUTES;
           continue;

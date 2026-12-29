@@ -2,7 +2,8 @@
    Klistra in i appens globala CSS. Typsnitt:
    https://fonts.googleapis.com/css2?family=Limelight&family=Source+Sans+3:wght@400;600;700&display=swap
    Rubrik: Limelight (art déco). Brödtext: Source Sans 3.
-   Båda har åäöÅÄÖ (kontrollerat i fontfilerna från Google Fonts). */
+   Båda har åäöÅÄÖ (kontrollerat i fontfilerna från Google Fonts).
+   Klistermärken som gäller: stickers-png/<id>.png (transparenta 512x512). SVG i stickers/ är reserv. */
 
 :root {
   color-scheme: dark;
@@ -60,6 +61,13 @@
   --kt-filmklappa: #6EA0D6;
   --kt-skylt-not-drunk: #3EAE9A;
   --kt-skylt-drama-queen: #B7C98A;
+
+  /* Extra-klistermärken, valfria, inte kännetecken. Filer: stickers-png/extra/<id>.png */
+  --kt-extra-hog-hatt-hny: #E0B040;
+  --kt-extra-partyglasogon-hny: #8E2430;
+  --kt-extra-skylt-happy-new-year: #1E3A6E;
+  --kt-extra-lappar-tunga: #E39A2B;
+  --kt-extra-lappar-lila: #6C3FA0;
 
   /* Typografi */
   --nm-font-display: "Limelight", "Source Sans 3", serif;
