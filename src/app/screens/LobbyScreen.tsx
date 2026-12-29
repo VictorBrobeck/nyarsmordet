@@ -1,6 +1,7 @@
 // Lobbyn: stor spelkod, delbar länk, de anslutna med det namn de skrev, språkval. Värden startar spelet:
 // klienten skriver fallet i en Worker, laddar upp det och släpper det sedan ur minnet (PLAN 2).
 import { useState } from 'react';
+import { DIFFICULTIES, type Difficulty } from '../../engine/types';
 import { MIN_PLAYERS } from '../../engine/world';
 import { GameShell } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
@@ -14,6 +15,7 @@ export function LobbyScreen() {
   const [generating, setGenerating] = useState(false);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const { game, players } = snap;
   const enough = players.length >= MIN_PLAYERS;
 
@@ -22,7 +24,7 @@ export function LobbyScreen() {
     setFailed(false);
     const ok = await act(async () => {
       // Paketet lever bara i den här funktionen; inget sparas i state.
-      const payload = await generateInWorker({ worldId: game.worldId, playerIds: players.map((p) => p.id) });
+      const payload = await generateInWorker({ worldId: game.worldId, playerIds: players.map((p) => p.id), difficulty });
       await transport.seedCase(session, payload);
     });
     if (!ok) setFailed(true);
@@ -63,6 +65,28 @@ export function LobbyScreen() {
       </section>
 
       <LangSwitch lang={lang} label={t.langLabel} onChange={setLang} />
+
+      {isHost ? (
+        <section className="nm-card">
+          <h2 className="section-title">{t.difficultyLabel}</h2>
+          <div role="radiogroup" aria-label={t.difficultyLabel} className="segmented">
+            {DIFFICULTIES.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="radio"
+                aria-checked={difficulty === d}
+                className="nm-choice segmented__option"
+                disabled={generating}
+                onClick={() => setDifficulty(d)}
+              >
+                {t.difficultyName[d]}
+              </button>
+            ))}
+          </div>
+          <p className="muted">{t.difficultyHint[difficulty]}</p>
+        </section>
+      ) : null}
 
       <section className="nm-card">
         <h2 className="section-title">{t.joinedCount(players.length, game.plannedPlayers)}</h2>

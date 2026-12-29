@@ -120,3 +120,21 @@ describe('Lekas granskning 29 dec', () => {
   });
 });
 
+
+describe('svårighetsnivåer', () => {
+  it('båda nivåerna klarar hårda kraven, och lätt har inga lockrader', () => {
+    for (const w of WORLDS) {
+      for (const n of [4, 7, 12]) {
+        for (let s = 0; s < 3; s++) {
+          for (const d of ['easy', 'medium'] as const) {
+            const c = gen(w, n, s, d);
+            expect(c.difficulty).toBe(d);
+            expect(checkCase(w.idx, c, DEFAULT_CONFIG).failures, `${w.name} ${n} ${s} ${d}`).toEqual([]);
+          }
+        }
+      }
+    }
+    expect(lureTarget(12, difficultyProfile('easy'))).toBe(0);
+  }, 180_000);
+});
+

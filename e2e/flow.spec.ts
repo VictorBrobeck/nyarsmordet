@@ -38,6 +38,10 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await shot(guests[0] as Page, '03-lobby-spelare');
 
   // Start: fallet skrivs i en Worker och laddas upp.
+  // Svårighet: medel är förvalt, värden kan välja lätt.
+  await expect(page.getByRole('radio', { name: 'Medel' })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('radio', { name: 'Lätt' }).click();
+  await expect(page.getByRole('radio', { name: 'Lätt' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Starta spelet' }).click();
   for (const p of all) await expect(p.getByRole('heading', { name: /Din hemliga roll|Your secret role/ })).toBeVisible({ timeout: 30_000 });
   await shot(page, '04-roll');
