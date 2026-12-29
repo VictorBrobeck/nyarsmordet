@@ -12,11 +12,20 @@ export interface TimeRef {
   anchorId?: string;
 }
 
-/** Person i en rad: som namn eller som ett av personens kännetecken. */
+/** Ett av personens kännetecken i en rad: den exakta frasen eller den vagare gruppfrasen (`broad`). */
+export interface TraitRef {
+  id: string;
+  broad?: boolean;
+}
+
+/**
+ * Person i en rad: namn (bara i sociala rader utanför mordets nyckelögonblick) eller signalement,
+ * ett eller två kännetecken. Med flera kännetecken syftar raden på den som har alla.
+ */
 export interface PersonRef {
   charId: string;
   via: 'name' | 'trait';
-  traitId?: string;
+  traits?: TraitRef[];
 }
 
 export interface Observation {
@@ -39,7 +48,11 @@ export interface Observation {
 export type ClueKind = 'lastSeen' | 'sound' | 'foundDead' | 'murdererPresence' | 'weaponMissing';
 export const CLUE_KINDS: readonly ClueKind[] = ['lastSeen', 'sound', 'foundDead', 'murdererPresence', 'weaponMissing'];
 
-export type LinePurpose = 'clue' | 'false' | 'witness' | 'decoy' | 'suspicion' | 'generic';
+/**
+ * Varför raden finns. clue/false/witness/decoy/lure/alibi är avgörande eller nära mordet och skrivs alltid
+ * med signalement; herring = röd tråd; suspicion = startmisstanke; social = namngivet möte; generic = utfyllnad.
+ */
+export type LinePurpose = 'clue' | 'false' | 'witness' | 'decoy' | 'lure' | 'alibi' | 'suspicion' | 'herring' | 'social' | 'generic';
 
 /** Hemlig metadata per rad. Lämnar aldrig värden före avslöjandet. */
 export interface LineMeta {
@@ -86,6 +99,7 @@ export interface CaseSolution {
 export interface GeneratedCase {
   seed: string;
   worldId: string;
+  difficulty: Difficulty;
   playerCount: number;
   attempts: number;
   cast: CastMember[];
@@ -97,6 +111,8 @@ export interface GeneratedCase {
   exitRoom: string;
   noAlibi: string[];
   decoys: string[];
+  /** Oskyldiga utan alibi som syns gå till/från mordrummet strax före fönstret (lockrader). */
+  lures: string[];
   /** Alla rader, 10 per spelare, sorterade per ägare och tid. */
   observations: Observation[];
   meta: Record<string, LineMeta>;
@@ -108,9 +124,15 @@ export interface GeneratedCase {
   herrings: HerringEvent[];
 }
 
+export type Difficulty = 'easy' | 'medium';
+export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium'];
+export const DEFAULT_DIFFICULTY: Difficulty = 'medium';
+
 export interface GenerateOptions {
   players: number;
   seed: string | number;
+  /** Svårighetsnivå (difficulty.ts). Standard: medium. */
+  difficulty?: Difficulty;
   config?: Partial<EngineConfig>;
 }
 

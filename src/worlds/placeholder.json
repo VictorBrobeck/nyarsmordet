@@ -37,24 +37,24 @@
   ],
   "victims": [
     {
-      "id": "director-wilhelm", "name": { "sv": "Direktör Wilhelm Gyllen", "en": "Director Wilhelm Gyllen" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "director-wilhelm", "name": { "sv": "Direktör Wilhelm Gyllen", "en": "Director Wilhelm Gyllen" }, "honorific": { "sv": "direktör", "en": "Director" }, "pronoun": { "sv": "han", "en": "he" },
       "bio": { "sv": "Värd för kvällen, rik på tändstickor och fiender.", "en": "The evening's host, rich in matches and enemies." },
       "traits": [{ "id": "gold-watch", "kind": "accessory", "label": { "sv": "Guldur med kedja", "en": "Gold watch on a chain" }, "phrase": { "sv": "någon med guldur i kedja", "en": "someone with a gold watch chain" } }]
     },
     {
-      "id": "aunt-augusta", "name": { "sv": "Moster Augusta", "en": "Aunt Augusta" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "aunt-augusta", "name": { "sv": "Moster Augusta", "en": "Aunt Augusta" }, "honorific": { "sv": "moster", "en": "Aunt" }, "pronoun": { "sv": "hon", "en": "she" },
       "bio": { "sv": "Familjens matriark, som vet allas hemligheter och skriver ner dem.", "en": "The family matriarch, who knows everyone's secrets and writes them down." },
       "traits": [{ "id": "lorgnette", "kind": "accessory", "label": { "sv": "Lornjett", "en": "Lorgnette" }, "phrase": { "sv": "någon med lornjett", "en": "someone with a lorgnette" } }]
     }
   ],
   "characters": [
     {
-      "id": "banker-ernst", "name": { "sv": "Bankir Ernst Lagerkrantz", "en": "Ernst Lagerkrantz the Banker" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "banker-ernst", "name": { "sv": "Bankir Ernst Lagerkrantz", "en": "Ernst Lagerkrantz the Banker" }, "honorific": { "sv": "bankir" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "familjens bankir", "en": "the family banker" }, "bio": { "sv": "Räknar allt, även skålar.", "en": "Counts everything, even toasts." },
       "traits": [
         { "id": "hog-hatt", "kind": "prop", "label": { "sv": "Svart hög hatt", "en": "Black top hat" }, "phrase": { "sv": "någon i hög hatt", "en": "someone in a top hat" }, "sticker": "hog-hatt", "sharedWith": ["illusionist-zander"] },
-        { "id": "pinstripe", "kind": "clothing", "label": { "sv": "Kritstrecksrandig kostym", "en": "Pinstripe suit" }, "phrase": { "sv": "någon i kritstrecksrandig kostym", "en": "someone in a pinstripe suit" } },
-        { "id": "mint", "kind": "scent", "label": { "sv": "Doft av pepparmynta", "en": "Smell of peppermint" }, "phrase": { "sv": "någon som luktade pepparmynta", "en": "someone smelling of peppermint" } }
+        { "id": "pinstripe", "kind": "clothing", "label": { "sv": "Kritstrecksrandig kostym", "en": "Pinstripe suit" }, "phrase": { "sv": "någon i kritstrecksrandig kostym", "en": "someone in a pinstripe suit" }, "broad": { "sv": "någon i mörka kläder", "en": "someone in dark clothes" } },
+        { "id": "mint", "kind": "scent", "label": { "sv": "Doft av pepparmynta", "en": "Smell of peppermint" }, "phrase": { "sv": "någon som luktade pepparmynta", "en": "someone smelling of peppermint" }, "broad": { "sv": "någon med en stark lukt jag inte kunde placera", "en": "someone with a strong smell I couldn't place" } }
       ],
       "motive": { "sv": "{victim} tänkte flytta familjens pengar till en annan bank.", "en": "{victim} planned to move the family money to another bank." },
       "secret": {
@@ -65,12 +65,12 @@
       }
     },
     {
-      "id": "illusionist-zander", "name": { "sv": "Illusionisten Zander", "en": "Zander the Illusionist" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "illusionist-zander", "name": { "sv": "Illusionisten Zander", "en": "Zander the Illusionist" }, "honorific": { "sv": "illusionisten" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "kvällens trollkarl", "en": "the evening's magician" }, "bio": { "sv": "Får saker att försvinna, främst silverskedar.", "en": "Makes things vanish, mostly silver spoons." },
       "traits": [
         { "id": "hog-hatt", "kind": "prop", "label": { "sv": "Svart hög hatt", "en": "Black top hat" }, "phrase": { "sv": "någon i hög hatt", "en": "someone in a top hat" }, "sticker": "hog-hatt", "sharedWith": ["banker-ernst"] },
-        { "id": "cape", "kind": "clothing", "label": { "sv": "Svart cape med rött foder", "en": "Black cape with red lining" }, "phrase": { "sv": "någon i svart cape", "en": "someone in a black cape" } },
-        { "id": "drawl", "kind": "voice", "label": { "sv": "Släpig scenröst", "en": "Drawling stage voice" }, "phrase": { "sv": "någon med släpig scenröst", "en": "someone with a drawling stage voice" } }
+        { "id": "cape", "kind": "clothing", "label": { "sv": "Svart cape med rött foder", "en": "Black cape with red lining" }, "phrase": { "sv": "någon i svart cape", "en": "someone in a black cape" }, "broad": { "sv": "någon i mörka kläder", "en": "someone in dark clothes" } },
+        { "id": "drawl", "kind": "voice", "label": { "sv": "Släpig scenröst", "en": "Drawling stage voice" }, "phrase": { "sv": "någon med släpig scenröst", "en": "someone with a drawling stage voice" }, "broad": { "sv": "någon med ett egendomligt sätt att tala", "en": "someone with an odd way of speaking" } }
       ],
       "motive": { "sv": "{victim} hade lovat att avslöja hur hans största trick går till.", "en": "{victim} had promised to reveal how his greatest trick works." },
       "secret": {
@@ -81,12 +81,12 @@
       }
     },
     {
-      "id": "colonel-carl", "name": { "sv": "Översten Carl Hök", "en": "Colonel Carl Hök" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "colonel-carl", "name": { "sv": "Översten Carl Hök", "en": "Colonel Carl Hök" }, "honorific": { "sv": "översten", "en": "Colonel" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "pensionerad överste", "en": "retired colonel" }, "bio": { "sv": "Berättar samma krigshistoria varje nyår.", "en": "Tells the same war story every New Year." },
       "traits": [
         { "id": "mustasch", "kind": "prop", "label": { "sv": "Mustasch", "en": "Moustache" }, "phrase": { "sv": "någon med yvig mustasch", "en": "someone with a bushy moustache" }, "sticker": "mustasch", "sharedWith": ["chef-gaston"] },
-        { "id": "medals", "kind": "accessory", "label": { "sv": "Medaljer på bröstet", "en": "Medals on his chest" }, "phrase": { "sv": "någon med klirrande medaljer", "en": "someone with jingling medals" } },
-        { "id": "bark", "kind": "voice", "label": { "sv": "Skällande kommandoröst", "en": "Barking command voice" }, "phrase": { "sv": "någon med skällande röst", "en": "someone with a barking voice" } }
+        { "id": "medals", "kind": "accessory", "label": { "sv": "Medaljer på bröstet", "en": "Medals on his chest" }, "phrase": { "sv": "någon med klirrande medaljer", "en": "someone with jingling medals" }, "broad": { "sv": "någon i något glittrande", "en": "someone in something glittering" } },
+        { "id": "bark", "kind": "voice", "label": { "sv": "Skällande kommandoröst", "en": "Barking command voice" }, "phrase": { "sv": "någon med skällande röst", "en": "someone with a barking voice" }, "broad": { "sv": "någon med kraftig röst", "en": "someone with a booming voice" } }
       ],
       "motive": { "sv": "{victim} vet att hans medaljer är köpta på auktion.", "en": "{victim} knows his medals were bought at auction." },
       "secret": {
@@ -97,12 +97,12 @@
       }
     },
     {
-      "id": "chef-gaston", "name": { "sv": "Kocken Gaston", "en": "Gaston the Chef" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "chef-gaston", "name": { "sv": "Kocken Gaston", "en": "Gaston the Chef" }, "honorific": { "sv": "kocken" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "fransk kock från Södermalm", "en": "French chef from Södermalm" }, "bio": { "sv": "Säger 'oh là là' med stark Stockholmsdialekt.", "en": "Says 'oh là là' with a broad Stockholm accent." },
       "traits": [
         { "id": "mustasch", "kind": "prop", "label": { "sv": "Mustasch", "en": "Moustache" }, "phrase": { "sv": "någon med yvig mustasch", "en": "someone with a bushy moustache" }, "sticker": "mustasch", "sharedWith": ["colonel-carl"] },
-        { "id": "apron", "kind": "clothing", "label": { "sv": "Fläckigt förkläde", "en": "Stained apron" }, "phrase": { "sv": "någon i fläckigt förkläde", "en": "someone in a stained apron" } },
-        { "id": "garlic", "kind": "scent", "label": { "sv": "Doft av vitlök", "en": "Smell of garlic" }, "phrase": { "sv": "någon som luktade vitlök", "en": "someone smelling of garlic" } }
+        { "id": "apron", "kind": "clothing", "label": { "sv": "Fläckigt förkläde", "en": "Stained apron" }, "phrase": { "sv": "någon i fläckigt förkläde", "en": "someone in a stained apron" }, "broad": { "sv": "någon i ljusa kläder", "en": "someone in light-coloured clothes" } },
+        { "id": "garlic", "kind": "scent", "label": { "sv": "Doft av vitlök", "en": "Smell of garlic" }, "phrase": { "sv": "någon som luktade vitlök", "en": "someone smelling of garlic" }, "broad": { "sv": "någon med en stark lukt jag inte kunde placera", "en": "someone with a strong smell I couldn't place" } }
       ],
       "motive": { "sv": "{victim} tänkte avskeda honom efter nyårsmiddagen.", "en": "{victim} meant to fire him after the New Year dinner." },
       "secret": {
@@ -113,12 +113,12 @@
       }
     },
     {
-      "id": "professor-ingvar", "name": { "sv": "Professor Ingvar Ljung", "en": "Professor Ingvar Ljung" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "professor-ingvar", "name": { "sv": "Professor Ingvar Ljung", "en": "Professor Ingvar Ljung" }, "honorific": { "sv": "professor", "en": "Professor" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "glömsk botaniker", "en": "absent-minded botanist" }, "bio": { "sv": "Har alltid en växt i fickan.", "en": "Always has a plant in his pocket." },
       "traits": [
         { "id": "glasogon-bryn-mustasch", "kind": "prop", "label": { "sv": "Glasögon med ögonbryn och mustasch", "en": "Glasses with eyebrows and moustache" }, "phrase": { "sv": "någon med buskiga ögonbryn och glasögon", "en": "someone with bushy brows and glasses" }, "sticker": "glasogon-bryn-mustasch" },
-        { "id": "tweed", "kind": "clothing", "label": { "sv": "Tweedkavaj", "en": "Tweed jacket" }, "phrase": { "sv": "någon i tweedkavaj", "en": "someone in a tweed jacket" } },
-        { "id": "mumble", "kind": "voice", "label": { "sv": "Mumlande röst", "en": "Mumbling voice" }, "phrase": { "sv": "någon som mumlade", "en": "someone mumbling" } }
+        { "id": "tweed", "kind": "clothing", "label": { "sv": "Tweedkavaj", "en": "Tweed jacket" }, "phrase": { "sv": "någon i tweedkavaj", "en": "someone in a tweed jacket" }, "broad": { "sv": "någon i mörka kläder", "en": "someone in dark clothes" } },
+        { "id": "mumble", "kind": "voice", "label": { "sv": "Mumlande röst", "en": "Mumbling voice" }, "phrase": { "sv": "någon som mumlade", "en": "someone mumbling" }, "broad": { "sv": "någon med ett egendomligt sätt att tala", "en": "someone with an odd way of speaking" } }
       ],
       "motive": { "sv": "{victim} vägrade finansiera hans expedition till Borneo.", "en": "{victim} refused to fund his expedition to Borneo." },
       "secret": {
@@ -129,12 +129,12 @@
       }
     },
     {
-      "id": "madame-noir", "name": { "sv": "Spåkvinnan Madame Noir", "en": "Madame Noir the Fortune Teller" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "madame-noir", "name": { "sv": "Spåkvinnan Madame Noir", "en": "Madame Noir the Fortune Teller" }, "honorific": { "sv": "spåkvinnan" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "spåkvinna", "en": "fortune teller" }, "bio": { "sv": "Förutsäger allt utom sin egen hyra.", "en": "Predicts everything except her own rent." },
       "traits": [
         { "id": "djavulsglasogon", "kind": "prop", "label": { "sv": "Djävulsglasögon med fjädrar", "en": "Devil glasses with feathers" }, "phrase": { "sv": "någon i djävulsglasögon", "en": "someone in devil glasses" }, "sticker": "djavulsglasogon" },
-        { "id": "shawl", "kind": "clothing", "label": { "sv": "Sjal med fransar", "en": "Fringed shawl" }, "phrase": { "sv": "någon i fransig sjal", "en": "someone in a fringed shawl" } },
-        { "id": "incense", "kind": "scent", "label": { "sv": "Doft av rökelse", "en": "Smell of incense" }, "phrase": { "sv": "någon som luktade rökelse", "en": "someone smelling of incense" } }
+        { "id": "shawl", "kind": "clothing", "label": { "sv": "Sjal med fransar", "en": "Fringed shawl" }, "phrase": { "sv": "någon i fransig sjal", "en": "someone in a fringed shawl" }, "broad": { "sv": "någon med något kring halsen", "en": "someone with something round the neck" } },
+        { "id": "incense", "kind": "scent", "label": { "sv": "Doft av rökelse", "en": "Smell of incense" }, "phrase": { "sv": "någon som luktade rökelse", "en": "someone smelling of incense" }, "broad": { "sv": "någon som luktade rök", "en": "someone smelling of smoke" } }
       ],
       "motive": { "sv": "{victim} har hotat att polisanmäla hennes seanser som bedrägeri.", "en": "{victim} has threatened to report her séances as fraud." },
       "secret": {
@@ -145,12 +145,12 @@
       }
     },
     {
-      "id": "pianist-benny", "name": { "sv": "Jazzpianisten Benny Holm", "en": "Benny Holm the Jazz Pianist" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "pianist-benny", "name": { "sv": "Jazzpianisten Benny Holm", "en": "Benny Holm the Jazz Pianist" }, "honorific": { "sv": "jazzpianisten" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "kapellmästare", "en": "bandleader" }, "bio": { "sv": "Spelar snabbare ju mer han dricker.", "en": "Plays faster the more he drinks." },
       "traits": [
         { "id": "partyglasogon-randiga", "kind": "prop", "label": { "sv": "Randiga partyglasögon", "en": "Striped party glasses" }, "phrase": { "sv": "någon i randiga partyglasögon", "en": "someone in striped party glasses" }, "sticker": "partyglasogon-randiga" },
-        { "id": "white-tux", "kind": "clothing", "label": { "sv": "Vit smoking", "en": "White dinner jacket" }, "phrase": { "sv": "någon i vit smoking", "en": "someone in a white dinner jacket" } },
-        { "id": "hum", "kind": "voice", "label": { "sv": "Nynnar ständigt", "en": "Always humming" }, "phrase": { "sv": "någon som nynnade", "en": "someone humming" } }
+        { "id": "white-tux", "kind": "clothing", "label": { "sv": "Vit smoking", "en": "White dinner jacket" }, "phrase": { "sv": "någon i vit smoking", "en": "someone in a white dinner jacket" }, "broad": { "sv": "någon i ljusa kläder", "en": "someone in light-coloured clothes" } },
+        { "id": "hum", "kind": "voice", "label": { "sv": "Nynnar ständigt", "en": "Always humming" }, "phrase": { "sv": "någon som nynnade", "en": "someone humming" }, "broad": { "sv": "någon som sjöng eller nynnade", "en": "someone singing or humming" } }
       ],
       "motive": { "sv": "{victim} har sålt hans låtar under eget namn.", "en": "{victim} has sold his songs under his own name." },
       "secret": {
@@ -161,12 +161,12 @@
       }
     },
     {
-      "id": "debutante-lisa", "name": { "sv": "Debutanten Lisa Wester", "en": "Lisa Wester the Debutante" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "debutante-lisa", "name": { "sv": "Debutanten Lisa Wester", "en": "Lisa Wester the Debutante" }, "honorific": { "sv": "debutanten" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "årets debutant", "en": "the debutante of the year" }, "bio": { "sv": "Har dansat med alla utom den hon vill.", "en": "Has danced with everyone except the one she wants." },
       "traits": [
         { "id": "partyhatt-fjader", "kind": "prop", "label": { "sv": "Partyhatt med fjäder", "en": "Party hat with feather" }, "phrase": { "sv": "någon i partyhatt med fjäder", "en": "someone in a feathered party hat" }, "sticker": "partyhatt-fjader" },
-        { "id": "silver-dress", "kind": "clothing", "label": { "sv": "Silverglittrig klänning", "en": "Silver sequin dress" }, "phrase": { "sv": "någon i glittrig silverklänning", "en": "someone in a silver sequin dress" } },
-        { "id": "giggle", "kind": "voice", "label": { "sv": "Fnissigt skratt", "en": "Giggly laugh" }, "phrase": { "sv": "någon som fnissade", "en": "someone giggling" } }
+        { "id": "silver-dress", "kind": "clothing", "label": { "sv": "Silverglittrig klänning", "en": "Silver sequin dress" }, "phrase": { "sv": "någon i glittrig silverklänning", "en": "someone in a silver sequin dress" }, "broad": { "sv": "någon i något glittrande", "en": "someone in something glittering" } },
+        { "id": "giggle", "kind": "voice", "label": { "sv": "Fnissigt skratt", "en": "Giggly laugh" }, "phrase": { "sv": "någon som fnissade", "en": "someone giggling" }, "broad": { "sv": "någon som skrattade", "en": "someone laughing" } }
       ],
       "motive": { "sv": "{victim} har förbjudit hennes förlovning.", "en": "{victim} has forbidden her engagement." },
       "secret": {
@@ -178,12 +178,12 @@
       }
     },
     {
-      "id": "countess-ottilia", "name": { "sv": "Grevinnan Ottilia", "en": "Countess Ottilia" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "countess-ottilia", "name": { "sv": "Grevinnan Ottilia", "en": "Countess Ottilia" }, "honorific": { "sv": "grevinnan", "en": "Countess" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "utfattig grevinna", "en": "penniless countess" }, "bio": { "sv": "Bär släktens juveler, eller kopior av dem.", "en": "Wears the family jewels, or copies of them." },
       "traits": [
         { "id": "fjadermask", "kind": "prop", "label": { "sv": "Fjädermask", "en": "Feather mask" }, "phrase": { "sv": "någon i fjädermask", "en": "someone in a feather mask" }, "sticker": "fjadermask", "sharedWith": ["actress-rut"] },
-        { "id": "pearls", "kind": "accessory", "label": { "sv": "Pärlhalsband", "en": "Pearl necklace" }, "phrase": { "sv": "någon med pärlhalsband", "en": "someone wearing pearls" } },
-        { "id": "violet", "kind": "scent", "label": { "sv": "Violparfym", "en": "Violet perfume" }, "phrase": { "sv": "någon som doftade viol", "en": "someone smelling of violets" } }
+        { "id": "pearls", "kind": "accessory", "label": { "sv": "Pärlhalsband", "en": "Pearl necklace" }, "phrase": { "sv": "någon med pärlhalsband", "en": "someone wearing pearls" }, "broad": { "sv": "någon med något kring halsen", "en": "someone with something round the neck" } },
+        { "id": "violet", "kind": "scent", "label": { "sv": "Violparfym", "en": "Violet perfume" }, "phrase": { "sv": "någon som doftade viol", "en": "someone smelling of violets" }, "broad": { "sv": "någon som doftade parfym", "en": "someone wearing perfume" } }
       ],
       "motive": { "sv": "{victim} köpte upp hennes släktgods för en spottstyver.", "en": "{victim} bought up her family estate for a pittance." },
       "secret": {
@@ -194,13 +194,13 @@
       }
     },
     {
-      "id": "actress-rut", "name": { "sv": "Skådespelerskan Rut Stjerna", "en": "Rut Stjerna the Actress" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "actress-rut", "name": { "sv": "Skådespelerskan Rut Stjerna", "en": "Rut Stjerna the Actress" }, "honorific": { "sv": "skådespelerskan" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "teaterns stjärna", "en": "star of the stage" }, "bio": { "sv": "Svimmar på beställning.", "en": "Faints on cue." },
       "traits": [
         { "id": "fjadermask", "kind": "prop", "label": { "sv": "Fjädermask", "en": "Feather mask" }, "phrase": { "sv": "någon i fjädermask", "en": "someone in a feather mask" }, "sticker": "fjadermask", "sharedWith": ["countess-ottilia"] },
         { "id": "red-gown", "kind": "clothing", "label": { "sv": "Röd sidenklänning", "en": "Red silk gown" }, "phrase": { "sv": "någon i röd sidenklänning", "en": "someone in a red silk gown" } },
-        { "id": "dramatic", "kind": "voice", "label": { "sv": "Dramatisk teaterröst", "en": "Dramatic stage voice" }, "phrase": { "sv": "någon som talade teatraliskt", "en": "someone speaking theatrically" } },
-        { "id": "rose", "kind": "scent", "label": { "sv": "Rosenparfym", "en": "Rose perfume" }, "phrase": { "sv": "någon som doftade ros", "en": "someone smelling of roses" } }
+        { "id": "dramatic", "kind": "voice", "label": { "sv": "Dramatisk teaterröst", "en": "Dramatic stage voice" }, "phrase": { "sv": "någon som talade teatraliskt", "en": "someone speaking theatrically" }, "broad": { "sv": "någon med ett egendomligt sätt att tala", "en": "someone with an odd way of speaking" } },
+        { "id": "rose", "kind": "scent", "label": { "sv": "Rosenparfym", "en": "Rose perfume" }, "phrase": { "sv": "någon som doftade ros", "en": "someone smelling of roses" }, "broad": { "sv": "någon som doftade parfym", "en": "someone wearing perfume" } }
       ],
       "motive": { "sv": "{victim} drog in pengarna till hennes nästa pjäs.", "en": "{victim} pulled the money for her next play." },
       "secret": {
@@ -211,12 +211,12 @@
       }
     },
     {
-      "id": "butler-albin", "name": { "sv": "Butlern Albin", "en": "Albin the Butler" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "butler-albin", "name": { "sv": "Butlern Albin", "en": "Albin the Butler" }, "honorific": { "sv": "butlern" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "butler i trettio år", "en": "butler for thirty years" }, "bio": { "sv": "Ser allt, säger inget, minns mer.", "en": "Sees everything, says nothing, remembers more." },
       "traits": [
         { "id": "prickig-fluga", "kind": "prop", "label": { "sv": "Prickig fluga", "en": "Polka-dot bow tie" }, "phrase": { "sv": "någon med prickig fluga", "en": "someone with a polka-dot bow tie" }, "sticker": "prickig-fluga" },
         { "id": "white-gloves", "kind": "accessory", "label": { "sv": "Vita handskar", "en": "White gloves" }, "phrase": { "sv": "någon med vita handskar", "en": "someone in white gloves" } },
-        { "id": "polish", "kind": "scent", "label": { "sv": "Doft av silverputs", "en": "Smell of silver polish" }, "phrase": { "sv": "någon som luktade silverputs", "en": "someone smelling of silver polish" } }
+        { "id": "polish", "kind": "scent", "label": { "sv": "Doft av silverputs", "en": "Smell of silver polish" }, "phrase": { "sv": "någon som luktade silverputs", "en": "someone smelling of silver polish" }, "broad": { "sv": "någon som luktade skarpt", "en": "someone with a sharp smell" } }
       ],
       "motive": { "sv": "{victim} har lovat bort hans pension till en hund.", "en": "{victim} has left his pension to a dog." },
       "secret": {
@@ -228,12 +228,12 @@
       }
     },
     {
-      "id": "shipowner-olof", "name": { "sv": "Skeppsredaren Olof Brand", "en": "Olof Brand the Shipowner" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "shipowner-olof", "name": { "sv": "Skeppsredaren Olof Brand", "en": "Olof Brand the Shipowner" }, "honorific": { "sv": "skeppsredaren" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "skeppsredare", "en": "shipowner" }, "bio": { "sv": "Har ett skepp för varje dödssynd.", "en": "Owns a ship for every deadly sin." },
       "traits": [
         { "id": "cigarr", "kind": "prop", "label": { "sv": "Cigarr", "en": "Cigar" }, "phrase": { "sv": "någon med tjock cigarr", "en": "someone with a fat cigar" }, "sticker": "cigarr" },
-        { "id": "captain-coat", "kind": "clothing", "label": { "sv": "Blå kaptensrock", "en": "Blue captain's coat" }, "phrase": { "sv": "någon i blå kaptensrock", "en": "someone in a blue captain's coat" } },
-        { "id": "laugh", "kind": "voice", "label": { "sv": "Dånande skratt", "en": "Booming laugh" }, "phrase": { "sv": "någon med dånande skratt", "en": "someone with a booming laugh" } }
+        { "id": "captain-coat", "kind": "clothing", "label": { "sv": "Blå kaptensrock", "en": "Blue captain's coat" }, "phrase": { "sv": "någon i blå kaptensrock", "en": "someone in a blue captain's coat" }, "broad": { "sv": "någon i mörka kläder", "en": "someone in dark clothes" } },
+        { "id": "laugh", "kind": "voice", "label": { "sv": "Dånande skratt", "en": "Booming laugh" }, "phrase": { "sv": "någon med dånande skratt", "en": "someone with a booming laugh" }, "broad": { "sv": "någon med kraftig röst", "en": "someone with a booming voice" } }
       ],
       "motive": { "sv": "{victim} har bevis för att hans skepp sänktes för försäkringspengarna.", "en": "{victim} has proof that his ships were sunk for the insurance." },
       "secret": {
@@ -244,11 +244,11 @@
       }
     },
     {
-      "id": "author-hedvig", "name": { "sv": "Författarinnan Hedvig Ros", "en": "Hedvig Ros the Author" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "author-hedvig", "name": { "sv": "Författarinnan Hedvig Ros", "en": "Hedvig Ros the Author" }, "honorific": { "sv": "författarinnan" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "deckarförfattare", "en": "crime novelist" }, "bio": { "sv": "Antecknar allt som kan bli ett mord.", "en": "Notes down anything that could become a murder." },
       "traits": [
         { "id": "pipa", "kind": "prop", "label": { "sv": "Pipa", "en": "Pipe" }, "phrase": { "sv": "någon med pipa", "en": "someone with a pipe" }, "sticker": "pipa", "sharedWith": ["captain-nils"] },
-        { "id": "notebook-trait", "kind": "accessory", "label": { "sv": "Anteckningsbok", "en": "Notebook" }, "phrase": { "sv": "någon som antecknade", "en": "someone taking notes" } },
+        { "id": "notebook-trait", "kind": "accessory", "label": { "sv": "Anteckningsbok", "en": "Notebook" }, "phrase": { "sv": "någon som antecknade", "en": "someone taking notes" }, "broad": { "sv": "någon som bar på något", "en": "someone carrying something" } },
         { "id": "ink", "kind": "other", "label": { "sv": "Bläckfläckar på fingrarna", "en": "Ink-stained fingers" }, "phrase": { "sv": "någon med bläckiga fingrar", "en": "someone with inky fingers" } }
       ],
       "motive": { "sv": "{victim} har stämt henne för att hon skrev om honom i en roman.", "en": "{victim} is suing her for putting him in a novel." },
@@ -260,12 +260,12 @@
       }
     },
     {
-      "id": "captain-nils", "name": { "sv": "Kapten Nils Ekbom", "en": "Captain Nils Ekbom" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "captain-nils", "name": { "sv": "Kapten Nils Ekbom", "en": "Captain Nils Ekbom" }, "honorific": { "sv": "kapten", "en": "Captain" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "sjökapten i land", "en": "sea captain ashore" }, "bio": { "sv": "Svär på tre språk.", "en": "Swears in three languages." },
       "traits": [
         { "id": "pipa", "kind": "prop", "label": { "sv": "Pipa", "en": "Pipe" }, "phrase": { "sv": "någon med pipa", "en": "someone with a pipe" }, "sticker": "pipa", "sharedWith": ["author-hedvig"] },
         { "id": "beard", "kind": "other", "label": { "sv": "Grått helskägg", "en": "Grey full beard" }, "phrase": { "sv": "någon med grått helskägg", "en": "someone with a grey beard" } },
-        { "id": "tar", "kind": "scent", "label": { "sv": "Doft av tjära", "en": "Smell of tar" }, "phrase": { "sv": "någon som luktade tjära", "en": "someone smelling of tar" } }
+        { "id": "tar", "kind": "scent", "label": { "sv": "Doft av tjära", "en": "Smell of tar" }, "phrase": { "sv": "någon som luktade tjära", "en": "someone smelling of tar" }, "broad": { "sv": "någon som luktade skarpt", "en": "someone with a sharp smell" } }
       ],
       "motive": { "sv": "{victim} lät honom ta skulden för ett förlist fartyg.", "en": "{victim} let him take the blame for a lost ship." },
       "secret": {
@@ -276,12 +276,12 @@
       }
     },
     {
-      "id": "revue-kicki", "name": { "sv": "Revystjärnan Kicki Lund", "en": "Kicki Lund the Revue Star" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "revue-kicki", "name": { "sv": "Revystjärnan Kicki Lund", "en": "Kicki Lund the Revue Star" }, "honorific": { "sv": "revystjärnan" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "revyns primadonna", "en": "the revue's leading lady" }, "bio": { "sv": "Ler med alla sina tänder.", "en": "Smiles with every tooth she has." },
       "traits": [
         { "id": "lappar-tander", "kind": "prop", "label": { "sv": "Stora leende läppar", "en": "Big smiling lips" }, "phrase": { "sv": "någon med ett enormt leende", "en": "someone with an enormous grin" }, "sticker": "lappar-tander" },
-        { "id": "boa", "kind": "accessory", "label": { "sv": "Rosa fjäderboa", "en": "Pink feather boa" }, "phrase": { "sv": "någon med rosa fjäderboa", "en": "someone with a pink feather boa" } },
-        { "id": "shrill", "kind": "voice", "label": { "sv": "Gäll sångröst", "en": "Shrill singing voice" }, "phrase": { "sv": "någon med gäll röst", "en": "someone with a shrill voice" } }
+        { "id": "boa", "kind": "accessory", "label": { "sv": "Rosa fjäderboa", "en": "Pink feather boa" }, "phrase": { "sv": "någon med rosa fjäderboa", "en": "someone with a pink feather boa" }, "broad": { "sv": "någon med något kring halsen", "en": "someone with something round the neck" } },
+        { "id": "shrill", "kind": "voice", "label": { "sv": "Gäll sångröst", "en": "Shrill singing voice" }, "phrase": { "sv": "någon med gäll röst", "en": "someone with a shrill voice" }, "broad": { "sv": "någon som skrattade", "en": "someone laughing" } }
       ],
       "motive": { "sv": "{victim} köpte hennes teater och tänkte riva den.", "en": "{victim} bought her theatre and planned to tear it down." },
       "secret": {
@@ -292,7 +292,7 @@
       }
     },
     {
-      "id": "secretary-margit", "name": { "sv": "Sekreteraren Margit Sund", "en": "Margit Sund the Secretary" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "secretary-margit", "name": { "sv": "Sekreteraren Margit Sund", "en": "Margit Sund the Secretary" }, "honorific": { "sv": "sekreteraren" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "direktörens sekreterare", "en": "the director's secretary" }, "bio": { "sv": "Skriver snabbare än någon hinner tänka.", "en": "Types faster than anyone can think." },
       "traits": [
         { "id": "lappar-glans", "kind": "prop", "label": { "sv": "Glansiga läppar", "en": "Glossy lips" }, "phrase": { "sv": "någon med glansigt mörkröda läppar", "en": "someone with glossy dark red lips" }, "sticker": "lappar-glans" },
@@ -308,12 +308,12 @@
       }
     },
     {
-      "id": "singer-lola", "name": { "sv": "Sångerskan Lola Berg", "en": "Lola Berg the Singer" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "singer-lola", "name": { "sv": "Sångerskan Lola Berg", "en": "Lola Berg the Singer" }, "honorific": { "sv": "sångerskan" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "kvällens sångerska", "en": "the evening's singer" }, "bio": { "sv": "Sjunger sorgligt, skrattar högt.", "en": "Sings sadly, laughs loudly." },
       "traits": [
         { "id": "lappar-rod", "kind": "prop", "label": { "sv": "Röda läppar", "en": "Red lips" }, "phrase": { "sv": "någon med knallröda läppar", "en": "someone with bright red lips" }, "sticker": "lappar-rod" },
         { "id": "gloves-long", "kind": "accessory", "label": { "sv": "Långa satinhandskar", "en": "Long satin gloves" }, "phrase": { "sv": "någon i långa satinhandskar", "en": "someone in long satin gloves" } },
-        { "id": "husky", "kind": "voice", "label": { "sv": "Hes röst", "en": "Husky voice" }, "phrase": { "sv": "någon med hes röst", "en": "someone with a husky voice" } }
+        { "id": "husky", "kind": "voice", "label": { "sv": "Hes röst", "en": "Husky voice" }, "phrase": { "sv": "någon med hes röst", "en": "someone with a husky voice" }, "broad": { "sv": "någon med ett egendomligt sätt att tala", "en": "someone with an odd way of speaking" } }
       ],
       "motive": { "sv": "{victim} har hotat att avslöja hennes riktiga namn.", "en": "{victim} has threatened to reveal her real name." },
       "secret": {
@@ -324,12 +324,12 @@
       }
     },
     {
-      "id": "director-sixten", "name": { "sv": "Filmregissören Sixten Krok", "en": "Sixten Krok the Film Director" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "director-sixten", "name": { "sv": "Filmregissören Sixten Krok", "en": "Sixten Krok the Film Director" }, "honorific": { "sv": "filmregissören" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "filmregissör", "en": "film director" }, "bio": { "sv": "Ropar 'tagning!' när någon tappar ett glas.", "en": "Shouts 'take!' whenever someone drops a glass." },
       "traits": [
         { "id": "filmklappa", "kind": "prop", "label": { "sv": "Filmklappa", "en": "Clapperboard" }, "phrase": { "sv": "någon med filmklappa", "en": "someone with a clapperboard" }, "sticker": "filmklappa" },
         { "id": "beret", "kind": "clothing", "label": { "sv": "Basker", "en": "Beret" }, "phrase": { "sv": "någon i basker", "en": "someone in a beret" } },
-        { "id": "megaphone-voice", "kind": "voice", "label": { "sv": "Röst som en megafon", "en": "Voice like a megaphone" }, "phrase": { "sv": "någon som ropade", "en": "someone shouting" } }
+        { "id": "megaphone-voice", "kind": "voice", "label": { "sv": "Röst som en megafon", "en": "Voice like a megaphone" }, "phrase": { "sv": "någon som ropade", "en": "someone shouting" }, "broad": { "sv": "någon med kraftig röst", "en": "someone with a booming voice" } }
       ],
       "motive": { "sv": "{victim} vägrade finansiera hans nästa film.", "en": "{victim} refused to fund his next film." },
       "secret": {
@@ -340,12 +340,12 @@
       }
     },
     {
-      "id": "nephew-pontus", "name": { "sv": "Brorsonen Pontus Gyllen", "en": "Pontus Gyllen the Nephew" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "nephew-pontus", "name": { "sv": "Brorsonen Pontus Gyllen", "en": "Pontus Gyllen the Nephew" }, "honorific": { "sv": "brorsonen" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "familjens svarta får", "en": "the family's black sheep" }, "bio": { "sv": "Har aldrig arbetat en dag, och säger det stolt.", "en": "Has never worked a day, and says so proudly." },
       "traits": [
         { "id": "skylt-not-drunk", "kind": "prop", "label": { "sv": "Skylten Not drunk!", "en": "Not drunk! sign" }, "phrase": { "sv": "någon med skylten 'Not drunk!'", "en": "someone with a 'Not drunk!' sign" }, "sticker": "skylt-not-drunk" },
         { "id": "crooked-tie", "kind": "clothing", "label": { "sv": "Sned slips", "en": "Crooked tie" }, "phrase": { "sv": "någon med sned slips", "en": "someone with a crooked tie" } },
-        { "id": "punch", "kind": "scent", "label": { "sv": "Doft av punsch", "en": "Smell of punch" }, "phrase": { "sv": "någon som luktade punsch", "en": "someone smelling of punch" } }
+        { "id": "punch", "kind": "scent", "label": { "sv": "Doft av punsch", "en": "Smell of punch" }, "phrase": { "sv": "någon som luktade punsch", "en": "someone smelling of punch" }, "broad": { "sv": "någon med en stark lukt jag inte kunde placera", "en": "someone with a strong smell I couldn't place" } }
       ],
       "motive": { "sv": "{victim} tänkte göra honom arvlös i morgon.", "en": "{victim} planned to disinherit him tomorrow." },
       "secret": {
@@ -357,12 +357,12 @@
       }
     },
     {
-      "id": "artist-alex", "name": { "sv": "Konstnären Alex Fors", "en": "Alex Fors the Artist" }, "pronoun": { "sv": "hen", "en": "they" },
+      "id": "artist-alex", "name": { "sv": "Konstnären Alex Fors", "en": "Alex Fors the Artist" }, "honorific": { "sv": "konstnären" }, "pronoun": { "sv": "hen", "en": "they" },
       "title": { "sv": "porträttmålare", "en": "portrait painter" }, "bio": { "sv": "Målar alla som de vill se ut, mot betalning.", "en": "Paints everyone as they wish to look, for a fee." },
       "traits": [
         { "id": "skylt-drama-queen", "kind": "prop", "label": { "sv": "Skylten Drama Queen", "en": "Drama Queen sign" }, "phrase": { "sv": "någon med skylten 'Drama Queen'", "en": "someone with a 'Drama Queen' sign" }, "sticker": "skylt-drama-queen" },
-        { "id": "smock", "kind": "clothing", "label": { "sv": "Färgfläckig målarrock", "en": "Paint-spattered smock" }, "phrase": { "sv": "någon i färgfläckig rock", "en": "someone in a paint-spattered smock" } },
-        { "id": "turpentine", "kind": "scent", "label": { "sv": "Doft av terpentin", "en": "Smell of turpentine" }, "phrase": { "sv": "någon som luktade terpentin", "en": "someone smelling of turpentine" } }
+        { "id": "smock", "kind": "clothing", "label": { "sv": "Färgfläckig målarrock", "en": "Paint-spattered smock" }, "phrase": { "sv": "någon i färgfläckig rock", "en": "someone in a paint-spattered smock" }, "broad": { "sv": "någon i ljusa kläder", "en": "someone in light-coloured clothes" } },
+        { "id": "turpentine", "kind": "scent", "label": { "sv": "Doft av terpentin", "en": "Smell of turpentine" }, "phrase": { "sv": "någon som luktade terpentin", "en": "someone smelling of turpentine" }, "broad": { "sv": "någon som luktade skarpt", "en": "someone with a sharp smell" } }
       ],
       "motive": { "sv": "{victim} vägrade betala för porträttet och kallade det kladd.", "en": "{victim} refused to pay for the portrait and called it a smear." },
       "secret": {
@@ -404,14 +404,20 @@
     { "id": "around-anchor", "precision": "relative", "relation": "around", "text": { "sv": "kring {anchor}", "en": "around {anchor}" } }
   ],
   "observationTemplates": [
-    { "id": "mov-left", "type": "movement", "text": { "sv": "{time}, {room}: {person} gick vidare mot {room2}.", "en": "{time}, {room}: {person} went on towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either" },
-    { "id": "mov-came", "type": "movement", "text": { "sv": "{time}, {room}: {person} kom in från {room2}.", "en": "{time}, {room}: {person} came in from {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either" },
-    { "id": "mov-hurried", "type": "movement", "text": { "sv": "{time}, {room}: {person} skyndade ut mot {room2}.", "en": "{time}, {room}: {person} hurried out towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either" },
-    { "id": "mov-back", "type": "movement", "text": { "sv": "{time}, {room}: {person} kom tillbaka från {room2}.", "en": "{time}, {room}: {person} came back from {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either" },
+    { "id": "mov-left", "type": "movement", "text": { "sv": "{time}, {room}: {person} gick vidare mot {room2}.", "en": "{time}, {room}: {person} went on towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "to" },
+    { "id": "mov-came", "type": "movement", "text": { "sv": "{time}, {room}: {person} kom in från {room2}.", "en": "{time}, {room}: {person} came in from {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "from" },
+    { "id": "mov-hurried", "type": "movement", "text": { "sv": "{time}, {room}: {person} skyndade ut mot {room2}.", "en": "{time}, {room}: {person} hurried out towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "to" },
+    { "id": "mov-back", "type": "movement", "text": { "sv": "{time}, {room}: {person} kom tillbaka från {room2}.", "en": "{time}, {room}: {person} came back from {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "from" },
+    { "id": "mov-far", "type": "movement", "text": { "sv": "{time}, {room}: långt bort såg jag {person} gå mot {room2}.", "en": "{time}, {room}: far off I saw {person} go towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "trait", "direction": "to" },
+    { "id": "mov-turned", "type": "movement", "text": { "sv": "{time}, {room}: {person} kom in från {room2} med ryggen åt mig.", "en": "{time}, {room}: {person} came in from {room2} with their back to me." }, "requires": ["time", "room", "person", "room2"], "personAs": "trait", "direction": "from" },
     { "id": "pres-window", "type": "presence", "text": { "sv": "{time}, {room}: {person} stod vid fönstret.", "en": "{time}, {room}: {person} stood by the window." }, "requires": ["time", "room", "person"], "personAs": "either" },
-    { "id": "pres-chat", "type": "presence", "text": { "sv": "{time}, {room}: jag pratade en stund med {person}.", "en": "{time}, {room}: I talked for a while with {person}." }, "requires": ["time", "room", "person"], "personAs": "either" },
+    { "id": "pres-chat", "type": "presence", "text": { "sv": "{time}, {room}: jag pratade en stund med {person}.", "en": "{time}, {room}: I talked for a while with {person}." }, "requires": ["time", "room", "person"], "personAs": "either", "social": true, "heard": true },
     { "id": "pres-glass", "type": "presence", "text": { "sv": "{time}, {room}: {person} fyllde på sitt glas.", "en": "{time}, {room}: {person} was refilling a glass." }, "requires": ["time", "room", "person"], "personAs": "either" },
     { "id": "pres-quiet", "type": "presence", "text": { "sv": "{time}, {room}: {person} satt tyst i en fåtölj.", "en": "{time}, {room}: {person} sat quietly in an armchair." }, "requires": ["time", "room", "person"], "personAs": "either" },
+    { "id": "pres-toast", "type": "presence", "text": { "sv": "{time}, {room}: jag skålade med {person}.", "en": "{time}, {room}: I raised a glass with {person}." }, "requires": ["time", "room", "person"], "personAs": "either", "social": true },
+    { "id": "pres-dance", "type": "presence", "text": { "sv": "{time}, {room}: jag dansade en stund med {person}.", "en": "{time}, {room}: I danced for a while with {person}." }, "requires": ["time", "room", "person"], "personAs": "either", "social": true },
+    { "id": "pres-dim", "type": "presence", "text": { "sv": "{time}, {room}: i dunklet skymtade jag {person}.", "en": "{time}, {room}: in the gloom I glimpsed {person}." }, "requires": ["time", "room", "person"], "personAs": "trait" },
+    { "id": "pres-turned", "type": "presence", "text": { "sv": "{time}, {room}: {person} stod en bit bort med ryggen åt mig.", "en": "{time}, {room}: {person} stood some way off with their back to me." }, "requires": ["time", "room", "person"], "personAs": "trait" },
     { "id": "snd-wall", "type": "sound", "text": { "sv": "{time}, {room}: jag hörde {sound} genom väggen.", "en": "{time}, {room}: I heard {sound} through the wall." }, "requires": ["time", "room", "sound"] },
     { "id": "snd-near", "type": "sound", "text": { "sv": "{time}, {room}: det hördes {sound} alldeles nära.", "en": "{time}, {room}: there was {sound} very close by." }, "requires": ["time", "room", "sound"] },
     { "id": "snd-music", "type": "sound", "text": { "sv": "{time}, {room}: genom musiken hördes {sound}.", "en": "{time}, {room}: through the music came {sound}." }, "requires": ["time", "room", "sound"] },
@@ -425,8 +431,8 @@
     { "id": "dead-chair", "type": "foundDead", "text": { "sv": "{time}, {room}: {victim} satt död i en stol.", "en": "{time}, {room}: {victim} sat dead in a chair." }, "requires": ["time", "room", "victim"] },
     { "id": "dead-found", "type": "foundDead", "text": { "sv": "{time}, {room}: vi hittade {victim} livlös.", "en": "{time}, {room}: we found {victim} lifeless." }, "requires": ["time", "room", "victim"] },
     { "id": "dead-cold", "type": "foundDead", "text": { "sv": "{time}, {room}: {victim} var redan kall.", "en": "{time}, {room}: {victim} was already cold." }, "requires": ["time", "room", "victim"] },
-    { "id": "herr-scream", "type": "redHerring", "text": { "sv": "{time}, {room}: någon skrek till och skrattade sedan.", "en": "{time}, {room}: someone screamed, then laughed." }, "requires": ["time", "room"] },
-    { "id": "herr-slam", "type": "redHerring", "text": { "sv": "{time}, {room}: en dörr slog igen med en smäll.", "en": "{time}, {room}: a door slammed shut with a bang." }, "requires": ["time", "room"] },
+    { "id": "herr-scream", "type": "redHerring", "text": { "sv": "{time}, {room}: någon skrek till och skrattade sedan.", "en": "{time}, {room}: someone screamed, then laughed." }, "requires": ["time", "room"], "heard": true },
+    { "id": "herr-slam", "type": "redHerring", "text": { "sv": "{time}, {room}: en dörr slog igen med en smäll.", "en": "{time}, {room}: a door slammed shut with a bang." }, "requires": ["time", "room"], "heard": true },
     { "id": "herr-nervous", "type": "redHerring", "text": { "sv": "{time}, {room}: {person} såg sig nervöst omkring.", "en": "{time}, {room}: {person} glanced around nervously." }, "requires": ["time", "room", "person"], "personAs": "either" },
     { "id": "herr-carry", "type": "redHerring", "text": { "sv": "{time}, {room}: {person} bar på {object} i smyg.", "en": "{time}, {room}: {person} was secretly carrying {object}." }, "requires": ["time", "room", "person", "object"], "personAs": "either" },
     { "id": "miss-place", "type": "objectMissing", "text": { "sv": "{time}, {room}: {object} var borta från sin plats.", "en": "{time}, {room}: {object} was missing from its place." }, "requires": ["time", "room", "object"] },
@@ -451,12 +457,12 @@
   ],
   "redHerrings": [
     { "id": "vase", "text": { "sv": "{time}, {room}: en kinesisk vas låg krossad.", "en": "{time}, {room}: a Chinese vase lay smashed." }, "rooms": ["hall", "salon"], "explanation": { "sv": "Husets katt välte vasen.", "en": "The house cat knocked over the vase." } },
-    { "id": "scream", "text": { "sv": "{time}, {room}: ett gällt skrik ekade ut.", "en": "{time}, {room}: a shrill scream rang out." }, "rooms": ["terrace", "kitchen"], "explanation": { "sv": "Kokerskan såg en råtta.", "en": "The cook saw a rat." } },
+    { "id": "scream", "text": { "sv": "{time}, {room}: ett gällt skrik ekade ut.", "en": "{time}, {room}: a shrill scream rang out." }, "rooms": ["terrace", "kitchen"], "explanation": { "sv": "Kokerskan såg en råtta.", "en": "The cook saw a rat." }, "heard": true },
     { "id": "window", "text": { "sv": "{time}, {room}: fönstret stod vidöppet i kylan.", "en": "{time}, {room}: the window stood wide open in the cold." }, "rooms": ["library", "study"], "explanation": { "sv": "Översten vädrade ut cigarrök.", "en": "The Colonel was airing out cigar smoke." } },
     { "id": "stain", "text": { "sv": "{time}, {room}: en mörkröd fläck syntes på mattan.", "en": "{time}, {room}: a dark red stain showed on the rug." }, "rooms": ["dining", "music"], "explanation": { "sv": "Någon spillde rödvin.", "en": "Someone spilled red wine." } },
     { "id": "footprints", "text": { "sv": "{time}, {room}: blöta fotspår ledde in från snön.", "en": "{time}, {room}: wet footprints led in from the snow." }, "rooms": ["terrace", "smoking"], "explanation": { "sv": "Musikerna hade rökt ute i snön.", "en": "The musicians had been smoking out in the snow." } },
     { "id": "lights", "text": { "sv": "{time}, {room}: lamporna blinkade och slocknade nästan.", "en": "{time}, {room}: the lights flickered and nearly went out." }, "rooms": ["hall", "cellar"], "explanation": { "sv": "Gamla ledningar och för många lampor.", "en": "Old wiring and too many lamps." } },
-    { "id": "laugh", "text": { "sv": "{time}, {room}: ett ihåligt skratt ekade.", "en": "{time}, {room}: a hollow laugh echoed." }, "rooms": ["cellar", "kitchen"], "explanation": { "sv": "Brorsonen övade på ett spökskämt.", "en": "The nephew was rehearsing a ghost prank." } },
-    { "id": "glass", "text": { "sv": "{time}, {room}: det knastrade av krossat glas.", "en": "{time}, {room}: broken glass crunched underfoot." }, "rooms": ["salon", "terrace"], "explanation": { "sv": "Ett tappat champagneglas.", "en": "A dropped champagne glass." } }
+    { "id": "laugh", "text": { "sv": "{time}, {room}: ett ihåligt skratt ekade.", "en": "{time}, {room}: a hollow laugh echoed." }, "rooms": ["cellar", "kitchen"], "explanation": { "sv": "Brorsonen övade på ett spökskämt.", "en": "The nephew was rehearsing a ghost prank." }, "heard": true },
+    { "id": "glass", "text": { "sv": "{time}, {room}: det knastrade av krossat glas.", "en": "{time}, {room}: broken glass crunched underfoot." }, "rooms": ["salon", "terrace"], "explanation": { "sv": "Ett tappat champagneglas.", "en": "A dropped champagne glass." }, "heard": true }
   ]
 }

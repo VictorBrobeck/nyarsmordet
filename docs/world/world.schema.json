@@ -164,6 +164,10 @@
           "masksSound": {
             "type": "boolean",
             "description": "Dränker ljud medan den pågår (fyrverkerier)"
+          },
+          "dark": {
+            "type": "boolean",
+            "description": "Mörkt medan ankaret pågår (durationMin): rader i det spannet gäller bara röst, doft och ljud, aldrig synintryck"
           }
         }
       }
@@ -188,6 +192,9 @@
           },
           "name": {
             "$ref": "#/$defs/localized"
+          },
+          "honorific": {
+            "$ref": "#/$defs/honorific"
           },
           "pronoun": {
             "$ref": "#/$defs/pronoun"
@@ -225,6 +232,9 @@
           },
           "name": {
             "$ref": "#/$defs/localized"
+          },
+          "honorific": {
+            "$ref": "#/$defs/honorific"
           },
           "pronoun": {
             "$ref": "#/$defs/pronoun"
@@ -469,6 +479,21 @@
             ],
             "default": "either",
             "description": "Om {person} skrivs som namn eller kännetecken"
+          },
+          "direction": {
+            "enum": [
+              "to",
+              "from"
+            ],
+            "description": "Krävs för movement: 'to' = personen gick från {room} mot {room2}, 'from' = personen kom in i {room} från {room2}"
+          },
+          "social": {
+            "type": "boolean",
+            "description": "Direkt möte med personen (pratade, skålade, dansade med {person}). Bara sådana rader får nämna personen vid namn, och bara utanför mordets nyckelögonblick"
+          },
+          "heard": {
+            "type": "boolean",
+            "description": "Raden går att uppfatta utan att se (ljud, röst, samtal). Bara sådana rader (och type sound) används när ett ankare med dark pågår"
           }
         }
       }
@@ -531,6 +556,10 @@
           "explanation": {
             "$ref": "#/$defs/localized",
             "description": "Visas vid avslöjandet"
+          },
+          "heard": {
+            "type": "boolean",
+            "description": "Händelsen hörs i stället för att synas (skrik, smäll). Bara sådana används när ett ankare med dark pågår"
           }
         }
       }
@@ -635,6 +664,10 @@
           "$ref": "#/$defs/localized",
           "description": "TILLÄGG: som det skrivs i en iakttagelse: {sv:'någon med röd sidennäsduk', en:'someone with a red silk handkerchief'}"
         },
+        "broad": {
+          "$ref": "#/$defs/localized",
+          "description": "Valfri vagare fras som flera karaktärer delar, för rader där vittnet bara uppfattade något ungefärligt: {sv:'någon i mörka kläder', en:'someone in dark clothes'}. Exakt samma text hos flera karaktärer = samma grupp."
+        },
         "sticker": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$",
@@ -678,6 +711,22 @@
           }
         }
       ]
+    },
+    "honorific": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "sv": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "Valfri titel som står först i namnet, skriven som den ska stå mitt i en mening: {sv:'baron', en:'Baron'} för 'Baron Fredrik af Lejonklo'. Namnet måste börja med titeln (oavsett versal). Utelämna ett språk om namnet inte börjar med en titel där."
     }
   }
 }

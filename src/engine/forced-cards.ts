@@ -4,7 +4,7 @@
 // - Mördaren: alltid ett tvetydigt kort för exakt det rum och fönster, byggt av SAMMA funktion och
 //   SAMMA mallar som de oskyldigas tvetydiga kort, så att kortet inte går att skilja ut.
 import { overlaps, type Interval, type Rng } from './core';
-import { fillTemplate, objectName, parseLine, renderObservation, roomName, type LineContext } from './lines';
+import { fillTemplate, objectName, parseLine, renderObservationBody, roomName, type LineContext } from './lines';
 import type { EngineConfig, GeneratedCase } from './types';
 import { resolveTimeRef, type ForcedCardKind, type ForcedCardTemplate, type Lang, type WorldIndex } from './world';
 
@@ -51,7 +51,8 @@ export function forcedCard(
   let best: { id: string; overlap: number } | undefined;
   for (const o of c.observations) {
     if (o.ownerId !== playerId || c.meta[o.id]?.isFalse) continue;
-    if (o.room !== q.room && o.room2 !== q.room) continue;
+    // Bara där vittnet faktiskt stod (inte rummet någon annan gick till eller kom ifrån).
+    if (o.room !== q.room) continue;
     const iv = parseLine(o, lc).iv;
     const ov = Math.min(iv.to, q.window.to) - Math.max(iv.from, q.window.from);
     if (ov > 0 && (!best || ov > best.overlap)) best = { id: o.id, overlap: ov };
@@ -129,10 +130,11 @@ export function renderForcedCard(idx: WorldIndex, c: GeneratedCase, card: Forced
   const t = idx.forced.get(card.templateId);
   if (!t) return '';
   let line: string | undefined;
+  // Kortets prefix har redan rum och fönster: raden visas utan sin egen tid och sitt rum.
   if (card.secretOf) line = idx.characters.get(card.secretOf)?.secret.revealText[lang];
   else if (card.lineId) {
     const o = c.observations.find((x) => x.id === card.lineId);
-    if (o) line = renderObservation(o, { idx, victimId: c.victimId }, lang);
+    if (o) line = renderObservationBody(o, { idx, victimId: c.victimId }, lang);
   }
   const p = card.params;
   const trait = p.traitOf ? idx.characters.get(p.traitOf)?.traits.find((x) => x.id === p.traitId) : undefined;

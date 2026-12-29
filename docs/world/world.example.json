@@ -177,6 +177,10 @@
         "sv": "Farbror Harald",
         "en": "Uncle Harald"
       },
+      "honorific": {
+        "sv": "farbror",
+        "en": "Uncle"
+      },
       "pronoun": {
         "sv": "han",
         "en": "he"
@@ -207,6 +211,10 @@
       "name": {
         "sv": "Grevinnan Greta",
         "en": "Countess Greta"
+      },
+      "honorific": {
+        "sv": "grevinnan",
+        "en": "Countess"
       },
       "pronoun": {
         "sv": "hon",
@@ -296,6 +304,10 @@
       "name": {
         "sv": "Majoren",
         "en": "The Major"
+      },
+      "honorific": {
+        "sv": "majoren",
+        "en": "the"
       },
       "pronoun": {
         "sv": "han",
@@ -390,6 +402,9 @@
         "sv": "Butlern Berg",
         "en": "Berg the Butler"
       },
+      "honorific": {
+        "sv": "butlern"
+      },
       "pronoun": {
         "sv": "han",
         "en": "he"
@@ -482,6 +497,9 @@
       "name": {
         "sv": "Sångerskan Vera",
         "en": "Vera the Singer"
+      },
+      "honorific": {
+        "sv": "sångerskan"
       },
       "pronoun": {
         "sv": "hon",
@@ -699,7 +717,8 @@
         "person",
         "room",
         "room2"
-      ]
+      ],
+      "direction": "to"
     },
     {
       "id": "pres-1",

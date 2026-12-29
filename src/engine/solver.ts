@@ -8,8 +8,11 @@
 // 3. Ur kvarvarande rader: rummet där offret hittades, tidsfönstret [senast sedd levande / ljud,
 //    ljud / hittad död], vapnet (ljud ∩ saknat föremål) och den enda personen som placeras i
 //    mordrummet inom fönstret.
-import type { Interval } from './core';
-import { linesConflict, parseLine, type LineContext, type ParsedLine } from './lines';
+// 4. Vaga signalement ("någon i mörka kläder") passar flera. De som andra vittnen placerar någon
+//    annanstans just då stryks (egna påståenden räknas inte, lögnare ljuger om sig själva); flera
+//    vaga iakttagelser i mordrummet korsas (samma person). Svaret måste bli exakt en person.
+import { overlaps, type Interval } from './core';
+import { linesConflict, parseLine, type LineContext, type MaybeClaim, type ParsedLine } from './lines';
 import type { Observation } from './types';
 
 /** Hur långt före fönstret en närvaro i mordrummet fortfarande räknas som misstänkt. */
@@ -136,9 +139,45 @@ export function evaluate(kept: readonly ParsedLine[], opts: SolverOptions): Solv
   const weapon = deriveWeapon(kept);
   if (!weapon) return 'vapnet okänt';
 
-  const present = presentInRoom(kept, murderRoom, window);
-  if (present.length !== 1) return present.length === 0 ? 'ingen misstänkt på plats' : 'flera misstänkta på plats';
-  return { murderRoom, murdererId: present[0] as string, weaponId: weapon, window };
+  const who = identifyPresent(kept, murderRoom, window);
+  if (typeof who === 'string' && who.startsWith('!')) return who.slice(1);
+  return { murderRoom, murdererId: who, weaponId: weapon, window };
+}
+
+/** Rör påståendet mordrummet strax före eller inom fönstret? */
+function inRoomNear(rooms: readonly string[], iv: Interval, murderRoom: string, window: Interval): boolean {
+  return rooms.includes(murderRoom) && iv.from < window.to && iv.to > window.from - PRESENCE_LEAD;
+}
+
+/** Kandidaterna i ett vagt signalement som ingen annans rad placerar någon annanstans under intervallet. */
+export function narrow(m: MaybeClaim, kept: readonly ParsedLine[]): string[] {
+  return m.cands.filter(
+    (c) => !kept.some((p) => p.claims.some((cl) => !cl.self && cl.who === c && overlaps(cl.iv, m.iv) && !cl.rooms.some((r) => m.rooms.includes(r)))),
+  );
+}
+
+/**
+ * Den enda personen i mordrummet strax före eller inom fönstret, ur entydiga påståenden och vaga
+ * signalement (efter strykning och korsning). Felorsak med "!" först.
+ */
+export function identifyPresent(kept: readonly ParsedLine[], murderRoom: string, window: Interval): string {
+  const definite = new Set(presentDefinite(kept, murderRoom, window));
+  const sets: string[][] = [];
+  for (const p of kept) {
+    if (!p.maybe || !inRoomNear(p.maybe.rooms, p.maybe.iv, murderRoom, window)) continue;
+    const left = narrow(p.maybe, kept);
+    if (left.length === 1) definite.add(left[0] as string);
+    else if (left.length > 1) sets.push(left);
+  }
+  if (definite.size > 1) return '!flera misstänkta på plats';
+  if (definite.size === 1) {
+    const m = [...definite][0] as string;
+    return sets.every((s) => s.includes(m)) ? m : '!flera misstänkta på plats';
+  }
+  if (sets.length === 0) return '!ingen misstänkt på plats';
+  const common = (sets[0] as string[]).filter((x) => sets.every((s) => s.includes(x)));
+  if (common.length === 1) return common[0] as string;
+  return common.length === 0 ? '!flera misstänkta på plats' : '!signalementet passar flera';
 }
 
 export function deriveWindow(kept: readonly ParsedLine[], murderRoom: string): Interval | string {
@@ -170,14 +209,23 @@ export function deriveWeapon(kept: readonly ParsedLine[]): string | undefined {
   return common.length === 1 ? common[0] : undefined;
 }
 
-/** Personer som raderna placerar i mordrummet strax före eller inom fönstret. */
-export function presentInRoom(kept: readonly ParsedLine[], murderRoom: string, window: Interval): string[] {
+/** Personer som entydiga påståenden placerar i mordrummet strax före eller inom fönstret. */
+function presentDefinite(kept: readonly ParsedLine[], murderRoom: string, window: Interval): string[] {
   const who = new Set<string>();
   for (const p of kept) {
     for (const c of p.claims) {
-      if (c.who === 'victim' || !c.rooms.includes(murderRoom)) continue;
-      if (c.iv.from < window.to && c.iv.to > window.from - PRESENCE_LEAD) who.add(c.who);
+      if (c.who === 'victim') continue;
+      if (inRoomNear(c.rooms, c.iv, murderRoom, window)) who.add(c.who);
     }
+  }
+  return [...who];
+}
+
+/** Alla som raderna kan placera i mordrummet strax före eller inom fönstret (även via vaga signalement). */
+export function presentInRoom(kept: readonly ParsedLine[], murderRoom: string, window: Interval): string[] {
+  const who = new Set(presentDefinite(kept, murderRoom, window));
+  for (const p of kept) {
+    if (p.maybe && inRoomNear(p.maybe.rooms, p.maybe.iv, murderRoom, window)) for (const c of narrow(p.maybe, kept)) who.add(c);
   }
   return [...who];
 }

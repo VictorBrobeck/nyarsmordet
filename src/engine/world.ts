@@ -20,6 +20,8 @@ export interface Trait {
   kind: TraitKind;
   label: Localized;
   phrase?: Localized;
+  /** Vagare fras som flera karaktärer delar ("någon i mörka kläder"); samma text = samma grupp. */
+  broad?: Localized;
   sticker?: string;
   sharedWith?: string[];
 }
@@ -40,11 +42,17 @@ export interface Anchor {
   label: Localized;
   durationMin?: number;
   masksSound?: boolean;
+  /** Mörkt under durationMin: bara röst, doft och ljud går att uppfatta. */
+  dark?: boolean;
 }
+
+/** Titel först i namnet, skriven som mitt i en mening ({sv:'baron', en:'Baron'}). */
+export type Honorific = Partial<Localized>;
 
 export interface Victim {
   id: string;
   name: Localized;
+  honorific?: Honorific;
   pronoun: Pronoun;
   bio: Localized;
   traits: Trait[];
@@ -67,6 +75,7 @@ export interface Secret {
 export interface Character {
   id: string;
   name: Localized;
+  honorific?: Honorific;
   pronoun: Pronoun;
   title?: Localized;
   bio?: Localized;
@@ -126,6 +135,12 @@ export interface ObservationTemplate {
   text: Localized;
   requires?: Placeholder[];
   personAs?: 'name' | 'trait' | 'either';
+  /** movement: 'to' = från {room} mot {room2}, 'from' = in i {room} från {room2}. */
+  direction?: 'to' | 'from';
+  /** Direkt möte (pratade/skålade/dansade med). Bara sådana rader får nämna namn. */
+  social?: boolean;
+  /** Går att uppfatta utan att se (används under mörka ankare). */
+  heard?: boolean;
 }
 
 export type ForcedCardKind = 'match' | 'none' | 'ambiguous';
@@ -140,6 +155,7 @@ export interface RedHerring {
   text: Localized;
   rooms?: string[];
   explanation?: Localized;
+  heard?: boolean;
 }
 
 export interface World {
@@ -186,6 +202,8 @@ export interface WorldIndex {
   hearing: Map<string, Set<string>>;
   hub: string;
   anchors: AnchorInfo[];
+  /** Spann (festminuter, inklusive) då ett ankare med dark pågår. */
+  darkSpans: Interval[];
   characters: Map<string, Character>;
   weapons: Map<string, Weapon>;
   props: Map<string, Prop>;
@@ -215,6 +233,24 @@ export function propSticker(c: Character): string {
   const s = propTrait(c).sticker;
   if (!s) throw new Error(`Karaktären ${c.id} har prop utan sticker`);
   return s;
+}
+
+/**
+ * Namnet som det skrivs mitt i en mening: titeln ur `honorific` ersätter namnets första ord
+ * ("Baron Fredrik" -> "baron Fredrik" på svenska). Versal i radens början sätts vid renderingen.
+ */
+export function nameInSentence(p: { name: Localized; honorific?: Honorific }, lang: Lang): string {
+  const name = p.name[lang];
+  const h = p.honorific?.[lang];
+  if (!h || !honorificMatches(name, h)) return name;
+  return h + name.slice(h.length);
+}
+
+/** Namnet börjar med titeln (oavsett versal), följd av mellanslag eller slut. */
+export function honorificMatches(name: string, honorific: string): boolean {
+  const head = name.slice(0, honorific.length);
+  const next = name.charAt(honorific.length);
+  return head.toLocaleLowerCase('sv') === honorific.toLocaleLowerCase('sv') && (next === '' || next === ' ');
 }
 
 /** Tolkar "23:20" eller "anchor:fireworks-15" till festminut. */
@@ -287,6 +323,7 @@ export function buildWorldIndex(world: World): WorldIndex {
     hearing,
     hub,
     anchors,
+    darkSpans: anchors.filter((a) => a.dark).map((a) => ({ from: a.minute, to: a.minute + Math.max(a.durationMin ?? 0, 1) })),
     characters: new Map(world.characters.map((c) => [c.id, c])),
     weapons: new Map(world.weapons.map((w) => [w.id, w])),
     props: new Map(world.props.map((p) => [p.id, p])),

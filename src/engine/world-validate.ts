@@ -4,6 +4,7 @@ import schema from '../../docs/world/world.schema.json';
 import { ANCHOR_REF_RE } from './core';
 import {
   buildWorldIndex,
+  honorificMatches,
   isExtraSticker,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -86,6 +87,15 @@ export function validateWorld(data: unknown, knownStickers?: readonly string[]):
     }
   };
 
+  for (const p of [...world.characters, ...world.victims]) {
+    for (const lang of ['sv', 'en'] as const) {
+      const h = p.honorific?.[lang];
+      if (h && !honorificMatches(p.name[lang], h)) errors.push(`${p.id}: namnet (${lang}) börjar inte med titeln "${h}"`);
+    }
+  }
+  for (const a of world.anchors) {
+    if (a.dark && !(a.durationMin && a.durationMin > 0)) errors.push(`ankare ${a.id}: dark kräver durationMin`);
+  }
   for (const c of world.characters) {
     const props = c.traits.filter((t) => t.kind === 'prop');
     if (props.length !== 1) errors.push(`karaktär ${c.id}: ska ha exakt ett prop-kännetecken (har ${props.length})`);
@@ -119,6 +129,11 @@ export function validateWorld(data: unknown, knownStickers?: readonly string[]):
       }
     }
   }
+  for (const t of world.observationTemplates) {
+    if (t.type === 'movement' && !t.direction) errors.push(`mall ${t.id}: movement kräver direction (to/from)`);
+    if (t.social && !(t.requires ?? []).includes('person')) errors.push(`mall ${t.id}: social kräver {person}`);
+  }
+  if (!world.observationTemplates.some((t) => t.social)) warnings.push('ingen mall med social: true – inga rader kommer att nämna namn');
   for (const type of REQUIRED_TYPES) {
     if (!world.observationTemplates.some((t) => t.type === type)) errors.push(`saknar mall av typen ${type}`);
   }

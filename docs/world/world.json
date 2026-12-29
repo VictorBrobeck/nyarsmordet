@@ -240,7 +240,8 @@
         "sv": "strömavbrottet",
         "en": "the power cut"
       },
-      "durationMin": 4
+      "durationMin": 4,
+      "dark": true
     },
     {
       "id": "fireworks",
@@ -267,6 +268,10 @@
       "name": {
         "sv": "Konsul Ebbe Silfverstolpe",
         "en": "Consul Ebbe Silfverstolpe"
+      },
+      "honorific": {
+        "sv": "konsul",
+        "en": "Consul"
       },
       "pronoun": {
         "sv": "han",
@@ -309,6 +314,10 @@
         "sv": "Faster Agda Silfverstolpe",
         "en": "Aunt Agda Silfverstolpe"
       },
+      "honorific": {
+        "sv": "faster",
+        "en": "Aunt"
+      },
       "pronoun": {
         "sv": "hon",
         "en": "she"
@@ -349,6 +358,10 @@
       "name": {
         "sv": "Bankdirektör Hjalmar Guldberg",
         "en": "Banker Hjalmar Guldberg"
+      },
+      "honorific": {
+        "sv": "bankdirektör",
+        "en": "Banker"
       },
       "pronoun": {
         "sv": "han",
@@ -393,6 +406,10 @@
         "sv": "Baron Fredrik af Lejonklo",
         "en": "Baron Fredrik af Lejonklo"
       },
+      "honorific": {
+        "sv": "baron",
+        "en": "Baron"
+      },
       "pronoun": {
         "sv": "han",
         "en": "he"
@@ -432,6 +449,10 @@
           "phrase": {
             "sv": "någon i frack med rött foder",
             "en": "someone in tails with a red lining"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -444,6 +465,10 @@
           "phrase": {
             "sv": "någon som luktade lavendelvatten",
             "en": "someone smelling of lavender water"
+          },
+          "broad": {
+            "sv": "någon som doftade parfym",
+            "en": "someone wearing perfume"
           }
         },
         {
@@ -456,6 +481,10 @@
           "phrase": {
             "sv": "någon som talade fint genom näsan",
             "en": "someone talking very posh through the nose"
+          },
+          "broad": {
+            "sv": "någon med ett egendomligt sätt att tala",
+            "en": "someone with an odd way of speaking"
           }
         }
       ],
@@ -488,6 +517,10 @@
       "name": {
         "sv": "Majoren Gustaf Rehnberg",
         "en": "Major Gustaf Rehnberg"
+      },
+      "honorific": {
+        "sv": "majoren",
+        "en": "Major"
       },
       "pronoun": {
         "sv": "han",
@@ -528,6 +561,10 @@
           "phrase": {
             "sv": "någon med klirrande medaljer",
             "en": "someone with jingling medals"
+          },
+          "broad": {
+            "sv": "någon i något glittrande",
+            "en": "someone in something glittering"
           }
         },
         {
@@ -540,6 +577,10 @@
           "phrase": {
             "sv": "någon som röt som på exercisfältet",
             "en": "someone barking like a drill sergeant"
+          },
+          "broad": {
+            "sv": "någon med kraftig röst",
+            "en": "someone with a booming voice"
           }
         },
         {
@@ -552,6 +593,10 @@
           "phrase": {
             "sv": "någon som luktade mustaschvax",
             "en": "someone smelling of moustache wax"
+          },
+          "broad": {
+            "sv": "någon med en stark lukt jag inte kunde placera",
+            "en": "someone with a strong smell I couldn't place"
           }
         }
       ],
@@ -584,6 +629,10 @@
       "name": {
         "sv": "Professor Ivar Lundgren",
         "en": "Professor Ivar Lundgren"
+      },
+      "honorific": {
+        "sv": "professor",
+        "en": "Professor"
       },
       "pronoun": {
         "sv": "han",
@@ -621,6 +670,10 @@
           "phrase": {
             "sv": "någon i tweedkavaj",
             "en": "someone in a tweed jacket"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -633,6 +686,10 @@
           "phrase": {
             "sv": "någon som luktade svavel",
             "en": "someone smelling of sulphur"
+          },
+          "broad": {
+            "sv": "någon som luktade skarpt",
+            "en": "someone with a sharp smell"
           }
         },
         {
@@ -679,6 +736,10 @@
         "sv": "Madame Zelda",
         "en": "Madame Zelda"
       },
+      "honorific": {
+        "sv": "madame",
+        "en": "Madame"
+      },
       "pronoun": {
         "sv": "hon",
         "en": "she"
@@ -715,6 +776,10 @@
           "phrase": {
             "sv": "någon som bar på en kristallkula",
             "en": "someone carrying a crystal ball"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         },
         {
@@ -727,6 +792,10 @@
           "phrase": {
             "sv": "någon med överdriven utländsk brytning",
             "en": "someone with an exaggerated foreign accent"
+          },
+          "broad": {
+            "sv": "någon med ett egendomligt sätt att tala",
+            "en": "someone with an odd way of speaking"
           }
         },
         {
@@ -739,6 +808,10 @@
           "phrase": {
             "sv": "någon som luktade rökelse",
             "en": "someone smelling of incense"
+          },
+          "broad": {
+            "sv": "någon som luktade rök",
+            "en": "someone smelling of smoke"
           }
         }
       ],
@@ -808,6 +881,10 @@
           "phrase": {
             "sv": "någon i vit smoking",
             "en": "someone in a white dinner jacket"
+          },
+          "broad": {
+            "sv": "någon i ljusa kläder",
+            "en": "someone in light-coloured clothes"
           }
         },
         {
@@ -820,6 +897,10 @@
           "phrase": {
             "sv": "någon som nynnade hest på en jazzlåt",
             "en": "someone humming a jazz tune in a husky voice"
+          },
+          "broad": {
+            "sv": "någon som sjöng eller nynnade",
+            "en": "someone singing or humming"
           }
         },
         {
@@ -832,6 +913,10 @@
           "phrase": {
             "sv": "någon som luktade hårolja",
             "en": "someone smelling of hair oil"
+          },
+          "broad": {
+            "sv": "någon som doftade parfym",
+            "en": "someone wearing perfume"
           }
         }
       ],
@@ -867,6 +952,10 @@
       "name": {
         "sv": "Fröken Lilly Bergh",
         "en": "Miss Lilly Bergh"
+      },
+      "honorific": {
+        "sv": "fröken",
+        "en": "Miss"
       },
       "pronoun": {
         "sv": "hon",
@@ -907,6 +996,10 @@
           "phrase": {
             "sv": "någon i glittrande paljetter",
             "en": "someone in glittering sequins"
+          },
+          "broad": {
+            "sv": "någon i något glittrande",
+            "en": "someone in something glittering"
           }
         },
         {
@@ -919,6 +1012,10 @@
           "phrase": {
             "sv": "någon som skrattade gällt",
             "en": "someone with a shrill laugh"
+          },
+          "broad": {
+            "sv": "någon som skrattade",
+            "en": "someone laughing"
           }
         },
         {
@@ -931,6 +1028,10 @@
           "phrase": {
             "sv": "någon med en visselpipa runt halsen",
             "en": "someone with a whistle round the neck"
+          },
+          "broad": {
+            "sv": "någon med något kring halsen",
+            "en": "someone with something round the neck"
           }
         }
       ],
@@ -964,6 +1065,10 @@
       "name": {
         "sv": "Grevinnan Viveka Stjernhielm",
         "en": "Countess Viveka Stjernhielm"
+      },
+      "honorific": {
+        "sv": "grevinnan",
+        "en": "Countess"
       },
       "pronoun": {
         "sv": "hon",
@@ -1013,6 +1118,10 @@
           "phrase": {
             "sv": "någon som doftade tung parfym",
             "en": "someone wearing heavy perfume"
+          },
+          "broad": {
+            "sv": "någon som doftade parfym",
+            "en": "someone wearing perfume"
           }
         },
         {
@@ -1025,6 +1134,10 @@
           "phrase": {
             "sv": "någon i silverlamé",
             "en": "someone in a silver lamé gown"
+          },
+          "broad": {
+            "sv": "någon i något glittrande",
+            "en": "someone in something glittering"
           }
         }
       ],
@@ -1095,6 +1208,10 @@
           "phrase": {
             "sv": "någon som bar en silverbricka",
             "en": "someone carrying a silver tray"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         },
         {
@@ -1107,6 +1224,10 @@
           "phrase": {
             "sv": "någon som sa ”mycket väl” dystert",
             "en": "someone saying ‘very good’ gloomily"
+          },
+          "broad": {
+            "sv": "någon med ett egendomligt sätt att tala",
+            "en": "someone with an odd way of speaking"
           }
         },
         {
@@ -1119,6 +1240,10 @@
           "phrase": {
             "sv": "någon som luktade silverputs",
             "en": "someone smelling of silver polish"
+          },
+          "broad": {
+            "sv": "någon som luktade skarpt",
+            "en": "someone with a sharp smell"
           }
         }
       ],
@@ -1152,6 +1277,10 @@
       "name": {
         "sv": "Direktör Harald Ståhlberg",
         "en": "Industrialist Harald Ståhlberg"
+      },
+      "honorific": {
+        "sv": "direktör",
+        "en": "Industrialist"
       },
       "pronoun": {
         "sv": "han",
@@ -1192,6 +1321,10 @@
           "phrase": {
             "sv": "någon i kritstrecksrandig kostym",
             "en": "someone in a pinstripe suit"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -1204,6 +1337,10 @@
           "phrase": {
             "sv": "någon med mullrande basröst",
             "en": "someone with a rumbling bass voice"
+          },
+          "broad": {
+            "sv": "någon med kraftig röst",
+            "en": "someone with a booming voice"
           }
         },
         {
@@ -1216,6 +1353,10 @@
           "phrase": {
             "sv": "någon som luktade cigarrök",
             "en": "someone reeking of cigar smoke"
+          },
+          "broad": {
+            "sv": "någon som luktade rök",
+            "en": "someone smelling of smoke"
           }
         }
       ],
@@ -1248,6 +1389,10 @@
       "name": {
         "sv": "Doktor Elsa Nordin",
         "en": "Dr Elsa Nordin"
+      },
+      "honorific": {
+        "sv": "doktor",
+        "en": "Dr"
       },
       "pronoun": {
         "sv": "hon",
@@ -1285,6 +1430,10 @@
           "phrase": {
             "sv": "någon som bar en svart läkarväska",
             "en": "someone carrying a black doctor's bag"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         },
         {
@@ -1297,6 +1446,10 @@
           "phrase": {
             "sv": "någon som luktade eter",
             "en": "someone smelling of ether"
+          },
+          "broad": {
+            "sv": "någon som luktade skarpt",
+            "en": "someone with a sharp smell"
           }
         },
         {
@@ -1309,6 +1462,10 @@
           "phrase": {
             "sv": "någon i herrkostym och slips",
             "en": "someone in a man's suit and tie"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         }
       ],
@@ -1378,6 +1535,10 @@
           "phrase": {
             "sv": "någon som skrattade åt allt",
             "en": "someone laughing at everything"
+          },
+          "broad": {
+            "sv": "någon som skrattade",
+            "en": "someone laughing"
           }
         },
         {
@@ -1390,6 +1551,10 @@
           "phrase": {
             "sv": "någon i kanariegul väst",
             "en": "someone in a canary-yellow waistcoat"
+          },
+          "broad": {
+            "sv": "någon i ljusa kläder",
+            "en": "someone in light-coloured clothes"
           }
         },
         {
@@ -1471,6 +1636,10 @@
           "phrase": {
             "sv": "någon i svart sammet",
             "en": "someone in black velvet"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -1483,6 +1652,10 @@
           "phrase": {
             "sv": "någon med ett långt cigarettmunstycke",
             "en": "someone with a long cigarette holder"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         },
         {
@@ -1495,6 +1668,10 @@
           "phrase": {
             "sv": "någon som doftade jasmin",
             "en": "someone smelling of jasmine"
+          },
+          "broad": {
+            "sv": "någon som doftade parfym",
+            "en": "someone wearing perfume"
           }
         }
       ],
@@ -1527,6 +1704,10 @@
       "name": {
         "sv": "Fröken Signe Ek",
         "en": "Miss Signe Ek"
+      },
+      "honorific": {
+        "sv": "fröken",
+        "en": "Miss"
       },
       "pronoun": {
         "sv": "hon",
@@ -1564,6 +1745,10 @@
           "phrase": {
             "sv": "någon med ett stenografiblock",
             "en": "someone with a shorthand pad"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         },
         {
@@ -1576,6 +1761,10 @@
           "phrase": {
             "sv": "någon i en strikt grå dräkt",
             "en": "someone in a strict grey suit"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -1588,6 +1777,10 @@
           "phrase": {
             "sv": "någon som luktade bläck och kaffe",
             "en": "someone smelling of ink and coffee"
+          },
+          "broad": {
+            "sv": "någon med en stark lukt jag inte kunde placera",
+            "en": "someone with a strong smell I couldn't place"
           }
         }
       ],
@@ -1669,6 +1862,10 @@
           "phrase": {
             "sv": "någon som ropade ”Tagning!”",
             "en": "someone shouting ‘Action!’"
+          },
+          "broad": {
+            "sv": "någon med kraftig röst",
+            "en": "someone with a booming voice"
           }
         },
         {
@@ -1681,6 +1878,10 @@
           "phrase": {
             "sv": "någon med en megafon",
             "en": "someone with a megaphone"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         }
       ],
@@ -1713,6 +1914,10 @@
       "name": {
         "sv": "Farbror Oskar",
         "en": "Uncle Oskar"
+      },
+      "honorific": {
+        "sv": "farbror",
+        "en": "Uncle"
       },
       "pronoun": {
         "sv": "han",
@@ -1750,6 +1955,10 @@
           "phrase": {
             "sv": "någon som sjöng snapsvisor sluddrigt",
             "en": "someone slurring drinking songs"
+          },
+          "broad": {
+            "sv": "någon som sjöng eller nynnade",
+            "en": "someone singing or humming"
           }
         },
         {
@@ -1762,6 +1971,10 @@
           "phrase": {
             "sv": "någon i snett knäppt frack",
             "en": "someone in a wrongly buttoned tailcoat"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -1774,6 +1987,10 @@
           "phrase": {
             "sv": "någon som luktade punsch",
             "en": "someone smelling of punch"
+          },
+          "broad": {
+            "sv": "någon med en stark lukt jag inte kunde placera",
+            "en": "someone with a strong smell I couldn't place"
           }
         }
       ],
@@ -1806,6 +2023,10 @@
       "name": {
         "sv": "Primadonnan Desirée Dahl",
         "en": "Diva Desirée Dahl"
+      },
+      "honorific": {
+        "sv": "primadonnan",
+        "en": "Diva"
       },
       "pronoun": {
         "sv": "hon",
@@ -1843,6 +2064,10 @@
           "phrase": {
             "sv": "någon med vit pälsstola",
             "en": "someone in a white fur stole"
+          },
+          "broad": {
+            "sv": "någon i ljusa kläder",
+            "en": "someone in light-coloured clothes"
           }
         },
         {
@@ -1855,6 +2080,10 @@
           "phrase": {
             "sv": "någon som tog en darrande höjdton",
             "en": "someone hitting a wobbly high note"
+          },
+          "broad": {
+            "sv": "någon som sjöng eller nynnade",
+            "en": "someone singing or humming"
           }
         },
         {
@@ -1867,6 +2096,10 @@
           "phrase": {
             "sv": "någon som kikade genom en lornjett",
             "en": "someone peering through a lorgnette"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         }
       ],
@@ -1900,6 +2133,10 @@
       "name": {
         "sv": "Den store Mysto",
         "en": "The Great Mysto"
+      },
+      "honorific": {
+        "sv": "den store",
+        "en": "the Great"
       },
       "pronoun": {
         "sv": "han",
@@ -1940,6 +2177,10 @@
           "phrase": {
             "sv": "någon i stjärnbeströdd cape",
             "en": "someone in a star-spangled cape"
+          },
+          "broad": {
+            "sv": "någon i mörka kläder",
+            "en": "someone in dark clothes"
           }
         },
         {
@@ -1952,6 +2193,10 @@
           "phrase": {
             "sv": "någon med en trollstav",
             "en": "someone with a magic wand"
+          },
+          "broad": {
+            "sv": "någon som bar på något",
+            "en": "someone carrying something"
           }
         },
         {
@@ -1964,6 +2209,10 @@
           "phrase": {
             "sv": "någon som luktade kanin och hö",
             "en": "someone smelling of rabbit and hay"
+          },
+          "broad": {
+            "sv": "någon med en stark lukt jag inte kunde placera",
+            "en": "someone with a strong smell I couldn't place"
           }
         }
       ],
@@ -1996,6 +2245,10 @@
       "name": {
         "sv": "Kocken Pierre",
         "en": "Chef Pierre"
+      },
+      "honorific": {
+        "sv": "kocken",
+        "en": "Chef"
       },
       "pronoun": {
         "sv": "han",
@@ -2036,6 +2289,10 @@
           "phrase": {
             "sv": "någon i hög kockmössa",
             "en": "someone in a tall chef's hat"
+          },
+          "broad": {
+            "sv": "någon i ljusa kläder",
+            "en": "someone in light-coloured clothes"
           }
         },
         {
@@ -2048,6 +2305,10 @@
           "phrase": {
             "sv": "någon som luktade vitlök",
             "en": "someone smelling of garlic"
+          },
+          "broad": {
+            "sv": "någon med en stark lukt jag inte kunde placera",
+            "en": "someone with a strong smell I couldn't place"
           }
         },
         {
@@ -2060,6 +2321,10 @@
           "phrase": {
             "sv": "någon som sa ”oh là là” lite för ofta",
             "en": "someone saying ‘ooh là là’ a bit too often"
+          },
+          "broad": {
+            "sv": "någon med ett egendomligt sätt att tala",
+            "en": "someone with an odd way of speaking"
           }
         }
       ],
@@ -2092,6 +2357,10 @@
       "name": {
         "sv": "Flygarinnan Agnes Wåhlin",
         "en": "Aviatrix Agnes Wåhlin"
+      },
+      "honorific": {
+        "sv": "flygarinnan",
+        "en": "Aviatrix"
       },
       "pronoun": {
         "sv": "hon",
@@ -2144,6 +2413,10 @@
           "phrase": {
             "sv": "någon med en fladdrande vit halsduk",
             "en": "someone with a fluttering white scarf"
+          },
+          "broad": {
+            "sv": "någon med något kring halsen",
+            "en": "someone with something round the neck"
           }
         },
         {
@@ -2156,6 +2429,10 @@
           "phrase": {
             "sv": "någon som luktade flygbensin",
             "en": "someone smelling of aviation fuel"
+          },
+          "broad": {
+            "sv": "någon som luktade skarpt",
+            "en": "someone with a sharp smell"
           }
         }
       ],
@@ -2229,6 +2506,10 @@
           "phrase": {
             "sv": "någon i kort klänning med fransar",
             "en": "someone in a short fringed dress"
+          },
+          "broad": {
+            "sv": "någon i ljusa kläder",
+            "en": "someone in light-coloured clothes"
           }
         },
         {
@@ -2241,6 +2522,10 @@
           "phrase": {
             "sv": "någon som fnittrade nervöst",
             "en": "someone giggling nervously"
+          },
+          "broad": {
+            "sv": "någon som skrattade",
+            "en": "someone laughing"
           }
         },
         {
@@ -2253,6 +2538,10 @@
           "phrase": {
             "sv": "någon med meterlånga pärlor",
             "en": "someone wearing yards of pearls"
+          },
+          "broad": {
+            "sv": "någon med något kring halsen",
+            "en": "someone with something round the neck"
           }
         }
       ],
@@ -2648,7 +2937,8 @@
         "person",
         "room2"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "direction": "to"
     },
     {
       "id": "mov-came-in",
@@ -2663,7 +2953,8 @@
         "person",
         "room2"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "direction": "from"
     },
     {
       "id": "mov-hurried",
@@ -2678,7 +2969,8 @@
         "person",
         "room2"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "direction": "to"
     },
     {
       "id": "mov-slipped",
@@ -2693,7 +2985,8 @@
         "person",
         "room2"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "direction": "to"
     },
     {
       "id": "mov-back",
@@ -2708,7 +3001,40 @@
         "person",
         "room2"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "direction": "from"
+    },
+    {
+      "id": "mov-distance",
+      "type": "movement",
+      "text": {
+        "sv": "{time}, {room}: på avstånd såg jag {person} gå mot {room2}.",
+        "en": "{time}, {room}: from a distance I saw {person} head for {room2}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person",
+        "room2"
+      ],
+      "personAs": "trait",
+      "direction": "to"
+    },
+    {
+      "id": "mov-back-turned",
+      "type": "movement",
+      "text": {
+        "sv": "{time}, {room}: {person} kom in från {room2} med ryggen mot mig.",
+        "en": "{time}, {room}: {person} came in from {room2}, back turned to me."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person",
+        "room2"
+      ],
+      "personAs": "trait",
+      "direction": "from"
     },
     {
       "id": "pres-window",
@@ -2750,7 +3076,9 @@
         "room",
         "person"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "social": true,
+      "heard": true
     },
     {
       "id": "pres-quiet",
@@ -2793,6 +3121,64 @@
         "person"
       ],
       "personAs": "either"
+    },
+    {
+      "id": "pres-toast",
+      "type": "presence",
+      "text": {
+        "sv": "{time}, {room}: jag skålade med {person}.",
+        "en": "{time}, {room}: I raised a glass with {person}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person"
+      ],
+      "personAs": "either",
+      "social": true
+    },
+    {
+      "id": "pres-dance",
+      "type": "presence",
+      "text": {
+        "sv": "{time}, {room}: jag dansade en stund med {person}.",
+        "en": "{time}, {room}: I danced for a while with {person}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person"
+      ],
+      "personAs": "either",
+      "social": true
+    },
+    {
+      "id": "pres-half-light",
+      "type": "presence",
+      "text": {
+        "sv": "{time}, {room}: i halvdunklet skymtade jag {person}.",
+        "en": "{time}, {room}: in the half-light I glimpsed {person}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person"
+      ],
+      "personAs": "trait"
+    },
+    {
+      "id": "pres-facing-away",
+      "type": "presence",
+      "text": {
+        "sv": "{time}, {room}: {person} stod en bit bort, vänd från mig.",
+        "en": "{time}, {room}: {person} stood a little way off, facing away."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person"
+      ],
+      "personAs": "trait"
     },
     {
       "id": "snd-next-room",
@@ -2992,7 +3378,8 @@
       "requires": [
         "time",
         "room"
-      ]
+      ],
+      "heard": true
     },
     {
       "id": "herr-door",
@@ -3004,7 +3391,8 @@
       "requires": [
         "time",
         "room"
-      ]
+      ],
+      "heard": true
     },
     {
       "id": "herr-lights",
@@ -3028,7 +3416,8 @@
       "requires": [
         "time",
         "room"
-      ]
+      ],
+      "heard": true
     },
     {
       "id": "herr-whisper",
@@ -3042,7 +3431,8 @@
         "room",
         "person"
       ],
-      "personAs": "either"
+      "personAs": "either",
+      "heard": true
     },
     {
       "id": "herr-carrying",
@@ -3223,7 +3613,8 @@
       "explanation": {
         "sv": "Pudeln Fifi blev skrämd av en raket, och husan Britta skrek ännu högre.",
         "en": "Fifi the poodle was frightened by a rocket, and Britta the maid screamed even louder."
-      }
+      },
+      "heard": true
     },
     {
       "id": "broken-vase",
@@ -3254,7 +3645,8 @@
       "explanation": {
         "sv": "Korsdrag. Någon hade lämnat terrassdörren öppen.",
         "en": "A draught. Someone had left the terrace door open."
-      }
+      },
+      "heard": true
     },
     {
       "id": "flickering-lights",
@@ -3314,7 +3706,8 @@
       "explanation": {
         "sv": "Ekot av kökspersonalen som skrattade åt en vits uppe i köket.",
         "en": "The echo of the kitchen staff laughing at a joke upstairs."
-      }
+      },
+      "heard": true
     },
     {
       "id": "broken-pane",
@@ -3344,7 +3737,8 @@
       "explanation": {
         "sv": "Någon skålade lite för entusiastiskt.",
         "en": "Somebody toasted a little too enthusiastically."
-      }
+      },
+      "heard": true
     }
   ]
 }
