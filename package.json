@@ -18,6 +18,7 @@
     "validate:world": "tsx scripts/validate-world.ts",
     "generate": "tsx scripts/generate.ts",
     "e2e": "playwright test",
+    "test:e2e": "playwright test",
     "review:metrics": "tsx scripts/review-metrics.ts"
   },
   "dependencies": {

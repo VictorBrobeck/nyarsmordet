@@ -1,14 +1,18 @@
-// Länkar inom appen. ?transport=local följer med så att provläget (flera flikar) överlever navigering.
-function forcedLocal(): boolean {
-  return /[?&]transport=local\b/.test(window.location.hash) || /[?&]transport=local\b/.test(window.location.search);
+// Länkar inom appen. ?transport=local|bridge följer med så att provläget (flera flikar, Playwright)
+// överlever navigering.
+function forcedTransport(): string | null {
+  const m = /[?&]transport=(local|bridge)\b/.exec(`${window.location.hash}&${window.location.search}`);
+  return m?.[1] ?? null;
 }
 
 export function gamePath(code: string): string {
-  return `/game/${code}${forcedLocal() ? '?transport=local' : ''}`;
+  const t = forcedTransport();
+  return `/game/${code}${t ? `?transport=${t}` : ''}`;
 }
 
 /** Delbar länk som fyller i koden på startsidan. */
 export function joinLink(code: string): string {
   const base = `${window.location.origin}${window.location.pathname}`;
-  return `${base}#/?code=${code}${forcedLocal() ? '&transport=local' : ''}`;
+  const t = forcedTransport();
+  return `${base}#/?code=${code}${t ? `&transport=${t}` : ''}`;
 }

@@ -16,7 +16,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -882,6 +883,11 @@ button:disabled {
   cursor: pointer;
 }
 
+/* På de upphöjda zebraraderna skulle tonade knappar smälta in i raden. */
+.timeline__item:nth-child(even) .timeline__move button {
+  background: var(--nm-bg);
+}
+
 .filter,
 .window-editor__row {
   display: grid;
@@ -1035,14 +1041,54 @@ select.field {
   gap: 12px;
 }
 
+.guests,
+.guests__traits {
+  padding-left: 0;
+  list-style: none;
+}
+
 .guests__item {
   display: grid;
-  gap: 8px;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.guests__selfie {
+  display: block;
+  width: 72px;
+  height: 96px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.guests__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guests__name {
+  margin: 0;
+  font-size: var(--nm-size-body);
+  font-weight: 700;
+  overflow-wrap: break-word;
+}
+
+.guests__player {
+  margin: 0;
 }
 
 .guests__traits {
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.guests__trait {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 

@@ -1,7 +1,8 @@
-// Gästgalleriet: alla spelares selfie (eller klistermärke), karaktärsnamn och ALLA kännetecken.
-// Lösaren antar att alla kännetecken är kända (Lekas punkt 3), så galleriet går att öppna under hela spelet.
+// Gästgalleriet: alla spelares selfie (eller klistermärke om selfie saknas), karaktärsnamn och ALLA kännetecken,
+// med prop-klistermärket och dess signaturfärg (--kt-*) vid kännetecknet. Lösaren antar att alla kännetecken
+// är kända (Lekas punkt 3), så galleriet går att öppna under hela spelet.
 import { useEffect, useRef } from 'react';
-import { PlayerChip } from '../ui/PlayerChip';
+import { StickerMark } from '../ui/StickerMark';
 import { charName, traitValue } from './format';
 import { useGame } from './GameContext';
 
@@ -21,18 +22,32 @@ export function GuestsSheet({ onClose }: { onClose: () => void }) {
         <ul className="plain-list guests">
           {players.map((p) => {
             const c = p.charId ? idx.characters.get(p.charId) : undefined;
+            const selfie = selfies[p.id];
             return (
               <li key={p.id} className="nm-card guests__item">
-                <PlayerChip name={charName(idx, p.charId, lang)} sub={p.name} sticker={p.sticker} selfie={selfies[p.id]} size="large" />
-                {c ? (
-                  <ul className="plain-list guests__traits">
-                    {c.traits.map((tr) => (
-                      <li key={tr.id}>
-                        <span className="muted">{t.traitKind[tr.kind]}:</span> {traitValue(tr.kind, tr.label[lang], t.traitKind[tr.kind] ?? '')}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                <div className="guests__portrait">
+                  {selfie ? (
+                    <img className="guests__selfie" src={selfie} alt="" width={72} height={96} />
+                  ) : p.sticker ? (
+                    <StickerMark stickerId={p.sticker} size={72} />
+                  ) : null}
+                </div>
+                <div className="guests__text">
+                  <h2 className="guests__name">{charName(idx, p.charId, lang)}</h2>
+                  <p className="muted guests__player">{p.name}</p>
+                  {c ? (
+                    <ul className="plain-list guests__traits">
+                      {c.traits.map((tr) => (
+                        <li key={tr.id} className="guests__trait">
+                          {tr.kind === 'prop' && tr.sticker ? <StickerMark stickerId={tr.sticker} size={32} /> : null}
+                          <span>
+                            <span className="muted">{t.traitKind[tr.kind]}:</span> {traitValue(tr.kind, tr.label[lang], t.traitKind[tr.kind] ?? '')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
               </li>
             );
           })}
@@ -46,4 +61,3 @@ export function GuestsSheet({ onClose }: { onClose: () => void }) {
     </dialog>
   );
 }
-
