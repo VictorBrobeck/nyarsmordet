@@ -8,7 +8,8 @@ Plan för en färdig, polerad app till nyårsfesten 31 december 2026. Spelregler
 |---|---|---|
 | 1 | Plan, spelmotor (generator, lösare, tvingade kort, simulator), två världar, tester, appskal med startsida | Klar på `dev` |
 | 2 | Supabase-backend, alla skärmar, selfie med klistermärken, lokal multiplayer för Playwright, GitHub Pages | Klar på `dev` (migreringen ska köras, se `supabase/README.md`) |
-| 3 | Polering: rörelse, tillgänglighet, Lighthouse, Capacitor-paket för iPhone, utskrivbara kort | Efter premiären om tiden tar slut |
+| 3 | Röktest i separata browser contexts med skärmdumpar och stilkontroll, stilrättningar, Pages-workflow, CSP, PWA-ikoner, README | Klar på `dev` |
+| 4 | Polering: rörelse, tillgänglighet (axe), Lighthouse, Capacitor-paket för iPhone, utskrivbara kort | Efter premiären om tiden tar slut |
 
 ## 2. Arkitektur
 
@@ -102,10 +103,10 @@ Frågan är rum + tidsfönster. UI:t låter gruppen välja fönster i steg om 5 
 
 ## 5. Branch-strategi och driftsättning
 
-- `main`: alltid spelbar. GitHub Pages byggs från `main` med GitHub Actions (`.github/workflows/pages.yml`): `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, publicera `dist/`.
+- `main`: alltid spelbar. GitHub Pages byggs från `main` med GitHub Actions (`.github/workflows/pages.yml`): `npm ci`, `npm run sync:design`, `npm run typecheck`, `npm test`, `npm run build`, publicera `dist/`. Pull requests mot `main` byggs och testas utan att publiceras.
 - `dev`: arbetsgren. Allt utvecklas här i små commits med konventionella meddelanden (`feat:`, `fix:`, `test:`, `docs:`).
 - Sammanslagning `dev → main` via pull request när tester, typkontroll och bygge är gröna. Den som pushar och mergar är en människa.
-- Hemligheter (Supabase-URL och anon-nyckel) ligger som GitHub Actions-variabler och läses via `import.meta.env.VITE_*`. Inga nycklar i repot. Anon-nyckeln är offentlig per design; säkerheten ligger i RLS.
+- Supabase-URL och publicerbar nyckel ligger som GitHub Actions-*variabler* (`vars.VITE_SUPABASE_URL`, `vars.VITE_SUPABASE_PUBLISHABLE_KEY`) och läses via `import.meta.env.VITE_*`. Inga nycklar i repot. Nyckeln är offentlig per design; säkerheten ligger i RLS.
 
 ## 6. UI/UX per skärm
 
@@ -174,5 +175,6 @@ Inget av detta byggs i fas 2; Supabase är vägen för flera mobiler.
 ## 10. Testning
 
 - Vitest (klar): kravmatris 2 världar × 4–16 spelare × 300 seeds, världsvalidering, tvingade kort statistiskt på båda språken, transport.
-- Fas 2: komponenttester för skärmarna, Playwright med `LocalTransport` över `BroadcastChannel` (en flik per spelare) för hela flödet, skärmdumpar vid 320/390/768 px, axe-kontroller, `prefers-reduced-motion`.
+- Playwright (klar): röktest med värd + 4 spelare i egna browser contexts (390 × 844, mörkt läge) över en in-memory-server i testprocessen (`?transport=bridge`), skärmdumpar av varje skärm i `shots/` och stilguiden som mätbara regler (`e2e/style-audit.ts`); samma spel i flikar över `LocalTransport`; selfiens huvudram; `PW_DIST=1` kör mot produktionsbygget med CSP.
+- Kvar (fas 4): skärmdumpar vid 320/768 px, axe-kontroller, `prefers-reduced-motion`, Firefox/Safari.
 - Lighthouse på startsidan och tidslinjen; budget enligt mobil-PWA (JS < 150 kB gz för första vyn).
