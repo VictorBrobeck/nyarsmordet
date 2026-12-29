@@ -1,32 +1,36 @@
-// Startsidan: titel, språkval, raden "vad du ska göra nu" och anslutningsformuläret.
-// Anslutningen till ett riktigt spel byggs i fas 2 (GameTransport); här valideras bara fälten.
+// Startsidan: titel, språkval, raden "Nu" och anslutningen med kod + namn. Koden fylls i från länken.
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import type { Lang, Localized } from '../engine/world';
+import { useNavigate } from 'react-router-dom';
+import type { Localized } from '../engine/world';
 import { useLang } from '../i18n/lang';
+import { getTransport } from '../net/select';
+import { CODE_RE, NAME_MAX, validName } from '../net/transport';
 import { TRAIT_STICKERS } from '../theme/stickers';
 import { loadWorld } from '../worlds';
+import { errorText } from './game/GameContext';
+import { gamePath } from './game/links';
+import { rememberSession } from './game/session';
 import { DecoFan } from './ui/DecoFan';
+import { LangSwitch } from './ui/LangSwitch';
+import { NowRow } from './ui/NowRow';
 import { StickerMark } from './ui/StickerMark';
-
-/** Spelkoder är fyra versaler A–Z, lätta att läsa högt. */
-const CODE_RE = /^[A-Z]{4}$/;
-const LANG_OPTIONS: { lang: Lang; label: string }[] = [
-  { lang: 'sv', label: 'Svenska' },
-  { lang: 'en', label: 'English' },
-];
-
-type Status = { kind: 'now' } | { kind: 'error'; message: string } | { kind: 'waiting' };
 
 function codeFromLink(): string {
   const query = window.location.hash.split('?')[1] ?? '';
-  return (new URLSearchParams(query).get('code') ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  return cleanCode(new URLSearchParams(query).get('code') ?? '');
+}
+
+export function cleanCode(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 }
 
 export function StartPage() {
   const { lang, t, setLang } = useLang();
+  const navigate = useNavigate();
   const [code, setCode] = useState(codeFromLink);
   const [name, setName] = useState('');
-  const [status, setStatus] = useState<Status>({ kind: 'now' });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [worldTitle, setWorldTitle] = useState<Localized | null>(null);
   useEffect(() => {
     let alive = true;
@@ -41,21 +45,26 @@ export function StartPage() {
   const codeId = useId();
   const nameId = useId();
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!CODE_RE.test(code.trim())) return setStatus({ kind: 'error', message: t.codeError });
-    if (name.trim().length === 0) return setStatus({ kind: 'error', message: t.nameError });
-    setStatus({ kind: 'waiting' });
+    if (!CODE_RE.test(code)) return setError(t.codeError);
+    if (!validName(name)) return setError(t.nameError);
+    setBusy(true);
+    setError(null);
+    try {
+      const transport = await getTransport();
+      const s = await transport.joinGame(code, name, lang);
+      rememberSession(s, transport.kind === 'supabase');
+      navigate(gamePath(s.code));
+    } catch (err) {
+      setError(errorText(t, err));
+      setBusy(false);
+    }
   };
-
-  const nowText = status.kind === 'error' ? status.message : status.kind === 'waiting' ? t.comingSoon : t.nowJoin;
 
   return (
     <div className="screen">
-      <p className={`now-row${status.kind === 'error' ? ' now-row--error' : ''}`} role="status" aria-live="polite">
-        <span className="now-row__label">{t.nowLabel}</span>
-        <span>{nowText}</span>
-      </p>
+      <NowRow label={t.nowLabel} text={error ?? (busy ? t.joining : t.nowJoin)} isError={Boolean(error)} />
 
       <main className="screen__body">
         <header className="hero">
@@ -65,21 +74,7 @@ export function StartPage() {
           <p className="hero__tagline">{t.tagline}</p>
         </header>
 
-        <div role="radiogroup" aria-label={t.langLabel} className="segmented">
-          {LANG_OPTIONS.map((o) => (
-            <button
-              key={o.lang}
-              type="button"
-              role="radio"
-              aria-checked={lang === o.lang}
-              className="nm-choice segmented__option"
-              lang={o.lang}
-              onClick={() => setLang(o.lang)}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
+        <LangSwitch lang={lang} label={t.langLabel} onChange={setLang} />
 
         <form id={formId} className="nm-card join-form" onSubmit={submit} noValidate>
           <label htmlFor={codeId}>{t.codeLabel}</label>
@@ -87,22 +82,24 @@ export function StartPage() {
             id={codeId}
             className="field field--code"
             value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))}
+            onChange={(e) => setCode(cleanCode(e.target.value))}
             placeholder={t.codePlaceholder}
             autoComplete="off"
             autoCapitalize="characters"
+            inputMode="text"
             maxLength={4}
-            aria-invalid={status.kind === 'error' && !CODE_RE.test(code)}
+            aria-invalid={Boolean(error) && !CODE_RE.test(code)}
           />
           <label htmlFor={nameId}>{t.nameLabel}</label>
           <input
             id={nameId}
             className="field"
             value={name}
-            onChange={(e) => setName(e.target.value.slice(0, 24))}
+            onChange={(e) => setName(e.target.value.slice(0, NAME_MAX))}
             placeholder={t.namePlaceholder}
             autoComplete="nickname"
-            maxLength={24}
+            maxLength={NAME_MAX}
+            aria-invalid={Boolean(error) && CODE_RE.test(code) && !validName(name)}
           />
         </form>
 
@@ -117,11 +114,11 @@ export function StartPage() {
       </main>
 
       <footer className="action-bar">
-        <button type="button" className="nm-button-secondary action-bar__secondary" onClick={() => setStatus({ kind: 'waiting' })}>
+        <button type="button" className="nm-button-secondary action-bar__secondary" onClick={() => navigate('/new')}>
           {t.host}
         </button>
-        <button type="submit" form={formId} className="nm-button-primary action-bar__primary">
-          {t.join}
+        <button type="submit" form={formId} className="nm-button-primary action-bar__primary" disabled={busy}>
+          {busy ? t.joining : t.join}
         </button>
       </footer>
     </div>

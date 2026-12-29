@@ -1,0 +1,85 @@
+// Ramen runt varje spelskärm: raden "Nu", omgång, fasens nedräkning (stannar på 0:00, låser inget),
+// totalklockan, Min roll och en handlingsrad längst ner med högst en guldfylld primärhandling.
+import { useState, type ReactNode } from 'react';
+import { NowRow } from '../ui/NowRow';
+import { formatDuration, phaseRemaining, totalElapsed } from './format';
+import { useGame } from './GameContext';
+import { RoleSheet } from './RoleSheet';
+import { useNow } from './useNow';
+
+export interface Action {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
+interface GameShellProps {
+  now: string;
+  title?: string;
+  primary?: Action | null;
+  secondary?: (Action | null)[];
+  children: ReactNode;
+}
+
+export function GameShell({ now, title, primary, secondary = [], children }: GameShellProps) {
+  const { t, snap, notice, role } = useGame();
+  const clock = useNow();
+  const [roleOpen, setRoleOpen] = useState(false);
+  const g = snap.game;
+  const remaining = phaseRemaining(g, clock);
+  const total = totalElapsed(g, clock);
+  const showMeta = g.phase !== 'lobby' && g.phase !== 'reveal';
+  const extra = secondary.filter((a): a is Action => a !== null);
+
+  return (
+    <div className="screen">
+      <NowRow label={t.nowLabel} text={notice ?? now} isError={Boolean(notice)} />
+      {showMeta ? (
+        <div className="game-meta">
+          <span className="game-meta__round">
+            {g.round > 0 ? t.round(g.round, g.maxRounds) : t.phaseName[g.phase]}
+          </span>
+          {remaining !== null ? (
+            <span className={`game-meta__clock${remaining === 0 ? ' game-meta__clock--zero' : ''}`}>
+              <span className="game-meta__label">{t.phaseClock}</span>
+              <span className="game-meta__value" aria-live="off">{formatDuration(remaining)}</span>
+            </span>
+          ) : null}
+          {total !== null ? (
+            <span className="game-meta__clock">
+              <span className="game-meta__label">{t.totalClock}</span>
+              <span className="game-meta__value" aria-live="off">{formatDuration(total)}</span>
+            </span>
+          ) : null}
+          {role ? (
+            <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setRoleOpen(true)}>
+              {t.myRole}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <main className="screen__body">
+        {title ? <h1 className="screen__title">{title}</h1> : null}
+        {children}
+      </main>
+
+      {primary || extra.length > 0 ? (
+        <footer className="action-bar">
+          {extra.map((a) => (
+            <button key={a.label} type="button" className="nm-button-secondary action-bar__secondary" onClick={a.onClick} disabled={a.disabled}>
+              {a.label}
+            </button>
+          ))}
+          {primary ? (
+            <button type="button" className="nm-button-primary action-bar__primary" onClick={primary.onClick} disabled={primary.disabled}>
+              {primary.label}
+            </button>
+          ) : null}
+        </footer>
+      ) : null}
+
+      {roleOpen && role ? <RoleSheet onClose={() => setRoleOpen(false)} /> : null}
+    </div>
+  );
+}

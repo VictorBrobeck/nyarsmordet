@@ -31,4 +31,6 @@ export default defineConfig({
     }),
   ],
   build: { target: 'es2022' },
+  // Värdens fallgenerering körs i en modul-Worker som laddar världen lazy.
+  worker: { format: 'es' },
 });

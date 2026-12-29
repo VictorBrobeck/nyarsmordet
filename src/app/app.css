@@ -226,3 +226,334 @@ input {
 .action-bar__secondary {
   font-size: var(--nm-size-body);
 }
+
+/* ---------- Gemensamt för spelskärmarna ---------- */
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.screen__body--center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.screen__title {
+  margin: 4px 0 0;
+  font-size: var(--nm-size-heading);
+  line-height: 1.15;
+}
+
+.section-title {
+  margin: 12px 0 8px;
+  font-family: var(--nm-font-body);
+  font-size: var(--nm-size-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nm-text-muted);
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--nm-text-muted);
+  font-size: var(--nm-size-small);
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.nm-card p {
+  margin: 0 0 8px;
+}
+
+.nm-card p:last-child {
+  margin-bottom: 0;
+}
+
+.link-button {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Zebra i stället för avdelare. */
+.zebra-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zebra-list__item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--nm-tap);
+  padding: 8px 10px;
+  border-radius: var(--nm-radius-button);
+}
+
+.zebra-list__item:nth-child(odd) {
+  background: var(--nm-raised);
+}
+
+/* Status: text med prick, aldrig knapputseende. */
+.status-dot {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--nm-size-small);
+  color: var(--nm-text-muted);
+}
+
+.status-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-dot--ok {
+  color: var(--nm-status-ok);
+}
+
+.status-dot--detained {
+  color: var(--nm-text-detained);
+}
+
+.tag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-bg);
+  color: var(--nm-status-danger);
+  font-size: var(--nm-size-small);
+  font-weight: 700;
+}
+
+/* Omgång, nedräkning, totalklocka och Min roll. */
+.game-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: var(--nm-size-small);
+}
+
+.game-meta__round {
+  font-weight: 700;
+}
+
+.game-meta__clock {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-meta__label {
+  color: var(--nm-text-muted);
+}
+
+.game-meta__value {
+  font-weight: 700;
+}
+
+.game-meta__clock--zero .game-meta__value {
+  color: var(--nm-text-muted);
+}
+
+.game-meta__role {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+/* Spelkoden: stor och lätt att läsa högt. */
+.code-card {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+}
+
+.code-card__label {
+  font-size: var(--nm-size-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nm-text-muted);
+}
+
+.code-card__code {
+  font-family: var(--nm-font-display);
+  font-size: 64px;
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+}
+
+/* Spelare: selfie, märke, namn, status. */
+.player-chip {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.player-chip__selfie {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.player-chip--large .player-chip__selfie {
+  width: 56px;
+  height: 56px;
+}
+
+.player-chip__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.player-chip__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-chip__sub {
+  overflow: hidden;
+  color: var(--nm-text-muted);
+  font-size: var(--nm-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Talväljare. */
+.stepper {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.stepper__label {
+  font-size: var(--nm-size-small);
+  font-weight: 600;
+  color: var(--nm-text-muted);
+}
+
+.stepper__row {
+  display: grid;
+  grid-template-columns: var(--nm-tap) 1fr var(--nm-tap);
+  gap: var(--nm-gap);
+  align-items: center;
+}
+
+.stepper__btn {
+  width: var(--nm-tap);
+  padding: 0;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.stepper__value {
+  font-size: var(--nm-size-heading);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper__hint {
+  margin: 0;
+}
+
+.create-place {
+  margin: 12px 0 0;
+}
+
+/* Ark ovanpå skärmen (Min roll). */
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--nm-bg);
+  color: var(--nm-text);
+}
+
+.sheet::backdrop {
+  background: rgb(16 14 12 / 0.85);
+}
+
+.sheet__body {
+  display: grid;
+  gap: var(--nm-gap);
+  padding: var(--nm-margin);
+}
+
+.sheet__bar {
+  position: sticky;
+  bottom: 0;
+  padding: var(--nm-gap) var(--nm-margin) calc(var(--nm-margin) + env(safe-area-inset-bottom));
+  background: var(--nm-bg);
+}
+
+/* Rollkortet. */
+.role-card {
+  display: grid;
+  gap: var(--nm-gap);
+}
+
+.role-card__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.role-card__name {
+  margin: 0;
+  font-size: var(--nm-size-heading);
+  line-height: 1.15;
+}
+
+.role-card__verdict {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* En iakttagelse: tid och rum som liten rad, texten under. */
+.line-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.line-text__meta {
+  color: var(--nm-text-muted);
+  font-size: var(--nm-size-small);
+  font-variant-numeric: tabular-nums;
+}
