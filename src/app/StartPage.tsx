@@ -1,9 +1,10 @@
 // Startsidan: titel, språkval, raden "vad du ska göra nu" och anslutningsformuläret.
 // Anslutningen till ett riktigt spel byggs i fas 2 (GameTransport); här valideras bara fälten.
-import { useId, useState, type FormEvent } from 'react';
-import type { Lang } from '../engine/world';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import type { Lang, Localized } from '../engine/world';
 import { useLang } from '../i18n/lang';
 import { STICKERS } from '../theme/stickers';
+import { loadWorld } from '../worlds';
 import { DecoFan } from './ui/DecoFan';
 import { StickerMark } from './ui/StickerMark';
 
@@ -26,6 +27,16 @@ export function StartPage() {
   const [code, setCode] = useState(codeFromLink);
   const [name, setName] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'now' });
+  const [worldTitle, setWorldTitle] = useState<Localized | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadWorld()
+      .then((w) => alive && setWorldTitle(w.house.name))
+      .catch(() => alive && setWorldTitle(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const formId = useId();
   const codeId = useId();
   const nameId = useId();
@@ -50,6 +61,7 @@ export function StartPage() {
         <header className="hero">
           <DecoFan />
           <h1 className="hero__title">{t.title}</h1>
+          {worldTitle && <p className="hero__place">{worldTitle[lang]}</p>}
           <p className="hero__tagline">{t.tagline}</p>
         </header>
 

@@ -91,6 +91,16 @@ input {
   line-height: 1.1;
 }
 
+.hero__place {
+  position: relative;
+  margin: 6px 0 0;
+  font-size: var(--nm-size-small);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nm-text-muted);
+}
+
 .hero__tagline {
   position: relative;
   margin: 12px 0 0;

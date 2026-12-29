@@ -1,0 +1,180 @@
+# Nyårsmordet – plan för den färdiga appen
+
+Plan för en färdig, polerad app till nyårsfesten 31 december 2026. Spelreglerna står i `docs/SPEC-v5.md` och ändras inte här. Oklarheter och de antaganden som valts finns i `docs/OPEN-QUESTIONS.md`. Visuell stil: `design/stilguide.md` och `design/tokens.css` (Vizors stilpaket).
+
+## 1. Faser
+
+| Fas | Innehåll | Status |
+|---|---|---|
+| 1 | Plan, spelmotor (generator, lösare, tvingade kort, simulator), två världar, tester, appskal med startsida | Klar på `dev` |
+| 2 | Supabase-backend, alla skärmar, selfie med klistermärken, lokal multiplayer för Playwright, GitHub Pages | Nästa |
+| 3 | Polering: rörelse, tillgänglighet, Lighthouse, Capacitor-paket för iPhone, utskrivbara kort | Efter premiären om tiden tar slut |
+
+## 2. Arkitektur
+
+```
+ Värdens mobil                      Supabase                         Spelarnas mobiler
+ ┌───────────────────┐  RPC     ┌──────────────────────┐  RLS/RPC  ┌──────────────────┐
+ │ React-app          │────────▶│ Postgres + RLS       │◀──────────│ React-app        │
+ │ motor (Web Worker) │          │ Realtime (ändringar) │──────────▶│ GameTransport    │
+ │ GameTransport      │◀─────────│ Storage (selfies)    │           └──────────────────┘
+ └───────────────────┘ Realtime  └──────────────────────┘
+```
+
+- **Klient:** Vite + React + TypeScript som PWA (vite-plugin-pwa). Statisk, utan server-only beroenden, så den kan paketeras med Capacitor. `base: './'` och `HashRouter` gör att samma bygge fungerar på GitHub Pages, lokalt och i Capacitor.
+- **Motor (`src/engine/`):** ren TypeScript utan DOM/React, seedad PRNG. Världsoberoende: allt innehåll kommer ur världsfilen. Körs i värdens klient (i en Web Worker i fas 2 så att UI:t inte hackar; ett fall tar normalt 20–200 ms).
+- **Nätverk:** allt går via gränssnittet `GameTransport` (`src/net/transport.ts`). Två implementationer:
+  - `SupabaseTransport` (fas 2): Realtime för lobby, faser, tidslinje och röstläge; RPC för alla skrivningar.
+  - `LocalTransport` (klar): minnesbuss för Vitest och `BroadcastChannel` mellan flikar för Playwright och provspel på en dator.
+- **Tillstånd i klienten:** serverns tillstånd (spel, spelare, tidslinje) speglas från Realtime och läses aldrig från lokala kopior som sanning. Klientens egna val (vald rad, språk, utkast till tidsfönster) är lokal UI-state. Spelkoden ligger i URL:en (`#/?code=KRAN`), så en delad länk fyller i koden.
+
+### Värden genererar fallet
+
+1. Värden trycker *Starta spelet*. Klienten kör `generateCase(world, {players, seed})` i en Worker. Seeden är slumpad och sparas, så fallet går att återskapa vid felsökning.
+2. Klienten bygger per spelare: rollkort, egna 10 rader (strukturerade), förberäknade tvingade kort (se 4.4). Lösning, falska markeringar och offrets tidslinje läggs i ett separat paket.
+3. `host_seed_case()` laddar upp allt i en transaktion. Därefter släpper klienten fallet ur minnet och behåller bara värdens egen roll, precis som alla andra spelare.
+4. Kvarvarande risk: en värd med utvecklarverktyg kan se fallet under de sekunder det genereras. Det är accepterat för ett sällskapsspel och står i OPEN-QUESTIONS. Om det blir viktigt flyttas genereringen till en Supabase Edge Function med samma motor.
+
+## 3. Mappstruktur
+
+```
+design/                 Vizors stilpaket (källa, rörs inte av appen)
+docs/                   SPEC, PLAN, OPEN-QUESTIONS, SIMULATION, världsformat
+public/stickers/        klistermärken (synkas från design/stickers)
+scripts/
+  sync-design.mjs       tokens, typsnitt, klistermärken + manifest
+  generate.ts           npm run generate – skriv ut ett fall
+  validate-world.ts     npm run validate:world – validera en världsfil
+  simulate.ts           npm run simulate – skriver docs/SIMULATION.md
+src/
+  engine/               spelmotorn (ren TS)
+    core.ts             PRNG, tid, intervall, versalisering
+    world.ts            världstyper + index
+    world-validate.ts   ajv (strikt) + semantiska kontroller
+    sim.ts              kvällen minut för minut
+    line-builder.ts     sanna och falska rader ur simuleringen
+    lines.ts            tolkning (påståenden) och rendering sv/en
+    generator.ts        roller, plan, rader, omslumpning
+    solver.ts           lösaren
+    checks.ts           kontroller före start
+    forced-cards.ts     tvingade kort vid häktning
+    playtest.ts         simulerade spelomgångar
+  net/transport.ts      GameTransport + LocalTransport
+  theme/                tokens.css (synkad), fonts.css, typsnitt, stickers.ts + manifest
+  i18n/                 UI-texter sv/en, språkval
+  app/                  rutter, skärmar, ui-komponenter
+    ui/                 StickerMark, DecoFan, (fas 2) PhaseClock, ChoiceRow, PrimaryBar …
+    lobby/ role/ timeline/ window/ vote/ verdict/ reveal/   (fas 2, en mapp per skärm)
+  worlds/               silvervik.json (standard), placeholder.json (tester)
+supabase/migrations/    SQL (skriven, inte körd)
+tests/                  Vitest: kravmatris, världar, tvingade kort, transport
+```
+
+## 4. Datamodell
+
+### 4.1 Världen
+
+Följer `docs/world/world.schema.json` (valideras strikt med ajv). Standardvärld: `src/worlds/silvervik.json` (Lekas Villa Silvervik 1936, kopia av `docs/world/world.json`). Platshållarvärlden `src/worlds/placeholder.json` finns för tester. Alla Vitest-kontroller körs mot båda.
+
+Hård regel: alla valda karaktärer i ett spel har olika prop-sticker. Världen måste ha minst lika många olika prop-stickers som max antal spelare; annars sänks max och valideringen varnar.
+
+### 4.2 Fallet (`GeneratedCase`, `src/engine/types.ts`)
+
+| Del | Innehåll | Vem ser det |
+|---|---|---|
+| `cast[]` | karaktär, roll, klockfel | karaktären: alla. Rollen: bara spelaren själv |
+| `observations[]` | 10 rader per spelare: mall-id + parametrar (tid som tidsfras + klockslag/ankare, rum, person som namn eller kännetecken, föremål, ljud) | egna rader: ägaren. Lagda rader: alla |
+| `meta{}` | per rad: syfte, falsk/sann, vilken pusselbit | ingen före avslöjandet |
+| `solution` | mördare, medhjälpare, vapen, mordrum, mordminut, härlett fönster | ingen före avslöjandet |
+| `positions{}` | rum per minut per person | används för tvingade kort och avslöjandet |
+| `victimTimeline[]` | offrets kväll i segment med sällskap | visas vid avslöjandet |
+
+Rader lagras alltid som strukturerad data. `renderObservation(obs, lang)` skriver texten på läsarens språk, så samma tidslinje visas på svenska för en och engelska för en annan.
+
+### 4.3 Supabase-tabeller
+
+Se `supabase/migrations/0001_init.sql`. Sammanfattning:
+
+| Tabell | Innehåll | RLS |
+|---|---|---|
+| `games` | kod, värd, fas, omgång, `phase_ends_at`, `max_rounds`, häktad | läsa: medlemmar |
+| `players` | namn, språk, karaktär, sticker, klar, selfie-sökväg | läsa: medlemmar |
+| `player_secrets` | rollkort, egna rader, förberäknade tvingade kort | läsa: bara ägaren (`auth.uid()`) |
+| `game_secrets` | lösning, falska markeringar, avslöjande | ingen select-policy alls |
+| `timeline_entries` | lagda rader (strukturerade, utan metadata), ordning | läsa: medlemmar |
+| `group_window` | gruppens tidsfönster | läsa: medlemmar |
+| `votes` | röst per spelare och omgång | ingen select-policy (anonymt) |
+| `detentions` | fråga (rum, fönster) och tvingat kort | läsa: medlemmar |
+
+Alla skrivningar går via RPC:er med `security definer`: `create_game`, `join_game`, `host_seed_case`, `set_phase`, `add_line` (kopierar raden ur spelarens egen hemlighet så den inte går att förfalska), `set_window`, `cast_vote`, `vote_tally` (bara antal), `ask_detention`, `reveal_case` (bara i fasen `reveal`), `end_game` (raderar selfies och hemligheter).
+
+### 4.4 Tvingade kort i backend
+
+Frågan är rum + tidsfönster. UI:t låter gruppen välja fönster i steg om 5 minuter inom mordfönstret ±30 min och längd 10–30 min. Värden förberäknar kort för varje (rum, start, längd, gång 1/2) per spelare och laddar upp dem i `player_secrets.forced_cards` (cirka 10 rum × 25 starter × 5 längder × 2 ≈ 2 500 små poster per spelare, komprimerat några tiotal kB). `ask_detention` hämtar exakt det kortet. Gång 2 är genererad med gång 1:s mall som använd, så en dubbelhäktning aldrig visar samma mall.
+
+## 5. Branch-strategi och driftsättning
+
+- `main`: alltid spelbar. GitHub Pages byggs från `main` med GitHub Actions (`.github/workflows/pages.yml`): `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, publicera `dist/`.
+- `dev`: arbetsgren. Allt utvecklas här i små commits med konventionella meddelanden (`feat:`, `fix:`, `test:`, `docs:`).
+- Sammanslagning `dev → main` via pull request när tester, typkontroll och bygge är gröna. Den som pushar och mergar är en människa.
+- Hemligheter (Supabase-URL och anon-nyckel) ligger som GitHub Actions-variabler och läses via `import.meta.env.VITE_*`. Inga nycklar i repot. Anon-nyckeln är offentlig per design; säkerheten ligger i RLS.
+
+## 6. UI/UX per skärm
+
+Gemensamt för alla skärmar (stilguiden):
+
+- **Mobil först, 390 px**, fungerar ned till 320 px och upp till surfplatta. Kvällsläge: bakgrund `--nm-bg`, kort `--nm-surface`, upphöjt `--nm-raised`, text `--nm-text`, dämpad `--nm-text-muted`. Bara tokens, inga hårdkodade färger.
+- **Raden "vad du ska göra nu"** överst på varje skärm (`role=status`), t.ex. "Välj en rad om tiden runt fyrverkerierna". Den följer fasen och spelarens roll i fasen (häktad, värd, väntar).
+- **Fasnedräkning och totalklocka** i en tunn rad under "nu"-raden: fasens nedräkning stannar på 0:00 och blir dämpad, men inget låses; värden går vidare när gruppen är redo. Totalklockan räknar upp från spelstart. Båda räknas ur serverns tidsstämplar (`phase_ends_at`, `game_started_at`) så att alla mobiler visar samma tid.
+- **En primärhandling per vy**, guldfylld (`--nm-accent`, text `--nm-on-accent`), minst 52 px, längst ner, nåbar utan scroll. Sekundärknappar tonade. Guld är enda accenten och bara på klickbart; mässing bara déco-dekor.
+- **Valt läge = fyllning**, aldrig bockar. Storlek och position ändras inte vid val. Tryckytor minst 44 × 44 px.
+- **Klistermärken:** en spelare visas i listor och på tidslinjen som sitt klistermärke (minst 32 px) med signaturfärgen `--kt-<id>` som liten prick. Märket syns alltid, inte bara färgen. Signaturfärger aldrig på klickbart. `lappar-glans` ritas alltid med sin ljusa kontur (SVG:n används orörd). Listan och färgerna läses ur manifestet från `npm run sync:design`.
+- **Inga interna id:n** i UI. Spelkoden är det enda som visas.
+- **Språk:** UI-texter i `src/i18n/strings.ts`; svenska och engelska blandas inte i samma vy utom språkvalet *Svenska / English*.
+- **Rörelse:** 120–200 ms, studs när ett märke släpps, déco-solfjäder vid avslöjandet. `prefers-reduced-motion` stänger av.
+
+| Skärm | Värd | Spelare | Nu-raden (exempel) |
+|---|---|---|---|
+| Start/anslutning (klar) | Skapa ett spel | Kod (ifylld från länk), namn, språk, *Gå med* | "Skriv spelkoden och ditt namn." |
+| Lobby | Stor spelkod, anslutna med det namn de skrev, *Starta spelet* (aktiv från 4 spelare), maxRounds-väljare | Väntar, kan byta språk | "Vänta på värden. Mördaren har inte bråttom." |
+| Roll och selfie | Ser vilka som är klara, inte roller | Rollkort (namn, motiv, kännetecken, hemlighet). Kamera, märkesrad med *Ditt kännetecken* först (rubrik + fyllning), ett tryck lägger märket på ankarpunkten, sedan dra/skala/rotera med två fingrar. *Klar med selfien*; tonad *Hoppa över* om kameran krånglar | "Ta en selfie och sätt på ditt kännetecken." |
+| Tidslinje | Samma som spelarna + *Nästa fas* | *Mina iakttagelser* (ark), välj rad (fyllning), *Lägg på tidslinjen*, *Ångra* tills omgången går vidare. Tidslinjen: tid, rum, text, avsändarens klistermärke och namn. Filter på rum och tid. Gruppen drar rader i egen ordning. Häktads rader grånar med ordet *Häktad* | "Välj en rad om tiden runt fyrverkerierna." |
+| Tidsfönster | Ser fönstret | Två reglage (från/till) på en tidsaxel med ankare (gongen, tangon, fyrverkerierna, tolvslaget); alla kan justera, senaste vinner | "Sätt gruppens fönster för mordet." |
+| Häktning och röstning | Startar och stänger röstning | Omgång 1: personer som lika stora rader. Från omgång 2: tre lika stora val överst – *Häkta någon annan*, *Behåll*, *Döm*. *Rösta* går att ändra tills stängning. Efteråt: "Din röst är inne. Ingen ser vem du röstade på." och antal röster. Frågan till den häktade: rum + fönster; det tvingade kortet visas i samma kortstil för alla | "Rösta om vem som ska häktas." |
+| Dom | Startar domröstningen | Samma röstvy. Dom kräver mer än hälften av de icke-häktade; lika eller ingen majoritet = frikänd, spelet fortsätter. Sista omgången kräver dom | "Rösta: ska vi döma någon nu?" |
+| Avslöjande | *Spela igen* (tonad) | Utfallet i en mening, mördare och ev. medhjälpare, om gruppens fönster stämde, offrets tidslinje med *Mordet* utmärkt med ord, falska rader markerade med ord, hemligheter och falska spår förklarade | "Fallet är avslöjat." |
+
+Rollkortet nås hela spelet via *Min roll* (ett tryck).
+
+## 7. i18n
+
+- Varje spelare väljer språk; förval är telefonens språk om det är svenska eller engelska, annars svenska. Valet sparas lokalt (`nm.lang`) och i `players.lang`.
+- UI-texter: typade ordlistor `STRINGS.sv` / `STRINGS.en`.
+- Spelinnehåll: världsfilen har allt på båda språken. Tidslinjerader, rollkort och tvingade kort lagras som strukturerad data (mall-id + parametrar) och renderas på läsarens språk av motorn (`renderObservation`, `renderForcedCard`).
+- Renderingsregler (Lekas noteringar): varje rad får versal först om den börjar med en bokstav; rumsnamn får liten första bokstav mitt i meningen; `{object}` alltid i bestämd form.
+
+## 8. Säkerhet
+
+- **Hemligheter per spelare:** roll och egna rader i `player_secrets`, läsbara bara för ägaren via RLS. Lösning och falska markeringar i `game_secrets` utan select-policy; lämnas ut av `reveal_case()` först i fasen `reveal`.
+- **Falska rader ser likadana ut:** tidslinjen innehåller bara strukturerade rader utan metadata. Personer som nämns via kännetecken lagras som kännetecken, inte som karaktärs-id, så klienten kan inte slå upp vem som avses.
+- **Anonyma röster:** `votes` saknar select-policy; `vote_tally` ger bara antal.
+- **Förfalskning:** spelare kan bara lägga rader ur sin egen lista (`add_line` kopierar från `player_secrets`), bara rösta som sig själva, och bara värden kan byta fas.
+- **Selfies:** privat bucket, sökväg `<game_id>/<player_id>.jpg`, läsbar för medlemmar via signerade URL:er, raderas av `end_game()`; spel löper ut efter 12 timmar.
+- **Inmatning:** namn 1–24 tecken, kod `^[A-Z]{4}$`, språk `sv|en`, valideras både i klient och i SQL.
+- **CSP** på Pages via `<meta http-equiv>`: `default-src 'self'`; `connect-src` bara Supabase-projektets domän; inga externa typsnitt eller skript.
+- **Inga hemligheter i repot eller loggar.** `.env*` är ignorerade; `npm run generate` skriver ut lösningen och är bara ett utvecklarverktyg.
+
+## 9. Spelmotorn i korthet
+
+1. **Plan:** karaktärer (olika prop-sticker), mördare, medhjälpare från 9 spelare, offer, vapen och dess rum, mordrum, mordminut i världens mordfönster, rummet där offret sågs senast och utgångsrummet.
+2. **Simulering minut för minut** med fasta åtaganden (hemliga ärenden ur `secret.room/window`, offret, mördaren, vittnen, lockbete, oskyldiga utan alibi) och förbjudna zoner (ingen annan i mordrummet runt mordet, de utan alibi är ensamma). Resten vandrar mellan intilliggande rum med dragning mot salongen.
+3. **Rader:** avgörande pusselbitar hos 2–3 spelare var (senast sedd, ljud, hittad död, mördaren ut ur mordrummet, vapnet saknas), lockbete, falska rader (byt person i en sann iakttagelse) med 2–3 motsägande vittnen, startmisstankar, vardagsrader. Nära mordet bara ungefärliga eller relativa tider; 1–2 klockor går fel.
+4. **Lösaren** tolkar raderna som påståenden ("X var i rum R under hela intervallet I"), stryker minsta mängd rader som gör resten motsägelsefri och kräver att alla tolkningar ger samma mördare, rum, vapen och fönster.
+5. **Kontroller före start** (`checks.ts`), slumpa om tills de håller: se tabellen i `README.md`.
+6. **Simulator:** `npm run simulate` → `docs/SIMULATION.md`. Rekommenderat standardvärde `maxRounds = 7`.
+
+## 10. Testning
+
+- Vitest (klar): kravmatris 2 världar × 4–16 spelare × 300 seeds, världsvalidering, tvingade kort statistiskt på båda språken, transport.
+- Fas 2: komponenttester för skärmarna, Playwright med `LocalTransport` över `BroadcastChannel` (en flik per spelare) för hela flödet, skärmdumpar vid 320/390/768 px, axe-kontroller, `prefers-reduced-motion`.
+- Lighthouse på startsidan och tidslinjen; budget enligt mobil-PWA (JS < 150 kB gz för första vyn).
