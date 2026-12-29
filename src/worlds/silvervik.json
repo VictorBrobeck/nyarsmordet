@@ -3515,88 +3515,88 @@
       "id": "fc-none",
       "kind": "none",
       "text": {
-        "sv": "{room}, {window}: inga iakttagelser där.",
-        "en": "{room}, {window}: no observations there."
+        "sv": "{room}, {window}: inga iakttagelser där, jag var på andra sidan huset just då.",
+        "en": "{room}, {window}: no observations there; I was on the other side of the house just then."
       }
     },
     {
       "id": "fc-none-elsewhere",
       "kind": "none",
       "text": {
-        "sv": "{room}, {window}: jag var inte där och såg ingenting.",
-        "en": "{room}, {window}: I wasn't there and saw nothing."
+        "sv": "{room}, {window}: jag var inte där och såg ingenting, jag var upptagen med annat.",
+        "en": "{room}, {window}: I wasn't there and saw nothing; I was busy with other things."
       }
     },
     {
       "id": "fc-none-blank",
       "kind": "none",
       "text": {
-        "sv": "{room}, {window}: jag minns ingenting därifrån.",
-        "en": "{room}, {window}: I don't recall anything from there."
+        "sv": "{room}, {window}: jag minns ingenting därifrån, kvällen flyter ihop vid det laget.",
+        "en": "{room}, {window}: I don't recall anything from there; the evening blurs by then."
       }
     },
     {
       "id": "fc-amb-nextdoor",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: något hördes från ett rum intill.",
-        "en": "{room}, {window}: something could be heard from a room nearby."
+        "sv": "{room}, {window}: något hördes från ett rum intill, sedan blev det tyst.",
+        "en": "{room}, {window}: something could be heard from a room nearby, then it went quiet."
       }
     },
     {
       "id": "fc-amb-trait",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: {trait} skymtade förbi i dörren.",
-        "en": "{room}, {window}: {trait} slipped past the doorway."
+        "sv": "{room}, {window}: {trait} skymtade förbi i dörren och var sedan borta.",
+        "en": "{room}, {window}: {trait} slipped past the doorway and then was gone again."
       }
     },
     {
       "id": "fc-amb-passing",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: jag gick förbi och såg {trait}.",
-        "en": "{room}, {window}: I walked past and saw {trait}."
+        "sv": "{room}, {window}: jag gick förbi och såg {trait} en bit bort.",
+        "en": "{room}, {window}: I walked past and saw {trait} standing a little way off."
       }
     },
     {
       "id": "fc-amb-object",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: jag såg {object} där, men rörde ingenting.",
-        "en": "{room}, {window}: I saw {object} there but touched nothing."
+        "sv": "{room}, {window}: jag såg {object} där inne, men jag rörde ingenting.",
+        "en": "{room}, {window}: I saw {object} in there, but I touched nothing at all."
       }
     },
     {
       "id": "fc-amb-shadows",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: det var mörkt, jag såg bara skuggor.",
-        "en": "{room}, {window}: it was dark; I only saw shadows."
+        "sv": "{room}, {window}: det var för mörkt där, jag såg bara ett par skuggor.",
+        "en": "{room}, {window}: it was too dark in there; I only saw a couple of shadows."
       }
     },
     {
       "id": "fc-amb-anchor",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: vid {anchor} var det för rörigt.",
-        "en": "{room}, {window}: at {anchor} it was too chaotic."
+        "sv": "{room}, {window}: vid {anchor} var det för rörigt för att se vem som var var.",
+        "en": "{room}, {window}: at {anchor} it was far too chaotic to see who was where."
       }
     },
     {
       "id": "fc-amb-sound",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: jag hörde {sound}, men inte varifrån.",
-        "en": "{room}, {window}: I heard {sound}, but not from where."
+        "sv": "{room}, {window}: jag hörde {sound} i närheten, men inte varifrån.",
+        "en": "{room}, {window}: I heard {sound} close by, but not where it came from."
       }
     },
     {
       "id": "fc-amb-door",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: någon stängde dörren när jag kom.",
-        "en": "{room}, {window}: someone shut the door as I arrived."
+        "sv": "{room}, {window}: någon stängde dörren när jag kom, så jag såg inte vem.",
+        "en": "{room}, {window}: someone shut the door as I arrived, so I didn't see who."
       }
     }
   ],

@@ -97,4 +97,25 @@ describe.each(WORLDS)('tvingade kort i $name', (w) => {
     expect(Math.min(...murderer.map((s) => s.text[lang].length))).toBeGreaterThanOrEqual(Math.min(...innoAll));
     expect(Math.max(...murderer.map((s) => s.text[lang].length))).toBeLessThanOrEqual(Math.max(...innoAll));
   });
+
+  it.each(LANGS)('mördarens kort är i snitt inte längre än oskyldigas kort av alla slag (%s)', (lang) => {
+    const len = (xs: Sample[]) => mean(xs.map((x) => x.text[lang].length));
+    // Mördaren får alltid ett tvetydigt kort; "inga iakttagelser" får inte vara märkbart kortare.
+    expect(Math.abs(len(murderer) - len(innocent)), `mördare ${len(murderer).toFixed(1)}, oskyldiga ${len(innocent).toFixed(1)}`).toBeLessThanOrEqual(8);
+  });
+
+  it.each(LANGS)('punkt 6: match och tvetydiga kort har samma form och längd ±5 tecken i snitt (%s)', (lang) => {
+    const of = (kind: string) => samples.filter((x) => x.card.kind === kind).map((x) => x.text[lang]);
+    const match = of('match');
+    const amb = of('ambiguous');
+    const lens = (xs: string[]) => mean(xs.map((x) => x.length));
+    expect(match.length).toBeGreaterThan(20);
+    expect(Math.abs(lens(match) - lens(amb)), `match ${lens(match).toFixed(1)}, tvetydig ${lens(amb).toFixed(1)}`).toBeLessThanOrEqual(5);
+    // Samma prefix "{rum}, {fönster}: " och ingen upprepning av rum eller tid efter prefixet.
+    for (const s of samples.filter((x) => x.card.kind === 'match' || x.card.kind === 'ambiguous')) {
+      const m = /^([^,]+), (\d\d:\d\d–\d\d:\d\d): (.*)$/.exec(s.text[lang]);
+      expect(m, s.text[lang]).not.toBeNull();
+      expect(m?.[3]).not.toMatch(/\d\d:\d\d/);
+    }
+  });
 });
