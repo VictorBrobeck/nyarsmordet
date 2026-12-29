@@ -122,6 +122,10 @@ const sv = {
   readyCount: (n: number, m: number) => `${n} av ${m} är klara`,
   openSelfie: 'Gör selfien',
   hostStartRound: 'Starta omgång 1',
+  waitingSelfies: (n: number, m: number) => `Väntar på selfies: ${n} av ${m} klara`,
+  startAnywayQuestion: (missing: number) => `${missing} har inte gjort sin selfie. Starta ändå?`,
+  startAnyway: 'Starta ändå',
+  wait: 'Vänta',
   nowIntroHost: (n: number, m: number) => `${n} av ${m} är klara. Starta omgång 1 när alla har läst.`,
 
   // Selfie
@@ -365,6 +369,10 @@ const en: Strings = {
   readyCount: (n, m) => `${n} of ${m} are ready`,
   openSelfie: 'Take the selfie',
   hostStartRound: 'Start round 1',
+  waitingSelfies: (n, m) => `Waiting for selfies: ${n} of ${m} done`,
+  startAnywayQuestion: (missing) => `${missing} ${missing === 1 ? 'has' : 'have'} not taken their selfie. Start anyway?`,
+  startAnyway: 'Start anyway',
+  wait: 'Wait',
   nowIntroHost: (n, m) => `${n} of ${m} are ready. Start round 1 when everyone has read.`,
 
   selfieTitle: 'Character selfie',

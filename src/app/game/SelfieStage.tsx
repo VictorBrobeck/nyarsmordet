@@ -68,7 +68,7 @@ export function SelfieStage({ photo, placed, selected, fresh, onSelect, onChange
   return (
     <div
       ref={stageRef}
-      className="selfie-stage"
+      className="selfie-stage selfie-stage--photo"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

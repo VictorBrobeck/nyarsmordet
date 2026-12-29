@@ -12,6 +12,8 @@ export interface Action {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  /** Ser inaktiv ut men går att trycka (öppnar en bekräftelse); därför inte aria-disabled. */
+  inactive?: boolean;
 }
 
 interface GameShellProps {
@@ -19,10 +21,14 @@ interface GameShellProps {
   title?: string;
   primary?: Action | null;
   secondary?: (Action | null)[];
+  /** Kort status under knapparna i foten. */
+  barNote?: string | null;
+  /** Rollsidan visar redan rollen: ingen Min roll-knapp. */
+  hideRoleButton?: boolean;
   children: ReactNode;
 }
 
-export function GameShell({ now, title, primary, secondary = [], children }: GameShellProps) {
+export function GameShell({ now, title, primary, secondary = [], barNote, hideRoleButton = false, children }: GameShellProps) {
   const { t, snap, notice, role } = useGame();
   const clock = useNow();
   const [roleOpen, setRoleOpen] = useState(false);
@@ -56,7 +62,7 @@ export function GameShell({ now, title, primary, secondary = [], children }: Gam
           <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setGuestsOpen(true)}>
             {t.guests}
           </button>
-          {role ? (
+          {role && !hideRoleButton ? (
             <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setRoleOpen(true)}>
               {t.myRole}
             </button>
@@ -69,22 +75,34 @@ export function GameShell({ now, title, primary, secondary = [], children }: Gam
         {children}
       </main>
 
-      {primary || extra.length > 0 ? (
+      {primary || extra.length > 0 || barNote ? (
         <footer className="action-bar">
           {extra.length > 0 ? (
             <div className="action-bar__row">
               {extra.map((a) => (
-                <button key={a.label} type="button" className="nm-button-secondary action-bar__secondary" onClick={a.onClick} disabled={a.disabled}>
+                <button
+                  key={a.label}
+                  type="button"
+                  className={`nm-button-secondary action-bar__secondary${a.inactive ? ' is-inactive' : ''}`}
+                  onClick={a.onClick}
+                  disabled={a.disabled}
+                >
                   {a.label}
                 </button>
               ))}
             </div>
           ) : null}
           {primary ? (
-            <button type="button" className="nm-button-primary action-bar__primary" onClick={primary.onClick} disabled={primary.disabled}>
+            <button
+              type="button"
+              className={`nm-button-primary action-bar__primary${primary.inactive ? ' is-inactive' : ''}`}
+              onClick={primary.onClick}
+              disabled={primary.disabled}
+            >
               {primary.label}
             </button>
           ) : null}
+          {barNote ? <p className="action-bar__note">{barNote}</p> : null}
         </footer>
       ) : null}
 

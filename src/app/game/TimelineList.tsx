@@ -22,7 +22,7 @@ export function TimelineList({ entries, canMove, falseIds, emptyText }: Timeline
 
   if (entries.length === 0) return <p className="nm-card muted">{emptyText}</p>;
   return (
-    <ol className="timeline">
+    <ol className="timeline list-above-bar">
       {entries.map((e) => {
         const p = playerById(snap.players, e.playerId);
         const detained = snap.game.detainedId === e.playerId && snap.game.phase !== 'reveal';

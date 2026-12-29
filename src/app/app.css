@@ -36,7 +36,9 @@ input {
   flex: 1;
   flex-direction: column;
   gap: var(--nm-gap);
+  padding-bottom: 8px;
 }
+
 
 /* "Vad du ska göra nu" – alltid synlig överst. */
 .now-row {
@@ -205,6 +207,19 @@ input {
   background: var(--sticker-color);
 }
 
+/* Den fasta foten får inte täcka det som scrollas fram (fokus, scrollIntoView). */
+:root:has(.action-bar) {
+  scroll-padding-bottom: 80px;
+}
+
+:root:has(.action-bar__row) {
+  scroll-padding-bottom: 136px;
+}
+
+:root:has(.selfie-stage--photo) {
+  scroll-padding-bottom: 148px;
+}
+
 /* En primärhandling per vy, längst ner, nåbar utan scroll. */
 .action-bar {
   position: sticky;
@@ -225,6 +240,19 @@ input {
 
 .action-bar__secondary {
   font-size: var(--nm-size-body);
+}
+
+/* Inaktiv men tryckbar (öppnar en bekräftelse): ingen genomskinlighet, dämpad text på tonad yta. */
+.action-bar .is-inactive {
+  background: var(--nm-raised);
+  color: var(--nm-text-muted);
+}
+
+.action-bar__note {
+  margin: -4px 0 0;
+  font-size: var(--nm-size-small);
+  color: var(--nm-text-muted);
+  text-align: center;
 }
 
 /* ---------- Gemensamt för spelskärmarna ---------- */
@@ -582,6 +610,11 @@ button:disabled {
   /* Den fasta NU-raden får inte täcka fotots överkant när scenen scrollas fram. */
   scroll-margin-top: 104px;
   overscroll-behavior: contain;
+}
+
+.selfie-stage--photo {
+  max-width: 300px;
+  margin-inline: auto;
 }
 
 .selfie-stage__photo,
@@ -955,4 +988,25 @@ select.field {
 
 .game-meta__role + .game-meta__role {
   margin-left: 0;
+}
+
+/* Långa listor ovanför foten (tidslinjen, lobbyns spelare): luft under sista raden. */
+.list-above-bar {
+  padding-bottom: 16px;
+}
+
+/* Bekräftelsen ligger längst ner, nära tummen. */
+.sheet--confirm {
+  margin-block: auto 0;
+}
+
+.confirm__question {
+  margin: 0;
+  font-weight: 600;
+}
+
+.confirm__bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nm-gap);
 }

@@ -89,7 +89,7 @@ export function LobbyScreen() {
       <section className="nm-card">
         <h2 className="section-title">{t.joinedCount(players.length, game.plannedPlayers)}</h2>
         {players.length <= 1 ? <p className="muted">{t.emptyLobby}</p> : null}
-        <ul className="zebra-list">
+        <ul className="zebra-list list-above-bar">
           {players.map((p) => (
             <li key={p.id} className="zebra-list__item">
               <PlayerChip

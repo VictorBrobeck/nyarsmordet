@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const N = 4;
-const shot = (p: Page, name: string) => p.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true });
+const shot = (p: Page, name: string, fullPage = true) => p.screenshot({ path: `test-results/screens/${name}.png`, fullPage });
 
 test('fyra spelare spelar från lobby till avslöjande', async ({ page, context }) => {
   test.setTimeout(180_000);
@@ -66,8 +66,16 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await shot(page, '05-selfie');
   await page.getByRole('button', { name: 'Klar med selfien' }).click();
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
+  // Starta omgång 1 ser inaktiv ut tills alla är klara; värden får en fråga i stället för en direktstart.
+  await expect(page.getByText(`Väntar på selfies: 1 av ${N} klara`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Min roll' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Starta omgång 1' }).click();
+  await expect(page.getByText(`${N - 1} har inte gjort sin selfie. Starta ändå?`)).toBeVisible();
+  await shot(page, '04b-starta-anda', false);
+  await page.getByRole('button', { name: 'Vänta' }).click();
+  await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
   for (const p of guests) await p.getByRole('button', { name: /Gör selfien|Take the selfie/ }).click().then(() => p.getByRole('button', { name: /Hoppa över|Skip/ }).click());
-  await expect(page.getByText(`${N} av ${N} är klara`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`${N} av ${N} är klara. Starta omgång 1 när alla har läst.`)).toBeVisible();
   await page.getByRole('button', { name: 'Starta omgång 1' }).click();
 
   // Gästgalleriet: alla gäster med alla kännetecken, går att öppna under hela spelet.
