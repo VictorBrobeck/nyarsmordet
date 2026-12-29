@@ -66,25 +66,46 @@ export function faceOval(aspect = SELFIE_ASPECT): { cx: number; cy: number; rx: 
 
 const FULL_BOX: ContentBox = { x0: 0, y0: 0, x1: 1, y1: 1 };
 
-/** Märkets mitt och sida i "vybredder" (vyns höjd = aspect) samt innehållets gränser utan vridning. */
-function solve(a: Omit<StickerAnchor, 'fallback'>, box: ContentBox, aspect: number) {
-  const W = FACE_OVAL.widthPct;
-  const H = W * FACE_OVAL.heightRatio;
-  const tx = (1 - W) / 2 + a.x * W;
-  const ty = FACE_OVAL.centerYPct * aspect - H / 2 + a.y * H;
+/** Var och hur stort märkets innehåll ska ligga, i "vybredder" (vyns höjd = aspect). */
+export interface ContentTarget {
+  /** Referenspunkten i vyn. */
+  tx: number;
+  ty: number;
+  /** Synlig bredd. */
+  width: number;
+  ref: StickerAnchor['ref'];
+  grip?: { x: number; y: number };
+  rot?: number;
+  flip?: boolean;
+}
+
+/** Märkets mitt och sida i vybredder samt innehållets gränser utan vridning. */
+export function solveContent(a: ContentTarget, box: ContentBox): { cx: number; cy: number; side: number; bounds: ContentBox } {
   const b = a.flip ? { x0: 1 - box.x1, x1: 1 - box.x0, y0: box.y0, y1: box.y1 } : box;
-  const side = (a.width * W) / Math.max(0.01, b.x1 - b.x0);
+  const side = a.width / Math.max(0.01, b.x1 - b.x0);
   const ref =
     a.ref === 'grip' && a.grip ? a.grip : { x: (b.x0 + b.x1) / 2, y: a.ref === 'bottom' ? b.y1 : (b.y0 + b.y1) / 2 };
   // Referenspunktens förskjutning från bildens mitt, vriden med märket.
   const rad = ((a.rot ?? 0) * Math.PI) / 180;
   const ox = (ref.x - 0.5) * side;
   const oy = (ref.y - 0.5) * side;
-  const cx = tx - (ox * Math.cos(rad) - oy * Math.sin(rad));
-  const cy = ty - (ox * Math.sin(rad) + oy * Math.cos(rad));
+  const cx = a.tx - (ox * Math.cos(rad) - oy * Math.sin(rad));
+  const cy = a.ty - (ox * Math.sin(rad) + oy * Math.cos(rad));
   const x0 = cx - side / 2;
   const y0 = cy - side / 2;
   return { cx, cy, side, bounds: { x0: x0 + b.x0 * side, x1: x0 + b.x1 * side, y0: y0 + b.y0 * side, y1: y0 + b.y1 * side } };
+}
+
+/** Ankaret (andelar av ovalens ruta) som mål i vyn. */
+function anchorTarget(a: Omit<StickerAnchor, 'fallback'>, aspect: number): ContentTarget {
+  const W = FACE_OVAL.widthPct;
+  const H = W * FACE_OVAL.heightRatio;
+  return { ...a, tx: (1 - W) / 2 + a.x * W, ty: FACE_OVAL.centerYPct * aspect - H / 2 + a.y * H, width: a.width * W };
+}
+
+/** Från vybredder till ett placerat märke (x, y som andelar av bredd/höjd). */
+export function toPlaced(id: string, key: string, a: Pick<ContentTarget, 'rot' | 'flip'>, r: { cx: number; cy: number; side: number }, aspect = SELFIE_ASPECT): Placed {
+  return { key, id, x: r.cx, y: r.cy / aspect, w: r.side, rot: a.rot ?? 0, ...(a.flip ? { flip: true } : {}) };
 }
 
 /**
@@ -95,11 +116,11 @@ export function placeOnFace(id: string, key: string, box: ContentBox = FULL_BOX,
   const anchor = stickerAnchors[id];
   if (!anchor) return null;
   let a: Omit<StickerAnchor, 'fallback'> = anchor;
-  let r = solve(a, box, aspect);
+  let r = solveContent(anchorTarget(a, aspect), box);
   const fits = r.bounds.x0 >= 0 && r.bounds.x1 <= 1 && r.bounds.y0 >= 0 && r.bounds.y1 <= aspect;
   if (!fits && anchor.fallback) {
     a = anchor.fallback;
-    r = solve(a, box, aspect);
+    r = solveContent(anchorTarget(a, aspect), box);
   }
-  return { key, id, x: r.cx, y: r.cy / aspect, w: r.side, rot: a.rot ?? 0, ...(a.flip ? { flip: true } : {}) };
+  return toPlaced(id, key, a, r, aspect);
 }

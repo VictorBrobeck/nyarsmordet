@@ -17,13 +17,15 @@ interface SelfieStageProps {
   placed: readonly Placed[];
   selected: string | null;
   fresh: string | null;
+  /** Märket som glider till sitt autojusterade läge (~250 ms). */
+  gliding?: string | null;
   onSelect: (key: string | null) => void;
   onChange: (next: Placed[]) => void;
 }
 
 const pointOf = (e: PointerEvent): Point => ({ x: e.clientX, y: e.clientY });
 
-export function SelfieStage({ photo, children, placed, selected, fresh, onSelect, onChange }: SelfieStageProps) {
+export function SelfieStage({ photo, children, placed, selected, fresh, gliding = null, onSelect, onChange }: SelfieStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
@@ -82,7 +84,7 @@ export function SelfieStage({ photo, children, placed, selected, fresh, onSelect
         <img
           key={p.key}
           data-key={p.key}
-          className={`selfie-stage__sticker${p.key === selected ? ' is-selected' : ''}${p.key === fresh ? ' is-fresh' : ''}`}
+          className={`selfie-stage__sticker${p.key === selected ? ' is-selected' : ''}${p.key === fresh ? ' is-fresh' : ''}${p.key === gliding ? ' is-gliding' : ''}`}
           src={stickerUrl(p.id)}
           alt=""
           draggable={false}

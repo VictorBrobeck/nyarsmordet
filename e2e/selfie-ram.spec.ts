@@ -54,9 +54,14 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await page.waitForTimeout(800);
   await shot(page, '01-kameravy');
 
+  // Autojusteringen (MediaPipe, lokalt) flyttar kännetecknet till ansiktet inom ~1,5 s efter bilden.
+  const anchorStyle = await page.locator('.selfie-stage__sticker').getAttribute('style');
   await page.getByRole('button', { name: 'Ta bilden' }).click();
   await expect(page.locator('.face-frame')).toHaveCount(0);
   await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect.poll(() => page.locator('.selfie-stage__sticker').getAttribute('style'), { timeout: 5_000 }).not.toBe(anchorStyle);
+  await page.waitForTimeout(400);
+  await shot(page, '02b-autojusterad');
   // Ditt kännetecken syns utan scroll (Vizor MÅSTE 1).
   const own = await page.locator('.tray__group--own').boundingBox();
   const bar = await page.locator('.action-bar').boundingBox();

@@ -149,3 +149,16 @@ console.log(
   `sync:design: ${traits.length} kännetecken (${pngIds.length} PNG), ${extras.length} extra, ${tokenColors.size} signaturfärger, typsnitt kopierade.`,
 );
 for (const w of warnings) console.warn(`  varning: ${w}`);
+
+// Ansiktsigenkänning för selfien (lokalt, ingen CDN): MediaPipes wasm ur node_modules och Face Landmarker-modellen
+// ur vendor/mediapipe/ till public/mediapipe/ (inte incheckat). Laddas lazy först i selfiekameran.
+const mpOut = join(root, 'public', 'mediapipe');
+const mpWasm = join(root, 'node_modules', '@mediapipe', 'tasks-vision', 'wasm');
+const mpModel = join(root, 'vendor', 'mediapipe', 'face_landmarker.task');
+if (existsSync(mpWasm) && existsSync(mpModel)) {
+  mkdirSync(mpOut, { recursive: true });
+  for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) copyFileSync(join(mpWasm, f), join(mpOut, f));
+  copyFileSync(mpModel, join(mpOut, 'face_landmarker.task'));
+} else {
+  console.warn('  varning: MediaPipe saknas (npm install / vendor/mediapipe) – selfien använder bara ankarläget');
+}

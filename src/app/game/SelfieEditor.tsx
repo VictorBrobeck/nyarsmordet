@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { propSticker } from '../../engine/world';
 import type { StickerInfo } from '../../theme/stickers';
 import { FaceFrame } from './FaceFrame';
+import { fitToFace, type Landmark } from './face-fit';
+import { detectFace, preloadFaceLandmarker } from './face-landmarks';
 import { GameShell } from './GameShell';
 import { useGame } from './GameContext';
 import { placeAtAnchor, replacePlaced, rotateBy, ROTATE_STEP, scaleBy, SCALE_STEP, type Placed } from './selfie-geometry';
@@ -31,6 +33,8 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [gliding, setGliding] = useState<string | null>(null);
+  const [, setLandmarks] = useState<Landmark[] | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const counter = useRef(0);
   const { videoRef, status } = useCamera(photo === null);
@@ -52,6 +56,37 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     };
   }, [own]);
 
+  // Ansiktsigenkänningen förladdas medan kameran startar (egen chunk, lazy).
+  useEffect(() => {
+    if (photo === null) void preloadFaceLandmarker();
+  }, [photo]);
+
+  /** Kör igenkänningen en gång på bilden och låter kännetecknet glida till ansiktet (annars ankaret). */
+  const autoFit = async (shot: string, startedAt: number) => {
+    if (!own) return;
+    const [lms, box] = await Promise.all([detectFace(shot, startedAt), stickerBox(own)]);
+    setLandmarks(lms);
+    const key = `${own}-own`;
+    let moved = false;
+    setPlaced((list) => {
+      const cur = list.find((x) => x.key === key);
+      const next = cur ? fitToFace(cur, lms, box ?? { x0: 0, y0: 0, x1: 1, y1: 1 }) : null;
+      if (!cur || !next) return list;
+      moved = true;
+      return replacePlaced(list, next);
+    });
+    if (moved) {
+      setGliding(key);
+      window.setTimeout(() => setGliding(null), 300);
+    }
+  };
+
+  const takePhoto = (shot: string) => {
+    const startedAt = performance.now();
+    setPhoto(shot);
+    void autoFit(shot, startedAt);
+  };
+
   const pick = async (s: StickerInfo) => {
     counter.current += 1;
     const p = await placeSticker(s, `${s.id}-${counter.current}`);
@@ -69,13 +104,13 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
 
   const capture = () => {
     const v = videoRef.current;
-    if (v && status === 'live') setPhoto(photoFromVideo(v));
+    if (v && status === 'live') takePhoto(photoFromVideo(v));
   };
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     try {
-      setPhoto(await photoFromFile(file));
+      takePhoto(await photoFromFile(file));
       setProblem(null);
     } catch {
       setProblem(t.cameraFailed);
@@ -123,7 +158,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
 
       {photo ? null : <p className="selfie-fit">{t.fitFace}</p>}
       <div className={photo ? 'selfie-edit' : undefined}>
-        <SelfieStage photo={photo} placed={placed} selected={photo ? selected : null} fresh={fresh} onSelect={setSelected} onChange={setPlaced}>
+        <SelfieStage photo={photo} placed={placed} selected={photo ? selected : null} fresh={fresh} gliding={gliding} onSelect={setSelected} onChange={setPlaced}>
           <video ref={videoRef} className="selfie-stage__video" playsInline muted aria-label={t.selfieTitle} />
           <FaceFrame />
           {status !== 'live' ? <p className="selfie-stage__status">{status === 'failed' ? t.cameraFailed : t.cameraStarting}</p> : null}
