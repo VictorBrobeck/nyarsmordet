@@ -84,12 +84,15 @@ function scheduleFor(
           continue;
         }
       }
-      if (next < nextMove && !blocked(cur, next)) continue;
-      const options = [...(idx.adjacent.get(cur) ?? [])].filter((n) => {
-        if (blocked(n, next) || blocked(n, next + 2)) return false;
-        if (!target) return true;
-        return dist(n, target, next) * STEP_MINUTES <= remaining - 1;
-      });
+      const mustLeave = blocked(cur, next) || blocked(cur, next + 3);
+      if (next < nextMove && !mustLeave) continue;
+      const free = (n: string) => !blocked(n, next) && !blocked(n, next + 3) && !blocked(n, next + 8);
+      let options = [...(idx.adjacent.get(cur) ?? [])].filter(
+        (n) => free(n) && (!target || dist(n, target, next) * STEP_MINUTES <= remaining - 1),
+      );
+      if (options.length === 0 && mustLeave) {
+        options = [...(idx.adjacent.get(cur) ?? [])].filter((n) => !blocked(n, next));
+      }
       if (options.length === 0) {
         if (blocked(cur, next)) throw new SimulationError(`${person}: fast i förbjudet rum ${cur}`);
         nextMove = next + 2;
