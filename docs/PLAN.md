@@ -7,7 +7,7 @@ Plan för en färdig, polerad app till nyårsfesten 31 december 2026. Spelregler
 | Fas | Innehåll | Status |
 |---|---|---|
 | 1 | Plan, spelmotor (generator, lösare, tvingade kort, simulator), två världar, tester, appskal med startsida | Klar på `dev` |
-| 2 | Supabase-backend, alla skärmar, selfie med klistermärken, lokal multiplayer för Playwright, GitHub Pages | Nästa |
+| 2 | Supabase-backend, alla skärmar, selfie med klistermärken, lokal multiplayer för Playwright, GitHub Pages | Klar på `dev` (migreringen ska köras, se `supabase/README.md`) |
 | 3 | Polering: rörelse, tillgänglighet, Lighthouse, Capacitor-paket för iPhone, utskrivbara kort | Efter premiären om tiden tar slut |
 
 ## 2. Arkitektur

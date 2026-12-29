@@ -20,9 +20,10 @@ Node 22 eller senare.
 
 | Kommando | Vad det gör |
 |---|---|
-| `npm run sync:design` | Kopierar `design/tokens.css` → `src/theme/tokens.css`, `design/fonts/*` → `src/theme/fonts/`, `design/stickers/*.svg` → `public/stickers/` och skriver `src/theme/stickers.manifest.json` (id = filnamn, färg = `--kt-<id>` ur tokens.css, ankare ur stilguidens tabell). Kör om när Vizor uppdaterar. Körs automatiskt före `dev`, `build` och `test`. |
+| `npm run sync:design` | Kopierar `design/tokens.css` → `src/theme/tokens.css`, `design/fonts/*` → `src/theme/fonts/`, `design/stickers-png/*.png` (SVG som reserv) → `public/stickers/`, `design/stickers-png/extra/*.png` → `public/stickers/extra/` och skriver `src/theme/stickers.manifest.json` (id = filnamn, färg = `--kt-<id>` ur tokens.css, ankare ur stilguidens tabell). Kör om när Vizor uppdaterar. Körs automatiskt före `dev`, `build` och `test`. |
 | `npm run generate -- --world <sökväg> --players <n> --seed <s> [--lang sv\|en]` | Genererar ett fall och skriver ut roller, alla rader renderade, falska rader och pusselbitar markerade, lösarens resultat och kontrollerna före start. **Visar lösningen** – bara för utvecklare och världsskrivare. Exempel: `npm run generate -- --world src/worlds/silvervik.json --players 14 --seed 7 --lang en` |
 | `npm run validate:world -- <sökväg>` | Validerar en världsfil mot `docs/world/world.schema.json` (strikt ajv) och motorns krav: id-referenser, symmetriska dörrar, ankarfönster (`^anchor:([a-z0-9_-]+?)([+-]\d+)?$`), platshållare i mallar, exakt ett prop-kännetecken per karaktär, antal olika prop-stickers (sänker max antal spelare) och stickers som saknas i `public/stickers/` (varning). Exempel: `npm run validate:world -- docs/world/world.json` |
+| `npm run e2e` | Playwright: ett helt spel med fyra flikar över `LocalTransport` (`?transport=local`) och Chromiums låtsaskamera, med skärmdumpar i `test-results/screens/`. Saknas Playwrights Chromium: `npx playwright install chromium`, eller peka `PW_CHROMIUM` på en lokal Chromium. |
 | `npm run simulate [-- --cases 40 --plays 5]` | Spelar tusentals simulerade spel per värld och spelarantal och skriver `docs/SIMULATION.md` med rekommenderat `maxRounds`. |
 
 ## Världar
