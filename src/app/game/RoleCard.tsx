@@ -2,7 +2,7 @@
 // Bara spelarens egen RoleCard (från transporten) visas; falska rader märks bara för mördare/medhjälpare.
 import { propSticker } from '../../engine/world';
 import { StickerMark } from '../ui/StickerMark';
-import { charName, clockOf, inRoom, playerById, playerLabel, victimName, weaponName } from './format';
+import { charName, clockOf, fillVictim, inRoom, playerById, playerLabel, victimName, weaponName } from './format';
 import { useGame } from './GameContext';
 import { LineText } from './LineText';
 
@@ -48,7 +48,7 @@ export function RoleCardView() {
 
       <section className="nm-card">
         <h3 className="section-title">{t.motive}</h3>
-        <p>{c.motive[lang]}</p>
+        <p>{fillVictim(c.motive[lang], victimName(idx, snap.game.victimId, lang))}</p>
         <h3 className="section-title">{t.traits}</h3>
         <ul className="plain-list">
           {c.traits.map((tr) => (

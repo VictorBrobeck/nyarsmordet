@@ -26,7 +26,13 @@ export type GameErrorCode =
   | 'bad-phase'
   | 'invalid'
   | 'not-found'
+  | 'name-taken'
   | 'network';
+
+/** Namn jämförs utan skillnad på stora/små bokstäver och extra mellanslag (samma som SQL: lower(clean_name)). */
+export function nameKey(name: string): string {
+  return cleanName(name).toLowerCase();
+}
 
 export class GameError extends Error {
   constructor(

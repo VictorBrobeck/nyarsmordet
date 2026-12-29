@@ -26,7 +26,8 @@ export function DetentionScreen() {
     isHost && !asked && w ? { label: t.ask, onClick: () => void act(() => transport.askDetention(session, room, w.from, w.to)), disabled: busy } : null;
   const next: Action | null = isHost ? { label: t.hostNextRound, onClick: () => void act(() => transport.advance(session)), disabled: busy } : null;
   const primary = ask ?? next;
-  const secondary = [ask ? next : null];
+  // Nästa omgång syns men går inte att trycka förrän frågan är ställd.
+  const secondary = [ask && next ? { ...next, disabled: true } : null];
 
   const name = detained?.name ?? '';
   const now = me.id === game.detainedId ? t.nowDetentionMe : asked ? t.nowDetentionCard : isHost ? t.nowDetentionHost : t.nowDetentionWait(name);

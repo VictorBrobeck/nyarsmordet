@@ -6,6 +6,7 @@ import { MIN_PLAYERS } from '../../engine/world';
 import { GameShell } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { generateInWorker } from '../game/host-case';
+import { startGame } from '../game/start-game';
 import { joinLink } from '../game/links';
 import { LangSwitch } from '../ui/LangSwitch';
 import { PlayerChip } from '../ui/PlayerChip';
@@ -22,11 +23,8 @@ export function LobbyScreen() {
   const start = async () => {
     setGenerating(true);
     setFailed(false);
-    const ok = await act(async () => {
-      // Paketet lever bara i den här funktionen; inget sparas i state.
-      const payload = await generateInWorker({ worldId: game.worldId, playerIds: players.map((p) => p.id), difficulty });
-      await transport.seedCase(session, payload);
-    });
+    // Paketet lever bara i startGame; inget sparas i state. Spelarlistan hämtas färsk från servern.
+    const ok = await act(() => startGame(transport, session, difficulty, generateInWorker));
     if (!ok) setFailed(true);
     setGenerating(false);
   };

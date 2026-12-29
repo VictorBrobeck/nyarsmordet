@@ -34,6 +34,8 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     setPlaced((list) => [...list, p]);
     setSelected(p.key);
     setFresh(p.key);
+    // Visa scenen med det nya märket; scroll-margin-top i CSS håller den under NU-raden.
+    requestAnimationFrame(() => document.querySelector('.selfie-stage')?.scrollIntoView({ block: 'nearest' }));
   };
 
   const editSelected = (fn: (p: Placed) => Placed) => {
@@ -99,15 +101,13 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
         <>
           <SelfieStage photo={photo} placed={placed} selected={selected} fresh={fresh} onSelect={setSelected} onChange={setPlaced} />
           <p className="muted">{t.selfieHint}</p>
-          {selected ? (
-            <div className="selfie-tools" role="group">
-              <button type="button" className="nm-button-secondary" onClick={() => editSelected((p) => scaleBy(p, 1 / SCALE_STEP))}>{t.smaller}</button>
-              <button type="button" className="nm-button-secondary" onClick={() => editSelected((p) => scaleBy(p, SCALE_STEP))}>{t.bigger}</button>
-              <button type="button" className="nm-button-secondary" aria-label={t.rotateLeft} onClick={() => editSelected((p) => rotateBy(p, -ROTATE_STEP))}>↺</button>
-              <button type="button" className="nm-button-secondary" aria-label={t.rotateRight} onClick={() => editSelected((p) => rotateBy(p, ROTATE_STEP))}>↻</button>
-              <button type="button" className="nm-button-secondary" onClick={() => { setPlaced(placed.filter((p) => p.key !== selected)); setSelected(null); }}>{t.removeSticker}</button>
-            </div>
-          ) : null}
+          <div className="selfie-tools" role="group">
+            <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => editSelected((p) => scaleBy(p, 1 / SCALE_STEP))}>{t.smaller}</button>
+            <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => editSelected((p) => scaleBy(p, SCALE_STEP))}>{t.bigger}</button>
+            <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateLeft} onClick={() => editSelected((p) => rotateBy(p, -ROTATE_STEP))}>↺</button>
+            <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateRight} onClick={() => editSelected((p) => rotateBy(p, ROTATE_STEP))}>↻</button>
+            <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => { setPlaced(placed.filter((p) => p.key !== selected)); setSelected(null); }}>{t.removeSticker}</button>
+          </div>
           <StickerTray t={t} lang={lang} own={own} onPick={pick} />
         </>
       ) : (

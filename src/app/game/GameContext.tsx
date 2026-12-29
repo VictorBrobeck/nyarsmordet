@@ -6,7 +6,7 @@ import type { GameSnapshot, PublicPlayer, Reveal, RoleCard, Session } from '../.
 import { useLang } from '../../i18n/lang';
 import type { Strings } from '../../i18n/strings';
 import { GameError, type GameTransport } from '../../net/transport';
-import { forgetSession } from './session';
+import { forgetSession, isGameEnded } from './session';
 import { worldIndex } from './world-cache';
 
 /** Säkerhetsnät om en signal tappas. */
@@ -81,7 +81,7 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
       setFatal(null);
     } catch (e) {
       // Spelet borta (avslutat eller fel token) är permanent; nätfel är tillfälliga.
-      if (e instanceof GameError && e.code === 'not-found' && phaseRef.current === 'reveal') {
+      if (isGameEnded(e, phaseRef.current)) {
         forgetSession(session.code);
         setFatal(t.ended);
       } else if (e instanceof GameError && (e.code === 'not-found' || e.code === 'forbidden')) setFatal(errorText(t, e));

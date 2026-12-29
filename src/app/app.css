@@ -579,6 +579,9 @@ button:disabled {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  /* Den fasta NU-raden får inte täcka fotots överkant när scenen scrollas fram. */
+  scroll-margin-top: 104px;
+  overscroll-behavior: contain;
 }
 
 .selfie-stage__photo,
@@ -641,6 +644,11 @@ button:disabled {
 .selfie-tools button {
   padding: 0 4px;
   cursor: pointer;
+}
+
+.selfie-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .tray {

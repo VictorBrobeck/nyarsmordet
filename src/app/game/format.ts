@@ -50,6 +50,11 @@ export function charName(idx: WorldIndex, charId: string | null, lang: Lang): st
   return charId ? (idx.characters.get(charId)?.name[lang] ?? '') : '';
 }
 
+/** Fyller i offrets namn i världstexter som motivet ("{victim} har lovat att ..."). */
+export function fillVictim(text: string, victim: string): string {
+  return text.replaceAll('{victim}', victim);
+}
+
 export function victimName(idx: WorldIndex, victimId: string | null, lang: Lang): string {
   return idx.world.victims.find((v) => v.id === victimId)?.name[lang] ?? '';
 }

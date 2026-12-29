@@ -27,6 +27,12 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
     await p.goto(`/#/?code=${code}&transport=local`);
     // Språkvalet sparas per webbläsare (delas mellan flikarna), så varje gäst väljer uttryckligen.
     await p.getByRole('radio', { name: i === 2 ? 'English' : 'Svenska' }).click();
+    if (i === 1) {
+      // Dubblettnamn nekas (trim och stora/små bokstäver).
+      await p.getByLabel('Ditt namn').fill(' VÄRD ');
+      await p.getByRole('button', { name: 'Gå med', exact: true }).click();
+      await expect(p.getByText('Någon i spelet heter redan så. Lägg till till exempel en initial.')).toBeVisible();
+    }
     await p.getByLabel(i === 2 ? 'Your name' : 'Ditt namn').fill(`Gäst ${i}`);
     await p.getByRole('button', { name: i === 2 ? 'Join' : 'Gå med', exact: true }).click();
     await p.waitForURL(/#\/game\//);
@@ -51,6 +57,12 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await page.getByRole('button', { name: 'Ta bilden' }).click();
   await page.locator('.tray__group--own .tray__btn').click();
   await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  // Verktygen finns hela tiden (ingen layouthopp) och NU-raden täcker inte fotots överkant.
+  await expect(page.getByRole('button', { name: 'Mindre' })).toBeEnabled();
+  const stageBox = await page.locator('.selfie-stage').boundingBox();
+  const nowBox = await page.locator('.now-row').boundingBox();
+  const gap = stageBox && nowBox ? stageBox.y - (nowBox.y + nowBox.height) : -1;
+  expect(gap).toBeGreaterThanOrEqual(0);
   await shot(page, '05-selfie');
   await page.getByRole('button', { name: 'Klar med selfien' }).click();
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
@@ -92,6 +104,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await shot(page, '08-rostning');
   await page.getByRole('button', { name: 'Stäng röstningen' }).click();
   await expect(page.getByRole('heading', { name: 'Häktningen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Nästa omgång' })).toBeDisabled();
   await page.getByRole('button', { name: 'Ställ frågan' }).click();
   for (const p of all) await expect(p.locator('.forced-card__text')).not.toBeEmpty();
   await shot(page, '09-haktning');
@@ -120,5 +133,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
 
   await page.getByRole('button', { name: 'Avsluta spelet' }).click();
   await expect(page.getByText('Spelet är avslutat. Tack för i kväll!')).toBeVisible();
+  await expect((guests[0] as Page).getByText('Spelet är avslutat. Tack för i kväll!')).toBeVisible({ timeout: 20_000 });
+  await expect((guests[1] as Page).getByText('The game has ended. Thank you for tonight!')).toBeVisible({ timeout: 20_000 });
   expect(errors).toEqual([]);
 });

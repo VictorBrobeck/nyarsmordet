@@ -25,7 +25,7 @@ import {
   type VoteResult,
 } from '../game/types';
 import { randomId } from '../game/seed';
-import { CODE_RE, cleanName, GameError, randomCode, SELFIE_MAX_CHARS, validName } from './transport';
+import { CODE_RE, cleanName, GameError, nameKey, randomCode, SELFIE_MAX_CHARS, validName } from './transport';
 
 export interface KeyValueStore {
   get(key: string): string | null;
@@ -159,6 +159,7 @@ export class LocalServer {
     if (!validName(name)) throw new GameError('bad-name');
     const g = this.load(c);
     if (g.phase !== 'lobby') throw new GameError('started');
+    if (g.players.some((p) => nameKey(p.name) === nameKey(name))) throw new GameError('name-taken');
     if (g.players.length >= g.plannedPlayers) throw new GameError('full');
     const p = this.newPlayer(name, lang, false);
     this.save({ ...g, players: [...g.players, p] });

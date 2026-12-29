@@ -7,7 +7,7 @@ import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPaylo
 import { DEFAULT_DURATIONS } from '../game/types';
 import { GameError, type ChangeKind, type GameErrorCode, type GameTransport, type Unsubscribe } from './transport';
 
-const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found'];
+const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken'];
 /** Säkerhetsnät om en broadcast tappas: hämta om tillståndet ändå med jämna mellanrum. */
 const POLL_MS = 15000;
 
@@ -47,8 +47,28 @@ export class SupabaseTransport implements GameTransport {
 
   private async signal(code: string, what: ChangeKind): Promise<void> {
     const ch = this.channels.get(code);
-    if (ch) await ch.send({ type: 'broadcast', event: 'changed', payload: { what } });
-    else await this.db.channel(`nm:${code}`).httpSend('changed', { what }).catch(() => undefined);
+    if (ch) {
+      await ch.send({ type: 'broadcast', event: 'changed', payload: { what } });
+      return;
+    }
+    // Tillfällig kanal bara för HTTP-sändningen. realtime-js återanvänder en kanal med samma topic, så den
+    // måste bort direkt; annars får subscribe() den (utan presence-nyckel) och gästen syns som frånkopplad.
+    const tmp = this.db.channel(`nm:${code}`);
+    await tmp.httpSend('changed', { what }).catch(() => undefined);
+    this.dropStale(code);
+  }
+
+  /** Tar bort kanaler för spelkoden som inte är vår prenumeration (utan att röra socketen). */
+  private dropStale(code: string): void {
+    const mine = this.channels.get(code);
+    const topic = `realtime:nm:${code}`;
+    const rt = this.db.realtime;
+    rt.channels = rt.channels.filter((c) => c.topic !== topic || c === mine);
+  }
+
+  /** För test: kanalerna klienten känner till för en spelkod. */
+  channelsFor(code: string): RealtimeChannel[] {
+    return this.db.realtime.getChannels().filter((c) => c.topic === `realtime:nm:${code}`);
   }
 
   createGame(i: CreateGameInput): Promise<Session> {
@@ -127,6 +147,7 @@ export class SupabaseTransport implements GameTransport {
   }
 
   subscribe(s: Session, onChange: (what: ChangeKind) => void, onPresence?: (ids: string[]) => void): Unsubscribe {
+    this.dropStale(s.code);
     const ch = this.db.channel(`nm:${s.code}`, { config: { broadcast: { self: false }, presence: { key: s.playerId } } });
     ch.on('broadcast', { event: 'changed' }, (msg) => {
       const what = (msg.payload as { what?: ChangeKind } | undefined)?.what;

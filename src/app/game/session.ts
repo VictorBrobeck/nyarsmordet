@@ -2,6 +2,15 @@
 // aldrig enheten utom i RPC-anrop. Lokalt läge: sessionStorage per flik, så att flera flikar kan vara olika
 // spelare. Supabase: även localStorage, så att en omladdad mobil kommer tillbaka in i spelet.
 import type { Session } from '../../game/types';
+import { GameError } from '../../net/transport';
+
+/**
+ * Spelet är avslutat (värden raderade det) om tillståndet inte längre går att hämta efter avslöjandet.
+ * Supabase svarar nm:forbidden (spelarens token finns inte längre), LocalTransport not-found.
+ */
+export function isGameEnded(e: unknown, phase: string | null): boolean {
+  return phase === 'reveal' && e instanceof GameError && (e.code === 'not-found' || e.code === 'forbidden');
+}
 
 const key = (code: string) => `nm.session.${code}`;
 
