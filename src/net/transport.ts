@@ -1,166 +1,96 @@
-// Nätverket bakom ett gränssnitt. Fas 2: SupabaseTransport (Realtime + RPC + RLS).
-// Här: LocalTransport för tester, Playwright och spel i flera flikar på samma enhet.
+// Nätverket bakom ett gränssnitt. Servern äger tillståndet; klienterna anropar RPC:er och hämtar om
+// tillståndet när de får en "ändrat"-signal (Supabase Realtime Broadcast, eller BroadcastChannel lokalt).
 //
-// Säkerhetsmodell (gäller Supabase-implementationen): publika händelser når alla; privata meddelanden
-// (roll, egna rader, tvingat kort) når bara mottagaren. Lösningen och falska markeringar skickas aldrig
-// före avslöjandet. Den lokala implementationen filtrerar per mottagare men är INTE en säkerhetsgräns.
+// Två implementationer med samma semantik:
+//   SupabaseTransport (src/net/supabase.ts): Postgres-RPC:er med per-spelare-token, RLS deny-all.
+//   LocalTransport (src/net/local.ts): samma regler i TypeScript (src/net/local-server.ts) över en delad
+//     lagring – minne i tester, localStorage + BroadcastChannel mellan flikar. INTE en säkerhetsgräns.
+//
+// Säkerhetsmodell (Supabase): spelarens roll och egna rader nås bara med spelarens token; lösningen och
+// falska markeringar lämnas ut först i fasen 'reveal'; röster räknas utan att lagra vem som röstade på vem
+// i läsbar form.
 import type { Lang } from '../engine/world';
+import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 
 export type Unsubscribe = () => void;
 
-export type Phase = 'lobby' | 'intro' | 'timeline' | 'discuss' | 'vote' | 'detention' | 'verdict' | 'reveal';
+/** Vad som ändrats, så att klienten vet vad den ska hämta om. */
+export type ChangeKind = 'state' | 'selfies';
 
-/** Värd -> alla. Innehåller aldrig hemlig information. */
-export type PublicEvent =
-  | { type: 'lobby'; players: { playerId: string; name: string; ready: boolean }[] }
-  | { type: 'phase'; phase: Phase; round: number; endsAt: number | null; startedAt: number }
-  | { type: 'timeline'; entries: { entryId: string; playerId: string; lineRef: string; round: number }[] }
-  | { type: 'tally'; voted: number; eligible: number }
-  | { type: 'detained'; playerId: string | null }
-  | { type: 'reveal'; payload: unknown };
+export type GameErrorCode =
+  | 'bad-code'
+  | 'bad-name'
+  | 'full'
+  | 'started'
+  | 'forbidden'
+  | 'bad-phase'
+  | 'invalid'
+  | 'not-found'
+  | 'network';
 
-/** Värd -> en spelare. */
-export type PrivateMessage =
-  | { type: 'role'; payload: unknown }
-  | { type: 'forcedCard'; payload: unknown };
-
-/** Spelare -> värd. */
-export type PlayerAction =
-  | { type: 'ready'; playerId: string }
-  | { type: 'addLine'; playerId: string; lineId: string }
-  | { type: 'undoLine'; playerId: string }
-  | { type: 'vote'; playerId: string; choice: string };
+export class GameError extends Error {
+  constructor(
+    readonly code: GameErrorCode,
+    message?: string,
+  ) {
+    super(message ?? code);
+    this.name = 'GameError';
+  }
+}
 
 export interface GameTransport {
-  readonly playerId: string;
-  createGame(name: string, lang: Lang): Promise<{ code: string }>;
-  joinGame(code: string, name: string, lang: Lang): Promise<void>;
-  publish(event: PublicEvent): Promise<void>;
-  sendPrivate(to: string, msg: PrivateMessage): Promise<void>;
-  sendAction(action: PlayerAction): Promise<void>;
-  onPublic(cb: (e: PublicEvent) => void): Unsubscribe;
-  onPrivate(cb: (m: PrivateMessage) => void): Unsubscribe;
-  /** Bara värden lyssnar på spelarnas handlingar. */
-  onAction(cb: (a: PlayerAction) => void): Unsubscribe;
-  leave(): Promise<void>;
-}
+  readonly kind: 'supabase' | 'local';
 
-// --- Lokal implementation -----------------------------------------------------
+  createGame(input: CreateGameInput): Promise<Session>;
+  joinGame(code: string, name: string, lang: Lang): Promise<Session>;
 
-type Envelope =
-  | { kind: 'public'; code: string; event: PublicEvent }
-  | { kind: 'private'; code: string; to: string; msg: PrivateMessage }
-  | { kind: 'action'; code: string; action: PlayerAction }
-  | { kind: 'join'; code: string; playerId: string; name: string; lang: Lang };
+  snapshot(s: Session): Promise<GameSnapshot>;
+  /** Bara den egna rollen; null före start. */
+  myRole(s: Session): Promise<RoleCard | null>;
+  setLang(s: Session, lang: Lang): Promise<void>;
+  setReady(s: Session, ready: boolean): Promise<void>;
+  /** Komprimerad JPEG som data-URL (max 512 px, cirka 60 kB). */
+  uploadSelfie(s: Session, dataUrl: string): Promise<void>;
+  /** Selfies för spelarna i samma spel: spelar-id -> data-URL. */
+  selfies(s: Session): Promise<Record<string, string>>;
 
-export interface Bus {
-  post(e: Envelope): void;
-  subscribe(cb: (e: Envelope) => void): Unsubscribe;
-}
+  addLine(s: Session, lineId: string): Promise<void>;
+  undoLine(s: Session): Promise<void>;
+  /** Gruppens gemensamma ordning: alla rader i den nya ordningen. */
+  reorder(s: Session, entryIds: readonly string[]): Promise<void>;
+  setWindow(s: Session, from: number, to: number): Promise<void>;
+  vote(s: Session, ballot: Ballot): Promise<void>;
+  /** Lösningen; bara i fasen 'reveal'. */
+  reveal(s: Session): Promise<Reveal>;
 
-/** Buss i samma JS-kontext (tester). */
-export function memoryBus(): Bus {
-  const subs = new Set<(e: Envelope) => void>();
-  return {
-    post: (e) => queueMicrotask(() => subs.forEach((cb) => cb(structuredClone(e)))),
-    subscribe: (cb) => {
-      subs.add(cb);
-      return () => subs.delete(cb);
-    },
-  };
-}
+  // Värden
+  seedCase(s: Session, payload: SeedPayload): Promise<void>;
+  /** Nästa fas: intro -> play -> discuss -> vote; detention -> play (nästa omgång). */
+  advance(s: Session): Promise<void>;
+  /** Stänger röstningen och tillämpar resultatet (src/game/rules.ts). */
+  closeVote(s: Session): Promise<void>;
+  askDetention(s: Session, room: string, from: number, to: number): Promise<void>;
+  /** Avslutar spelet och raderar selfies och hemligheter. */
+  endGame(s: Session): Promise<void>;
 
-/** Buss mellan flikar på samma enhet (Playwright, lokal provkörning). */
-export function broadcastBus(channelName = 'nyarsmordet'): Bus {
-  const channel = new BroadcastChannel(channelName);
-  const subs = new Set<(e: Envelope) => void>();
-  channel.onmessage = (ev: MessageEvent<Envelope>) => subs.forEach((cb) => cb(ev.data));
-  return {
-    // BroadcastChannel levererar inte till avsändaren själv, så lokala prenumeranter får en kopia direkt.
-    post: (e) => {
-      channel.postMessage(e);
-      queueMicrotask(() => subs.forEach((cb) => cb(structuredClone(e))));
-    },
-    subscribe: (cb) => {
-      subs.add(cb);
-      return () => {
-        subs.delete(cb);
-        if (subs.size === 0) channel.close();
-      };
-    },
-  };
+  /** Signal när något ändrats, och vilka spelare som är anslutna just nu (presence). */
+  subscribe(s: Session, onChange: (what: ChangeKind) => void, onPresence?: (playerIds: string[]) => void): Unsubscribe;
 }
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+export const CODE_RE = /^[A-Z]{4}$/;
+export const NAME_MAX = 24;
+export const SELFIE_MAX_CHARS = 120_000;
 
 export function randomCode(random: () => number = Math.random): string {
   return Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(random() * CODE_LETTERS.length)]).join('');
 }
 
-export class LocalTransport implements GameTransport {
-  private code: string | null = null;
-  private readonly unsubs: Unsubscribe[] = [];
+export function cleanName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim();
+}
 
-  constructor(
-    private readonly bus: Bus,
-    readonly playerId: string,
-  ) {}
-
-  async createGame(name: string, lang: Lang): Promise<{ code: string }> {
-    this.code = randomCode();
-    this.bus.post({ kind: 'join', code: this.code, playerId: this.playerId, name, lang });
-    return { code: this.code };
-  }
-
-  async joinGame(code: string, name: string, lang: Lang): Promise<void> {
-    this.code = code;
-    this.bus.post({ kind: 'join', code, playerId: this.playerId, name, lang });
-  }
-
-  async publish(event: PublicEvent): Promise<void> {
-    this.bus.post({ kind: 'public', code: this.requireCode(), event });
-  }
-
-  async sendPrivate(to: string, msg: PrivateMessage): Promise<void> {
-    this.bus.post({ kind: 'private', code: this.requireCode(), to, msg });
-  }
-
-  async sendAction(action: PlayerAction): Promise<void> {
-    this.bus.post({ kind: 'action', code: this.requireCode(), action });
-  }
-
-  onPublic(cb: (e: PublicEvent) => void): Unsubscribe {
-    return this.listen((e) => e.kind === 'public' && cb(e.event));
-  }
-
-  onPrivate(cb: (m: PrivateMessage) => void): Unsubscribe {
-    return this.listen((e) => e.kind === 'private' && e.to === this.playerId && cb(e.msg));
-  }
-
-  onAction(cb: (a: PlayerAction) => void): Unsubscribe {
-    return this.listen((e) => e.kind === 'action' && cb(e.action));
-  }
-
-  /** Värden ser vilka som ansluter. */
-  onJoin(cb: (p: { playerId: string; name: string; lang: Lang }) => void): Unsubscribe {
-    return this.listen((e) => e.kind === 'join' && e.playerId !== this.playerId && cb(e));
-  }
-
-  async leave(): Promise<void> {
-    this.unsubs.splice(0).forEach((u) => u());
-    this.code = null;
-  }
-
-  private listen(handler: (e: Envelope) => void): Unsubscribe {
-    const u = this.bus.subscribe((e) => {
-      if (this.code && e.code === this.code) handler(e);
-    });
-    this.unsubs.push(u);
-    return u;
-  }
-
-  private requireCode(): string {
-    if (!this.code) throw new Error('Inte ansluten till något spel');
-    return this.code;
-  }
+export function validName(name: string): boolean {
+  const n = cleanName(name);
+  return n.length >= 1 && n.length <= NAME_MAX;
 }
