@@ -34,7 +34,7 @@ import type {
   Observation,
   VictimSegment,
 } from './types';
-import { MIN_PLAYERS, propSticker, resolveTimeRef, shortestPath, type Character, type WorldIndex } from './world';
+import { isExtraSticker, MIN_PLAYERS, propSticker, resolveTimeRef, shortestPath, type Character, type WorldIndex } from './world';
 
 export const DEFAULT_CONFIG: EngineConfig = {
   observationsPerPlayer: 10,
@@ -86,6 +86,7 @@ export function pickCast(idx: WorldIndex, n: number, rng: Rng): string[] {
   const bySticker = new Map<string, Character[]>();
   for (const c of idx.world.characters) {
     const s = propSticker(c);
+    if (isExtraSticker(s)) continue;
     bySticker.set(s, [...(bySticker.get(s) ?? []), c]);
   }
   if (bySticker.size < n) throw new GenerationError(`Bara ${bySticker.size} olika prop-stickers för ${n} spelare`);

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Synkar Vizors stilpaket (design/) in i appen. Kör om när design/ uppdateras.
-//   design/tokens.css        -> src/theme/tokens.css
-//   design/fonts/*.ttf       -> src/theme/fonts/
-//   design/stickers/*.svg    -> public/stickers/ (inaktuella filer tas bort)
-//   + src/theme/stickers.manifest.json: id = filnamn, färg = --kt-<id> ur tokens.css,
-//     etikett/kategori/bredd ur tabellen i design/stilguide.md om den finns.
+//   design/tokens.css                     -> src/theme/tokens.css
+//   design/fonts/*.ttf                    -> src/theme/fonts/
+//   design/stickers-png/<id>.png          -> public/stickers/<id>.png   (kännetecken, gäller)
+//   design/stickers/<id>.svg              -> public/stickers/<id>.svg   (reserv)
+//   design/stickers-png/extra/extra-*.png -> public/stickers/extra/     (extra-dekor, aldrig kännetecken)
+//   + src/theme/stickers.manifest.json: { traits: [...], extras: [...] }. Id = filnamn, färg = --kt-<id> ur
+//     tokens.css, etikett/kategori/ankare/bredd ur tabellerna i design/stilguide.md. Inget är hårdkodat.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
@@ -13,8 +15,12 @@ const designDir = join(root, 'design');
 const themeDir = join(root, 'src', 'theme');
 const fontsOut = join(themeDir, 'fonts');
 const stickersOut = join(root, 'public', 'stickers');
+const extrasOut = join(stickersOut, 'extra');
+const pngDir = join(designDir, 'stickers-png');
+const pngExtraDir = join(pngDir, 'extra');
+const svgDir = join(designDir, 'stickers');
 
-for (const dir of [themeDir, fontsOut, stickersOut]) mkdirSync(dir, { recursive: true });
+for (const dir of [themeDir, fontsOut, stickersOut, extrasOut]) mkdirSync(dir, { recursive: true });
 
 const tokensSrc = join(designDir, 'tokens.css');
 const tokens = readFileSync(tokensSrc, 'utf8');
@@ -24,18 +30,31 @@ for (const font of readdirSync(join(designDir, 'fonts')).filter((f) => /\.(ttf|o
   copyFileSync(join(designDir, 'fonts', font), join(fontsOut, font));
 }
 
-const svgs = readdirSync(join(designDir, 'stickers')).filter((f) => f.endsWith('.svg')).sort();
-const ids = svgs.map((f) => basename(f, '.svg'));
-for (const stale of readdirSync(stickersOut).filter((f) => f.endsWith('.svg') && !svgs.includes(f))) {
-  rmSync(join(stickersOut, stale));
+const list = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).sort() : []);
+const isExtra = (id) => id.startsWith('extra-');
+
+// Kännetecken: PNG gäller, SVG är reserv. Ett id som bara finns som SVG används ändå (med varning).
+const pngIds = list(pngDir, '.png').map((f) => basename(f, '.png')).filter((id) => !isExtra(id));
+const svgIds = list(svgDir, '.svg').map((f) => basename(f, '.svg')).filter((id) => !isExtra(id));
+const traitIds = [...new Set([...pngIds, ...svgIds])].sort();
+const extraIds = list(pngExtraDir, '.png').map((f) => basename(f, '.png')).filter(isExtra);
+
+/** Kopierar filerna och tar bort inaktuella bilder i målmappen. */
+function syncFiles(outDir, files) {
+  const names = files.map((f) => basename(f));
+  for (const stale of readdirSync(outDir).filter((f) => /\.(png|svg)$/.test(f) && !names.includes(f))) {
+    rmSync(join(outDir, stale));
+  }
+  for (const f of files) copyFileSync(f, join(outDir, basename(f)));
 }
-for (const f of svgs) copyFileSync(join(designDir, 'stickers', f), join(stickersOut, f));
+syncFiles(stickersOut, [...pngIds.map((id) => join(pngDir, `${id}.png`)), ...svgIds.map((id) => join(svgDir, `${id}.svg`))]);
+syncFiles(extrasOut, extraIds.map((id) => join(pngExtraDir, `${id}.png`)));
 
 /** --kt-<id>: <color>; ur tokens.css */
 const tokenColors = new Map();
 for (const m of tokens.matchAll(/--kt-([a-z0-9-]+)\s*:\s*([^;]+);/g)) tokenColors.set(m[1], m[2].trim());
 
-/** Rader i stilguidens märkestabell: | `id` | sv | en | kategori | ankare. Bredd NN % | ... */
+/** Rader i stilguidens märkestabeller: | `id` | sv | en | kategori | ankare. Bredd NN % | ... */
 const guidePath = join(designDir, 'stilguide.md');
 const guideRows = new Map();
 if (existsSync(guidePath)) {
@@ -52,49 +71,71 @@ if (existsSync(guidePath)) {
   }
 }
 
-/** Ankarpunkt (andel av selfiens bredd/höjd) per kategori; okända id:n gissas på namnet. */
+/** Ankarpunkt (andel av selfiens bredd/höjd) ur stilguidens ankartext, annars kategorin. */
 function anchorFor(id, row) {
   const cat = row?.category ?? guessCategory(id);
   const text = row?.anchorText ?? '';
-  if (/mungipan/i.test(text)) return { category: cat, x: 0.62, y: 0.62 };
+  const at = (x, y) => ({ category: cat, x, y });
+  if (/mungipan/i.test(text)) return at(0.62, 0.64);
+  if (/hörn/i.test(text)) return at(0.76, 0.84);
+  if (/nedre kanten/i.test(text)) return at(0.72, 0.86);
+  if (/hakan|halsen/i.test(text)) return at(0.5, 0.82);
+  if (/hjässan/i.test(text)) return at(0.5, 0.14);
+  if (/ögonen/i.test(text)) return at(0.5, 0.4);
+  if (/näsa|överläpp/i.test(text)) return at(0.5, 0.56);
+  if (/munnen/i.test(text)) return at(0.5, 0.63);
   switch (cat) {
-    case 'huvud': return { category: cat, x: 0.5, y: 0.16 };
-    case 'ögon': return { category: cat, x: 0.5, y: 0.4 };
-    case 'mun': return { category: cat, x: 0.5, y: 0.6 };
-    case 'accessoar': return { category: cat, x: 0.5, y: 0.8 };
-    case 'skylt': return /hörn/i.test(text) ? { category: cat, x: 0.78, y: 0.86 } : { category: cat, x: 0.74, y: 0.82 };
-    default: return { category: cat, x: 0.5, y: 0.5 };
+    case 'huvud': return at(0.5, 0.14);
+    case 'ögon': return at(0.5, 0.4);
+    case 'mun': return at(0.5, 0.63);
+    case 'accessoar': return at(0.5, 0.82);
+    case 'skylt': return at(0.72, 0.86);
+    default: return at(0.5, 0.5);
   }
 }
 function guessCategory(id) {
-  if (/^skylt|klappa/.test(id)) return 'skylt';
-  if (/lappar|mustasch|pipa|cigarr/.test(id)) return 'mun';
-  if (/glasogon|mask/.test(id)) return 'ögon';
-  if (/hatt/.test(id)) return 'huvud';
-  if (/fluga/.test(id)) return 'accessoar';
+  const bare = id.replace(/^extra-/, '');
+  if (/^skylt|klappa/.test(bare)) return 'skylt';
+  if (/lappar|mustasch|pipa|cigarr/.test(bare)) return 'mun';
+  if (/glasogon|mask/.test(bare)) return 'ögon';
+  if (/hatt/.test(bare)) return 'huvud';
+  if (/fluga/.test(bare)) return 'accessoar';
   return 'övrigt';
 }
 
 const warnings = [];
-const manifest = ids.map((id) => {
+function entry(id, file, fallback) {
   const row = guideRows.get(id);
-  const color = tokenColors.get(id) ?? null;
-  if (!color) warnings.push(`sticker ${id} saknar --kt-${id} i tokens.css`);
-  if (!row) warnings.push(`sticker ${id} saknas i stilguidens tabell (ankare gissat)`);
+  const colorValue = tokenColors.get(id) ?? null;
+  if (!colorValue) warnings.push(`${id} saknar --kt-${id} i tokens.css`);
+  if (!row) warnings.push(`${id} saknas i stilguidens tabell (ankare gissat)`);
   const anchor = anchorFor(id, row);
   return {
     id,
-    file: `stickers/${id}.svg`,
-    colorVar: `--kt-${id}`,
-    color,
+    file,
+    ...(fallback ? { fallback } : {}),
+    color: `--kt-${id}`,
+    colorValue,
     label: row?.label ?? null,
     category: anchor.category,
     anchor: { x: anchor.x, y: anchor.y },
     widthPct: row?.widthPct ?? 45,
   };
-});
-for (const id of tokenColors.keys()) if (!ids.includes(id)) warnings.push(`--kt-${id} finns i tokens.css men ingen ${id}.svg`);
+}
 
-writeFileSync(join(themeDir, 'stickers.manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-console.log(`sync:design: ${ids.length} klistermärken, ${tokenColors.size} signaturfärger, typsnitt kopierade.`);
+const traits = traitIds.map((id) => {
+  const hasPng = pngIds.includes(id);
+  const hasSvg = svgIds.includes(id);
+  if (!hasPng) warnings.push(`${id} saknar PNG, SVG-reserven används`);
+  return entry(id, hasPng ? `stickers/${id}.png` : `stickers/${id}.svg`, hasPng && hasSvg ? `stickers/${id}.svg` : undefined);
+});
+const extras = extraIds.map((id) => entry(id, `stickers/extra/${id}.png`));
+for (const id of tokenColors.keys()) {
+  if (!traitIds.includes(id) && !extraIds.includes(id)) warnings.push(`--kt-${id} finns i tokens.css men ingen fil`);
+}
+
+writeFileSync(join(themeDir, 'stickers.manifest.json'), JSON.stringify({ traits, extras }, null, 2) + '\n');
+console.log(
+  `sync:design: ${traits.length} kännetecken (${pngIds.length} PNG), ${extras.length} extra, ${tokenColors.size} signaturfärger, typsnitt kopierade.`,
+);
 for (const w of warnings) console.warn(`  varning: ${w}`);

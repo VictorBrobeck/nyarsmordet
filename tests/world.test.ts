@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ANCHOR_REF_RE, capitalizeFirst, Rng } from '../src/engine/core';
@@ -8,10 +8,12 @@ import { buildWorldIndex, OBSERVATION_TYPES, propSticker, type Character, type W
 import { validateWorld } from '../src/engine/world-validate';
 import { WORLDS } from './helpers';
 
-const stickerDir = join(__dirname, '..', 'public', 'stickers');
-const knownStickers = readdirSync(stickerDir)
-  .filter((f) => f.endsWith('.svg'))
-  .map((f) => f.replace(/\.svg$/, ''));
+// Bara kännetecknen ur manifestet räknas som giltiga; extra-märkena är dekor.
+const manifest = JSON.parse(readFileSync(join(__dirname, '..', 'src', 'theme', 'stickers.manifest.json'), 'utf8')) as {
+  traits: { id: string }[];
+  extras: { id: string }[];
+};
+const knownStickers = manifest.traits.map((s) => s.id);
 
 describe.each(WORLDS)('värld $name', (w) => {
   it('validerar mot schemat och de semantiska kontrollerna', () => {
@@ -21,9 +23,9 @@ describe.each(WORLDS)('värld $name', (w) => {
     expect(res.maxPlayers).toBe(16);
   });
 
-  it('varnar (utan att krascha) om en sticker saknas i public/stickers', () => {
+  it('varnar (utan att krascha) om en sticker saknas bland kännetecknen', () => {
     const res = validateWorld(w.data, knownStickers);
-    const missing = res.warnings.filter((x) => x.includes('saknas i public/stickers'));
+    const missing = res.warnings.filter((x) => x.includes('saknas bland kännetecknen'));
     for (const m of missing) console.warn(`[${w.name}] ${m}`);
     expect(res.ok).toBe(true);
   });

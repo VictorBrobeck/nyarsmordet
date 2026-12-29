@@ -205,6 +205,12 @@ export function propTrait(c: Character): Trait {
   return t;
 }
 
+/** Extra-klistermärken (id börjar på "extra-") är dekor och får aldrig vara en karaktärs kännetecken. */
+export const EXTRA_STICKER_PREFIX = 'extra-';
+export function isExtraSticker(id: string): boolean {
+  return id.startsWith(EXTRA_STICKER_PREFIX);
+}
+
 export function propSticker(c: Character): string {
   const s = propTrait(c).sticker;
   if (!s) throw new Error(`Karaktären ${c.id} har prop utan sticker`);
@@ -263,7 +269,11 @@ export function buildWorldIndex(world: World): WorldIndex {
   for (const t of world.forcedCardTemplates) {
     forcedByKind.set(t.kind, [...(forcedByKind.get(t.kind) ?? []), t]);
   }
-  const stickers = new Set(world.characters.map((c) => c.traits.find((t) => t.kind === 'prop')?.sticker).filter(Boolean));
+  const stickers = new Set(
+    world.characters
+      .map((c) => c.traits.find((t) => t.kind === 'prop')?.sticker)
+      .filter((x): x is string => Boolean(x) && !isExtraSticker(x as string)),
+  );
   const maxPlayers = Math.min(MAX_PLAYERS, stickers.size, world.characters.length);
 
   return {

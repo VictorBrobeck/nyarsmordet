@@ -4,6 +4,7 @@ import schema from '../../docs/world/world.schema.json';
 import { ANCHOR_REF_RE } from './core';
 import {
   buildWorldIndex,
+  isExtraSticker,
   MAX_PLAYERS,
   MIN_PLAYERS,
   type ObservationType,
@@ -89,8 +90,10 @@ export function validateWorld(data: unknown, knownStickers?: readonly string[]):
     const props = c.traits.filter((t) => t.kind === 'prop');
     if (props.length !== 1) errors.push(`karaktär ${c.id}: ska ha exakt ett prop-kännetecken (har ${props.length})`);
     const sticker = props[0]?.sticker;
-    if (sticker && knownStickers && !knownStickers.includes(sticker)) {
-      warnings.push(`karaktär ${c.id}: sticker ${sticker} saknas i public/stickers`);
+    if (sticker && isExtraSticker(sticker)) {
+      errors.push(`karaktär ${c.id}: ${sticker} är ett extra-klistermärke och får inte vara ett kännetecken`);
+    } else if (sticker && knownStickers && !knownStickers.includes(sticker)) {
+      warnings.push(`karaktär ${c.id}: sticker ${sticker} saknas bland kännetecknen`);
     }
     for (const t of c.traits) if (!t.phrase) warnings.push(`karaktär ${c.id}: kännetecken ${t.id} saknar phrase`);
     const s = c.secret;

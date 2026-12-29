@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import type { Lang, Localized } from '../engine/world';
 import { useLang } from '../i18n/lang';
-import { STICKERS } from '../theme/stickers';
+import { TRAIT_STICKERS } from '../theme/stickers';
 import { loadWorld } from '../worlds';
 import { DecoFan } from './ui/DecoFan';
 import { StickerMark } from './ui/StickerMark';
@@ -109,7 +109,7 @@ export function StartPage() {
         <section className="sticker-parade" aria-label={t.stickerRow}>
           <h2 className="sticker-parade__title">{t.stickerRow}</h2>
           <div className="sticker-parade__row">
-            {STICKERS.map((s) => (
+            {TRAIT_STICKERS.map((s) => (
               <StickerMark key={s.id} stickerId={s.id} size={40} label={s.label?.[lang]} />
             ))}
           </div>

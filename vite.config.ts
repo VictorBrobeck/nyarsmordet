@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'stickers/*.svg'],
+      includeAssets: ['icon.svg', 'stickers/*.svg', 'stickers/*.png', 'stickers/extra/*.png'],
       manifest: {
         name: 'Nyårsmordet',
         short_name: 'Nyårsmordet',
@@ -25,7 +25,7 @@ export default defineConfig({
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,ttf,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ttf,woff2,json}'],
         navigateFallback: 'index.html',
       },
     }),

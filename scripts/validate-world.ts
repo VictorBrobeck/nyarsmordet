@@ -1,6 +1,6 @@
 // Validerar en världsfil mot schemat och motorns semantiska krav.
 //   npm run validate:world -- docs/world/world.json
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateWorld } from '../src/engine/world-validate';
 
@@ -18,8 +18,11 @@ try {
   process.exit(1);
 }
 
-const stickerDir = join(import.meta.dirname, '..', 'public', 'stickers');
-const stickers = existsSync(stickerDir) ? readdirSync(stickerDir).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)) : undefined;
+// Giltiga kännetecken = manifestets traits (extra-märken räknas aldrig). Kör npm run sync:design först.
+const manifestPath = join(import.meta.dirname, '..', 'src', 'theme', 'stickers.manifest.json');
+const stickers = existsSync(manifestPath)
+  ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as { traits: { id: string }[] }).traits.map((s) => s.id)
+  : undefined;
 const res = validateWorld(data, stickers);
 
 for (const w of res.warnings) console.warn(`varning: ${w}`);
