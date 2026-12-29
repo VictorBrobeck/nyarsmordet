@@ -73,6 +73,8 @@ const lenMurderer: number[] = [];
 const lenInnocent: number[] = [];
 const sixOfTen = new Map<number, number[]>();
 let failedChecks = 0;
+// Lekas L1: största rummets andel av raderna per spel (snitt) och 14 spelare, seed 77.
+const topRoomShare: number[] = [];
 
 for (const players of STATS_PLAYERS) {
   for (let s = 1; s <= 20; s++) {
@@ -124,6 +126,10 @@ for (const players of STATS_PLAYERS) {
       for (const n of tpl.values()) if (n > 2) templateRepeats += n - 2;
       if (own.filter((x) => c.meta[x.o.id]?.purpose === 'generic' && x.iv.to < M - 60).length > 3) earlyGenericOver3++;
     }
+    const perRoom = new Map<string, number>();
+    for (const o of c.observations) perRoom.set(o.room, (perRoom.get(o.room) ?? 0) + 1);
+    const top = [...perRoom].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    topRoomShare.push(top[1] / c.observations.length);
     const herrings = c.observations.filter((o) => o.type === 'redHerring').length;
     if (herrings === 0) herringGames0++;
     if (players >= 9 && herrings < 2) herringUnder2From9++;
@@ -169,6 +175,16 @@ for (const players of MP_PLAYERS) {
   }
 }
 
+/** Lekas hand-räkning: 14 spelare, seed 77 – utfyllnad och rader per rum. */
+const l1Case = gen(14, 77);
+const l1Rooms = new Map<string, number>();
+for (const o of l1Case.observations) l1Rooms.set(o.room, (l1Rooms.get(o.room) ?? 0) + 1);
+const l1 = {
+  filler: l1Case.observations.filter((o) => l1Case.meta[o.id]?.purpose === 'generic').length,
+  lines: l1Case.observations.length,
+  rooms: Object.fromEntries([...l1Rooms].sort((a, b) => b[1] - a[1])),
+};
+
 const r = {
   world: idx.world.meta.id,
   difficulty,
@@ -180,7 +196,7 @@ const r = {
     namesInDecisiveOrWindowLines: namesInDecisive,
   },
   p2: { mpTotal, mpNotMatching, mpNotMatchingShare: mpTotal ? mpNotMatching / mpTotal : 0, mpAfterDiscovery, trueMovement, trueMovementNotMatching },
-  p4: { fillerShare: fillerLines / allLines, dupPersonRoom, dupText, templateRepeats, playersOver3EarlyGeneric: earlyGenericOver3 },
+  p4: { fillerShare: fillerLines / allLines, topRoomShare: mean(topRoomShare), p14s77: l1, dupPersonRoom, dupText, templateRepeats, playersOver3EarlyGeneric: earlyGenericOver3 },
   p6: { match: { sv: mean(lenMatch.sv), en: mean(lenMatch.en) }, ambiguous: { sv: mean(lenAmb.sv), en: mean(lenAmb.en) }, murdererSv: mean(lenMurderer), innocentSv: mean(lenInnocent) },
   p7: { gamesWithoutHerring: herringGames0, gamesFrom9WithUnder2: herringUnder2From9 },
   p8: { murderAtMidnight },
@@ -199,6 +215,7 @@ if (process.argv.includes('--json')) {
   console.log(`2. närvarorader om mördaren: ${r.p2.mpTotal}, utan riktig övergång: ${r.p2.mpNotMatching} (${pct(r.p2.mpNotMatchingShare)}), efter fyndet: ${r.p2.mpAfterDiscovery}`);
   console.log(`2. alla sanna rörelserader: ${r.p2.trueMovement}, utan riktig övergång: ${r.p2.trueMovementNotMatching}`);
   console.log(`4. utfyllnad: ${pct(r.p4.fillerShare)}, dubbletter (person, rum, tid) per spelare: ${r.p4.dupPersonRoom}, identisk text: ${r.p4.dupText}, mall >2 ggr per spelare: ${r.p4.templateRepeats}, spelare med >3 tidiga generiska: ${r.p4.playersOver3EarlyGeneric}`);
+  console.log(`L1. största rummets andel av raderna (snitt per spel): ${pct(r.p4.topRoomShare)}; 14 sp seed 77: utfyllnad ${r.p4.p14s77.filler}/${r.p4.p14s77.lines}, per rum ${Object.entries(r.p4.p14s77.rooms).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   console.log(`6. snittlängd match sv ${r.p6.match.sv.toFixed(1)} / en ${r.p6.match.en.toFixed(1)}, tvetydig sv ${r.p6.ambiguous.sv.toFixed(1)} / en ${r.p6.ambiguous.en.toFixed(1)}; mördarens kort sv ${r.p6.murdererSv.toFixed(1)}, oskyldigas sv ${r.p6.innocentSv.toFixed(1)}`);
   console.log(`7. spel utan röd tråd: ${r.p7.gamesWithoutHerring}, från 9 spelare med <2: ${r.p7.gamesFrom9WithUnder2}`);
   console.log(`8. mord kl. 00:00: ${r.p8.murderAtMidnight} av ${r.games}`);

@@ -6,7 +6,7 @@ import { difficultyProfile, herringTarget, lureTarget } from '../src/engine/diff
 import { DEFAULT_CONFIG, generateCase } from '../src/engine/generator';
 import { parseLine, resolvePerson, timeInterval } from '../src/engine/lines';
 import type { GeneratedCase, Observation } from '../src/engine/types';
-import type { WorldIndex } from '../src/engine/world';
+import { buildWorldIndex, type World, type WorldIndex } from '../src/engine/world';
 import { WORLDS } from './helpers';
 
 const SEEDS = 8;
@@ -111,7 +111,64 @@ describe('Lekas granskning 29 dec', () => {
     }
   }, 180_000);
 
-  it('små sällskap: högst en lockrad och inga extra röda trådar vid 4–5 spelare', () => {
+  it('punkt 5: under ett mörkt ankare (dark) bara röst, doft och ljud – aldrig synintryck eller namn', () => {
+    let checked = 0;
+    // Platshållarvärlden har inget mörkt ankare: en testvariant där det längsta ankaret är dark.
+    const ph = WORLDS.find((x) => x.name === 'placeholder') as (typeof WORLDS)[number];
+    const phData = ph.data as World;
+    const longest = [...phData.anchors].sort((a, b) => (b.durationMin ?? 0) - (a.durationMin ?? 0))[0]?.id;
+    const darkData = { ...phData, anchors: phData.anchors.map((a) => (a.id === longest ? { ...a, dark: true, durationMin: Math.max(a.durationMin ?? 0, 8) } : a)) };
+    const darkWorld = { name: 'placeholder-dark', data: darkData, idx: buildWorldIndex(darkData as World) } as (typeof WORLDS)[number];
+    for (const w of [WORLDS[0] as (typeof WORLDS)[number], darkWorld]) {
+      expect(w.idx.darkSpans.length, w.name).toBeGreaterThan(0);
+      for (const n of [5, 9, 14]) {
+        for (let s = 0; s < 4; s++) {
+          const c = gen(w, n, s);
+          for (const o of c.observations) {
+            const iv = timeInterval(o.time, w.idx);
+            if (!w.idx.darkSpans.some((d) => iv.from <= d.to && d.from <= iv.to)) continue;
+            checked++;
+            const t = w.idx.templates.get(o.templateId) as { heard?: boolean } | undefined;
+            expect(o.type === 'sound' || Boolean(t?.heard), `${w.name} ${n} ${s} ${o.templateId}`).toBe(true);
+            if (o.person) {
+              expect(o.person.via).toBe('trait');
+              const kinds = (o.person.traits ?? []).map((tr) => w.idx.characters.get(o.person?.charId ?? '')?.traits.find((x) => x.id === tr.id)?.kind);
+              for (const k of kinds) expect(['voice', 'scent']).toContain(k);
+            }
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  }, 180_000);
+
+  it('L1 (omtest 29 dec): utfyllnaden är högst 30 % och inget rum har mer än hälften av raderna', () => {
+    const silvervik = WORLDS.find((w) => w.name === 'silvervik') ?? (WORLDS[0] as (typeof WORLDS)[number]);
+    let filler = 0;
+    let lines = 0;
+    const tops: number[] = [];
+    for (const n of [9, 14]) {
+      for (let s = 0; s < 3; s++) {
+        const c = gen(silvervik, n, s);
+        const perRoom = new Map<string, number>();
+        for (const o of c.observations) {
+          lines++;
+          if (c.meta[o.id]?.purpose === 'generic') filler++;
+          perRoom.set(o.room, (perRoom.get(o.room) ?? 0) + 1);
+        }
+        tops.push(Math.max(...perRoom.values()) / c.observations.length);
+      }
+    }
+    expect(filler / lines).toBeLessThanOrEqual(0.3);
+    expect(Math.max(...tops)).toBeLessThanOrEqual(0.5);
+    expect(tops.reduce((a, b) => a + b, 0) / tops.length).toBeLessThanOrEqual(0.45);
+    // Lekas exempel: 14 spelare, seed 77 hade 50 av 140 i utfyllnad och 89 av 140 i salongen.
+    const c77 = generateCase(silvervik.idx, { players: 14, seed: '77', difficulty: 'medium' } as never);
+    expect(c77.observations.filter((o) => c77.meta[o.id]?.purpose === 'generic').length).toBeLessThanOrEqual(42);
+    expect(c77.observations.filter((o) => o.room === 'salon').length).toBeLessThanOrEqual(70);
+  }, 180_000);
+
+    it('små sällskap: högst en lockrad och inga extra röda trådar vid 4–5 spelare', () => {
     const p = difficultyProfile('medium');
     expect(lureTarget(4, p)).toBe(1);
     expect(lureTarget(9, p)).toBe(p.lures);

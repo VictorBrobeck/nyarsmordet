@@ -23,6 +23,7 @@ import {
   type BuildContext,
   type Draft,
   type HerringSpec,
+  TEMPLATE_REPEAT_MAX,
 } from './line-builder';
 import { makeLineContext, resolvePerson, timeInterval, type Claim } from './lines';
 import { simulateEvening, SimulationError, type Commitment, type ForbiddenZone } from './sim';
@@ -577,7 +578,9 @@ export function buildAttempt(
       const q = rng.pick(p.cast.filter((c) => c !== owner));
       const runs = coRuns(b, [owner, q]).filter((r) => r.to - r.from >= 10 && r.room !== p.mr && !overlaps(r, keyIv));
       if (runs.length === 0) continue;
-      const r = rng.pick(runs);
+      // Helst utanför samlingsrummet, så att inte allt hamnar i salongen (Lekas L1).
+      const away = runs.filter((r) => r.room !== idx.hub);
+      const r = rng.pick(away.length > 0 && rng.chance(0.8) ? away : runs);
       const d = presenceLine(b, lr, owner, q, r.room, r, 'social', { social: true });
       if (!d || d.person?.via !== 'name' || avoidGeneric(d) || overlaps(timeInterval(d.time, idx), keyIv)) continue;
       if (clueOf(parsedDraft(b, d), solution) || !sus2(owner, d)) continue;
@@ -725,6 +728,24 @@ function fillGeneric(
   const isEarly = (iv: Interval) => iv.to < M - 60;
   const purposeOf = (iv: Interval): LinePurpose => (overlaps(iv, critical) ? 'alibi' : 'generic');
   const count = (pred: (x: { d: Draft; meta: LineMeta }) => boolean) => list.filter(pred).length;
+  // Rumsfördelningen i hela spelet, så att utfyllnaden inte hamnar i samma rum som allt annat.
+  const roomCount = (room: string) => {
+    let k = 0;
+    for (const v of book.drafts.values()) for (const x of v) if (x.d.room === room) k++;
+    return k;
+  };
+  const total = () => [...book.drafts.values()].reduce((s2, v) => s2 + v.length, 0);
+  const crowdedRoom = (room: string) => total() >= 20 && (roomCount(room) + 1) / (total() + 1) > profile.roomShareMax;
+  /** Utanför mordet: av tre slumpade minuter väljs den där ägaren står i det minst använda rummet. */
+  const pickMinute = () => {
+    let best = rng.int(2, ownerPos.length - 3);
+    for (let k = 0; k < 2; k++) {
+      const alt = rng.int(2, ownerPos.length - 3);
+      const room = (m: number) => idx.roomIds[ownerPos[m] as number] as string;
+      if (roomCount(room(alt)) < roomCount(room(best))) best = alt;
+    }
+    return best;
+  };
   let guard = 0;
   while (list.length < max) {
     if (++guard > 400) fail(`kunde inte fylla ${owner}`);
@@ -732,8 +753,9 @@ function fillGeneric(
     const fillers = count((x) => x.meta.purpose === 'generic');
     const early = count((x) => x.meta.purpose === 'generic' && isEarly(timeInterval(x.d.time, idx)));
     // Var på kvällen nästa rad ska ligga: runt mordet (om ägaren får rader där) eller var som helst.
-    const wantCritical = !shielded && (fillers >= profile.maxFillerPerPlayer || rng.chance(profile.criticalBias));
-    const t = wantCritical ? rng.int(critical.from, critical.to) : rng.int(2, ownerPos.length - 3);
+    // När utfyllnaden är full blir nästa rad ett möte (se nedan), inte fler alibin runt mordet.
+    const wantCritical = !shielded && rng.chance(profile.criticalBias);
+    const t = wantCritical ? rng.int(critical.from, critical.to) : pickMinute();
     const roll = rng.next();
     let d: Draft | null = null;
     if (roll < 0.12 && herrings.length > 0) {
@@ -767,20 +789,34 @@ function fillGeneric(
       d = movementLine(b, rng, owner, q, x, y, { from, to }, 'any');
     } else {
       const q = rng.pick(others);
-      const runs = coRuns(b, [owner, q]).filter((r) => r.to - r.from >= 10 && r.from <= t + 15 && r.to >= t - 15);
+      // Ett möte (skålade/pratade med någon, via signalement) i stället för en innehållslös rad när ägaren
+      // redan har sin utfyllnad, och ibland annars (Lekas L1).
+      const used = b.usage.templates.get(owner);
+      const socialLeft = (idx.templatesByType.get('presence') ?? []).some((x) => x.social && (used?.get(x.id) ?? 0) < TEMPLATE_REPEAT_MAX);
+      const wantSocial = socialLeft && (fillers >= profile.maxFillerPerPlayer || rng.chance(0.3));
+      // Mötet får ligga när som helst på kvällen men inte i ett rum som redan har för många rader;
+      // vardagliga rader ligger nära den slumpade minuten.
+      const all = coRuns(b, [owner, q]).filter((r) => r.to - r.from >= 10);
+      const socialRuns = wantSocial ? all.filter((r) => !crowdedRoom(r.room)) : [];
+      const social = socialRuns.length > 0;
+      const runs = social ? socialRuns : all.filter((r) => r.from <= t + 15 && r.to >= t - 15);
       if (runs.length === 0) continue;
-      const r = rng.pick(runs);
-      d = presenceLine(b, rng, owner, q, r.room, r, 'any', { social: false });
+      // Helst i ett rum som har få rader hittills (Lekas L1: inte allt i salongen).
+      const fewest = Math.min(...runs.map((x) => roomCount(x.room)));
+      const r = rng.pick(runs.filter((x) => roomCount(x.room) <= fewest + 2));
+      d = presenceLine(b, rng, owner, q, r.room, r, 'any', { social });
     }
     if (!d || avoid(d)) continue;
     const pd = parsedDraft(b, d);
     if (clueOf(pd, solution)) continue;
-    const purpose = purposeOf(pd.iv);
+    const isSocial = Boolean(idx.templates.get(d.templateId)?.social);
+    const purpose: LinePurpose = purposeOf(pd.iv) === 'generic' && isSocial ? 'social' : purposeOf(pd.iv);
     if (purpose === 'generic' && !relax) {
       if (!shielded && fillers >= profile.maxFillerPerPlayer) continue;
       if (isEarly(pd.iv) && early >= profile.earlyGenericMax) continue;
     }
     if (purpose === 'generic' && isEarly(pd.iv) && early >= profile.earlyGenericMax) continue;
+    if (!relax && crowdedRoom(d.room)) continue;
     // Lekas punkt 4: ingen ny rad om samma person i samma rum under en tid som redan har en rad hos ägaren.
     if (d.person && list.some((x) => x.d.person?.charId === d.person?.charId && x.d.room === d.room && overlaps(parsedDraft(b, x.d).iv, pd.iv))) continue;
     const mid = (iv: Interval) => (iv.from + iv.to) / 2;

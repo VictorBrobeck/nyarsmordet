@@ -25,6 +25,11 @@ export interface DifficultyProfile {
   namedSocialMax: number;
   /** Utfyllnad (vardagliga rader långt från mordet) per spelare, högst. Gäller inte dem som inte får rader nära mordet. */
   maxFillerPerPlayer: number;
+  /**
+   * Största andel av spelets rader i ett och samma rum (Lekas L1: 89 av 140 i salongen). Utfyllnaden lägger
+   * sig i mindre använda rum när taket nås; rader som pusslet kräver räknas men stoppas aldrig.
+   */
+  roomShareMax: number;
   /** Tidiga vardagliga rader (en timme eller mer före mordet) per spelare, högst. */
   earlyGenericMax: number;
   /** Sannolikhet att en vardaglig rad läggs runt mordet (blir ett alibi) i stället för var som helst på kvällen. */
@@ -42,7 +47,8 @@ export const DIFFICULTY_PROFILES: Record<Difficulty, DifficultyProfile> = {
     lures: 0,
     extraHerrings: 0,
     namedSocialMax: 3,
-    maxFillerPerPlayer: 4,
+    maxFillerPerPlayer: 3,
+    roomShareMax: 0.4,
     earlyGenericMax: 2,
     criticalBias: 0.75,
     phraseWeights: { exact: 1, approx: 1, relative: 2.5 },
@@ -51,11 +57,12 @@ export const DIFFICULTY_PROFILES: Record<Difficulty, DifficultyProfile> = {
     murdererRef: 'broad',
     doubleTraitRate: 0,
     broadGenericRate: 0.35,
-    uniqueRetry: 0.8,
+    uniqueRetry: 0.95,
     lures: 2,
     extraHerrings: 1,
     namedSocialMax: 1,
-    maxFillerPerPlayer: 5,
+    maxFillerPerPlayer: 3,
+    roomShareMax: 0.4,
     earlyGenericMax: 3,
     criticalBias: 0.6,
     phraseWeights: { exact: 1, approx: 2, relative: 1 },
