@@ -1,0 +1,51 @@
+# Supabase för Nyårsmordet
+
+Klienten använder bara `VITE_SUPABASE_URL` och `VITE_SUPABASE_PUBLISHABLE_KEY` (i `.env.local`, ignorerad av git).
+Ingen service-nyckel används någonstans i appen.
+
+## Migreringar som ska köras, i denna ordning
+
+| # | Fil | Vad |
+|---|---|---|
+| 1 | `migrations/20261229120000_init.sql` | Tabeller, RLS (deny-all på allt), hjälpschemat `nm_private`, alla RPC:er `nm_*`, rättigheter, pg_cron-städning om tillägget finns |
+
+Det finns bara en migrering. Det tidigare utkastet `0001_init.sql` kördes aldrig och är borttaget.
+
+Kör så här (en av):
+
+- **SQL Editor** i Supabase-panelen: klistra in hela `20261229120000_init.sql` och kör.
+- **Supabase CLI**: `supabase link --project-ref <ref>` och sedan `supabase db push`.
+
+Efteråt:
+
+1. Kör `tests/rls-smoke.sql` i SQL Editor. Förväntat: bara `NOTICE: OK …`, inget fel. Testet rullar tillbaka allt.
+2. **Realtime:** appen använder bara Broadcast och Presence på kanalen `nm:<SPELKOD>` (inga Postgres-ändringar).
+   Kontrollera under *Realtime → Settings* att publika kanaler är tillåtna (inte bara privata kanaler).
+3. **Städning:** om `pg_cron` är aktiverat (Database → Extensions) innan migreringen körs schemaläggs
+   `nm_cleanup_expired()` varje timme. Aktiveras pg_cron efteråt, kör en gång:
+   `select cron.schedule('nm-cleanup-expired', '17 * * * *', 'select public.nm_cleanup_expired()');`
+   Utan pg_cron: kör `select public.nm_cleanup_expired();` för hand efter festen. Värden raderar också allt
+   (inklusive selfies) med *Avsluta spelet* på avslöjandeskärmen.
+
+## Modell i korthet
+
+| Tabell | Innehåll | Nås via |
+|---|---|---|
+| `games` | kod, värdtoken-hash, fasläge (fas, omgång, nedräkning, häktad, gruppens fönster, resultat), röstsalt | `nm_get_state` (utan hash/salt) |
+| `players` | namn, språk, token-hash, karaktär, klistermärke, klar | `nm_get_state` (utan hash) |
+| `roles` | rollkort (roll, egna 10 rader) + förberäknade tvingade kort | `nm_get_role` (bara egen roll), `nm_host_ask_detention` |
+| `case_secrets` | lösning, falska rad-id, avslöjandet | bara `nm_reveal` i fasen `reveal`, och domen i `nm_host_close_vote` |
+| `timeline_lines` | lagda rader (renderade sv/en, utan metadata) + gemensam ordning | `nm_get_state` |
+| `votes` | saltad hash av väljaren + röst, per omgång; raderas när omgången räknats | `nm_vote`, räknas av `nm_host_close_vote` |
+| `detentions` | fråga (rum + fönster) och tvingat kort | `nm_get_state` |
+| `selfies` | JPEG som data-URL (max 120 000 tecken) | `nm_upload_selfie`, `nm_get_selfies` |
+
+Alla RPC:er är `security definer` med `set search_path = ''` och kräver spelarens token (`p_token`) eller
+värdens token (`p_host_token`). Tokens är 32 slumpade byte; bara sha256-hashen lagras. Fel returneras som
+`nm:<kod>` (t.ex. `nm:forbidden`, `nm:bad-phase`) och översätts i `src/net/supabase.ts`.
+
+## Testa lokalt utan Supabase-projektet
+
+`bash supabase/tests/run-local.sh` startar en tillfällig Postgres 16 i Docker, skapar rollerna `anon` och
+`authenticated`, kör migreringen, `rls-smoke.sql`, `flow.sql` (ett helt spel via RPC:erna) och en jämförelse
+av röstreglerna i SQL och TypeScript (`vote-parity.ts`). Rör inte Supabase-projektet.

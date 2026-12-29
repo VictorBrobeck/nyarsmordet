@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Kör migreringen och SQL-testerna mot en tillfällig Postgres 16 i Docker (inte mot Supabase-projektet).
+# Skapar rollerna anon/authenticated som Supabase har, så att rättigheterna testas på samma sätt.
+#   bash supabase/tests/run-local.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+name="nm-sqltest-$$"
+docker run -d --rm --name "$name" -e POSTGRES_PASSWORD=test -e POSTGRES_HOST_AUTH_METHOD=trust postgres:16 >/dev/null
+trap 'docker stop "$name" >/dev/null' EXIT
+for _ in $(seq 1 60); do
+  docker exec "$name" pg_isready -U postgres -q && break
+  sleep 0.5
+done
+sleep 1
+psql() { docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+psql -c "create role anon nologin; create role authenticated nologin;"
+psql < supabase/migrations/20261229120000_init.sql
+psql < supabase/tests/rls-smoke.sql
+psql < supabase/tests/flow.sql
+npx tsx supabase/tests/vote-parity.ts | psql
+echo "SQL-testerna gick igenom."

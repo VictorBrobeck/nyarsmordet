@@ -1,0 +1,155 @@
+// SupabaseTransport: RPC:er i supabase/migrations/*_init.sql + Realtime Broadcast (kanal per spelkod) för
+// "ändrat"-signaler och presence. Klienten använder ENDAST projektets URL och publicerbara nyckel; all
+// åtkomst sker via RPC:er som kräver spelarens eller värdens token. Ingen tabell läses direkt.
+import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
+import type { Lang } from '../engine/world';
+import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
+import { DEFAULT_DURATIONS } from '../game/types';
+import { GameError, type ChangeKind, type GameErrorCode, type GameTransport, type Unsubscribe } from './transport';
+
+const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found'];
+/** Säkerhetsnät om en broadcast tappas: hämta om tillståndet ändå med jämna mellanrum. */
+const POLL_MS = 15000;
+
+function toError(e: { message?: string } | null): GameError {
+  const m = e?.message?.match(/nm:([a-z-]+)/);
+  const code = m && (KNOWN as readonly string[]).includes(m[1] as string) ? (m[1] as GameErrorCode) : 'network';
+  return new GameError(code, code === 'network' ? 'Nätverksfel' : code);
+}
+
+export class SupabaseTransport implements GameTransport {
+  readonly kind = 'supabase' as const;
+  private readonly db: SupabaseClient;
+  private readonly channels = new Map<string, RealtimeChannel>();
+
+  constructor(url: string, publishableKey: string) {
+    this.db = createClient(url, publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+  }
+
+  private async call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+    let res;
+    try {
+      res = await this.db.rpc(fn, args);
+    } catch {
+      throw new GameError('network');
+    }
+    if (res.error) throw toError(res.error);
+    return res.data as T;
+  }
+
+  /** Mutation + signal till alla i spelet. */
+  private async write(s: Session, fn: string, args: Record<string, unknown>, what: ChangeKind = 'state'): Promise<void> {
+    await this.call<unknown>(fn, args);
+    await this.signal(s.code, what);
+  }
+
+  private async signal(code: string, what: ChangeKind): Promise<void> {
+    const ch = this.channels.get(code);
+    if (ch) await ch.send({ type: 'broadcast', event: 'changed', payload: { what } });
+    else await this.db.channel(`nm:${code}`).httpSend('changed', { what }).catch(() => undefined);
+  }
+
+  createGame(i: CreateGameInput): Promise<Session> {
+    return this.call<Session>('nm_create_game', {
+      p_name: i.name,
+      p_lang: i.lang,
+      p_planned: i.plannedPlayers,
+      p_max_rounds: i.maxRounds,
+      p_world: i.worldId,
+      p_durations: { ...DEFAULT_DURATIONS, ...i.durations },
+    });
+  }
+  async joinGame(code: string, name: string, lang: Lang): Promise<Session> {
+    const s = await this.call<Session>('nm_join_game', { p_code: code, p_name: name, p_lang: lang });
+    await this.signal(s.code, 'state');
+    return s;
+  }
+  snapshot(s: Session): Promise<GameSnapshot> {
+    return this.call<GameSnapshot>('nm_get_state', { p_token: s.playerToken });
+  }
+  myRole(s: Session): Promise<RoleCard | null> {
+    return this.call<RoleCard | null>('nm_get_role', { p_token: s.playerToken });
+  }
+  setLang(s: Session, lang: Lang): Promise<void> {
+    return this.write(s, 'nm_set_lang', { p_token: s.playerToken, p_lang: lang });
+  }
+  setReady(s: Session, ready: boolean): Promise<void> {
+    return this.write(s, 'nm_set_ready', { p_token: s.playerToken, p_ready: ready });
+  }
+  async uploadSelfie(s: Session, dataUrl: string): Promise<void> {
+    await this.write(s, 'nm_upload_selfie', { p_token: s.playerToken, p_data: dataUrl }, 'selfies');
+    await this.signal(s.code, 'state');
+  }
+  selfies(s: Session): Promise<Record<string, string>> {
+    return this.call<Record<string, string>>('nm_get_selfies', { p_token: s.playerToken });
+  }
+  addLine(s: Session, lineId: string): Promise<void> {
+    return this.write(s, 'nm_add_line', { p_token: s.playerToken, p_line_id: lineId });
+  }
+  undoLine(s: Session): Promise<void> {
+    return this.write(s, 'nm_undo_line', { p_token: s.playerToken });
+  }
+  reorder(s: Session, entryIds: readonly string[]): Promise<void> {
+    return this.write(s, 'nm_reorder', { p_token: s.playerToken, p_entry_ids: entryIds });
+  }
+  setWindow(s: Session, from: number, to: number): Promise<void> {
+    return this.write(s, 'nm_set_window', { p_token: s.playerToken, p_from: from, p_to: to });
+  }
+  vote(s: Session, ballot: Ballot): Promise<void> {
+    return this.write(s, 'nm_vote', { p_token: s.playerToken, p_ballot: ballot });
+  }
+  reveal(s: Session): Promise<Reveal> {
+    return this.call<Reveal>('nm_reveal', { p_token: s.playerToken });
+  }
+
+  async seedCase(s: Session, p: SeedPayload): Promise<void> {
+    const host = this.hostToken(s);
+    // Roller en spelare i taget (cirka 75 kB var), sedan fallet; först då går spelet till intro.
+    for (const sec of p.secrets) {
+      await this.call('nm_host_upload_role', { p_host_token: host, p_player: sec.playerId, p_role: sec.role, p_forced: sec.forced });
+    }
+    const { secrets: _s, ...rest } = p;
+    await this.write(s, 'nm_host_seed', { p_host_token: host, p_payload: rest });
+  }
+  advance(s: Session): Promise<void> {
+    return this.write(s, 'nm_host_advance', { p_host_token: this.hostToken(s) });
+  }
+  closeVote(s: Session): Promise<void> {
+    return this.write(s, 'nm_host_close_vote', { p_host_token: this.hostToken(s) });
+  }
+  askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
+    return this.write(s, 'nm_host_ask_detention', { p_host_token: this.hostToken(s), p_room: room, p_from: from, p_to: to });
+  }
+  endGame(s: Session): Promise<void> {
+    return this.write(s, 'nm_host_end_game', { p_host_token: this.hostToken(s) });
+  }
+
+  subscribe(s: Session, onChange: (what: ChangeKind) => void, onPresence?: (ids: string[]) => void): Unsubscribe {
+    const ch = this.db.channel(`nm:${s.code}`, { config: { broadcast: { self: false }, presence: { key: s.playerId } } });
+    ch.on('broadcast', { event: 'changed' }, (msg) => {
+      const what = (msg.payload as { what?: ChangeKind } | undefined)?.what;
+      onChange(what === 'selfies' ? 'selfies' : 'state');
+    });
+    ch.on('presence', { event: 'sync' }, () => onPresence?.(Object.keys(ch.presenceState())));
+    ch.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        void ch.track({ at: Date.now() });
+        onChange('state');
+      }
+    });
+    this.channels.set(s.code, ch);
+    const poll = setInterval(() => onChange('state'), POLL_MS);
+    return () => {
+      clearInterval(poll);
+      this.channels.delete(s.code);
+      void this.db.removeChannel(ch);
+    };
+  }
+
+  private hostToken(s: Session): string {
+    if (!s.hostToken) throw new GameError('forbidden');
+    return s.hostToken;
+  }
+}
