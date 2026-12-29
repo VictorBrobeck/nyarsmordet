@@ -38,6 +38,13 @@ export function RevealScreen() {
   const segments = reveal.victimTimeline;
   const murderSeg = segments.findIndex((s) => s.from <= reveal.murderMinute && reveal.murderMinute < s.to);
 
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const jumps = [
+    { id: 'reveal-murderer', label: t.revealJumps.murderer },
+    { id: 'reveal-evening', label: t.revealJumps.evening },
+    { id: 'reveal-solution', label: t.revealJumps.solution },
+  ];
+
   const chip = (id: string | null) => {
     const p = playerById(players, id);
     return p ? <PlayerChip name={p.name} sub={charName(idx, p.charId, lang)} sticker={p.sticker} selfie={selfies[p.id]} size="large" /> : null;
@@ -53,9 +60,17 @@ export function RevealScreen() {
         <h1 className="hero__title">{t.revealTitle}</h1>
       </header>
 
+      <nav className="reveal-jumps" aria-label={t.revealJumps.label}>
+        {jumps.map((j) => (
+          <button key={j.id} type="button" className="reveal-jumps__link" onClick={() => jump(j.id)}>
+            {j.label}
+          </button>
+        ))}
+      </nav>
+
       <p className="nm-card reveal-outcome">{outcome}</p>
 
-      <section className="nm-card reveal-who">
+      <section id="reveal-murderer" className="nm-card reveal-who reveal-target">
         <h2 className="section-title">{t.murdererWas}</h2>
         {chip(reveal.murdererId)}
         <p>{t.howItHappened(weaponName(idx, reveal.weaponId, lang), inRoom(idx, reveal.murderRoom, lang), at)}</p>
@@ -65,7 +80,7 @@ export function RevealScreen() {
 
       <p className={`nm-card strong ${right ? 'status-dot--ok' : ''}`}>{windowText}</p>
 
-      <section className="nm-card">
+      <section id="reveal-evening" className="nm-card reveal-target">
         <h2 className="section-title">{t.victimEvening(victim)}</h2>
         <ol className="zebra-list">
           {segments.map((s, i) => (
@@ -82,7 +97,7 @@ export function RevealScreen() {
         </ol>
       </section>
 
-      <section className="nm-card">
+      <section id="reveal-solution" className="nm-card reveal-target">
         <h2 className="section-title">{t.secretsTitle}</h2>
         <ul className="zebra-list">
           {players.map((p) => {

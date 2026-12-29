@@ -1064,3 +1064,30 @@ select.field {
   white-space: normal;
   overflow-wrap: break-word;
 }
+
+/* Avslöjandet: hopp till delarna högst upp (Vizor 12). Den fasta NU-raden får inte täcka rubriken. */
+.reveal-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.reveal-jumps__link {
+  min-height: var(--nm-tap);
+  padding: 0 14px;
+  border: 1px solid var(--nm-line);
+  border-radius: var(--nm-radius-button);
+  background: transparent;
+  color: var(--nm-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reveal-jumps__link:active {
+  background: var(--nm-raised);
+}
+
+.reveal-target {
+  scroll-margin-top: 104px;
+}
