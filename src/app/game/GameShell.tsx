@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { NowRow } from '../ui/NowRow';
 import { formatDuration, phaseRemaining, totalElapsed } from './format';
 import { useGame } from './GameContext';
+import { GuestsSheet } from './GuestsSheet';
 import { RoleSheet } from './RoleSheet';
 import { useNow } from './useNow';
 
@@ -25,6 +26,7 @@ export function GameShell({ now, title, primary, secondary = [], children }: Gam
   const { t, snap, notice, role } = useGame();
   const clock = useNow();
   const [roleOpen, setRoleOpen] = useState(false);
+  const [guestsOpen, setGuestsOpen] = useState(false);
   const g = snap.game;
   const remaining = phaseRemaining(g, clock);
   const total = totalElapsed(g, clock);
@@ -51,6 +53,9 @@ export function GameShell({ now, title, primary, secondary = [], children }: Gam
               <span className="game-meta__value" aria-live="off">{formatDuration(total)}</span>
             </span>
           ) : null}
+          <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setGuestsOpen(true)}>
+            {t.guests}
+          </button>
           {role ? (
             <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setRoleOpen(true)}>
               {t.myRole}
@@ -84,6 +89,7 @@ export function GameShell({ now, title, primary, secondary = [], children }: Gam
       ) : null}
 
       {roleOpen && role ? <RoleSheet onClose={() => setRoleOpen(false)} /> : null}
+      {guestsOpen ? <GuestsSheet onClose={() => setGuestsOpen(false)} /> : null}
     </div>
   );
 }

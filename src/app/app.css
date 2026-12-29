@@ -927,3 +927,24 @@ select.field {
   grid-auto-flow: column;
   gap: var(--nm-gap);
 }
+
+/* Gästgalleriet */
+.guests {
+  display: grid;
+  gap: 12px;
+}
+
+.guests__item {
+  display: grid;
+  gap: 8px;
+}
+
+.guests__traits {
+  display: grid;
+  gap: 4px;
+}
+
+
+.game-meta__role + .game-meta__role {
+  margin-left: 0;
+}

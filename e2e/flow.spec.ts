@@ -54,6 +54,15 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await expect(page.getByText(`${N} av ${N} är klara`, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Starta omgång 1' }).click();
 
+  // Gästgalleriet: alla gäster med alla kännetecken, går att öppna under hela spelet.
+  await expect(page.getByRole('heading', { name: 'Tidslinjen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Gäster', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Gästerna' })).toBeVisible();
+  await expect(page.locator('.guests__item')).toHaveCount(N);
+  await expect(page.locator('.guests__traits li').first()).toBeVisible();
+  await shot(page, '05b-gaster');
+  await page.getByRole('button', { name: 'Stäng' }).click();
+
   // Omgång 1: alla lägger en rad.
   for (const p of all) {
     await expect(p.getByRole('heading', { name: /Tidslinjen|The timeline/ })).toBeVisible();

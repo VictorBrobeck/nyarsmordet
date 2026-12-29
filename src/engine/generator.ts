@@ -780,7 +780,9 @@ function fillGeneric(
       if (!shielded && fillers >= profile.maxFillerPerPlayer) continue;
       if (isEarly(pd.iv) && early >= profile.earlyGenericMax) continue;
     }
-    if (purpose === 'generic' && isEarly(pd.iv) && early >= profile.earlyGenericMax + 1) continue;
+    if (purpose === 'generic' && isEarly(pd.iv) && early >= profile.earlyGenericMax) continue;
+    // Lekas punkt 4: ingen ny rad om samma person i samma rum under en tid som redan har en rad hos ägaren.
+    if (d.person && list.some((x) => x.d.person?.charId === d.person?.charId && x.d.room === d.room && overlaps(parsedDraft(b, x.d).iv, pd.iv))) continue;
     const mid = (iv: Interval) => (iv.from + iv.to) / 2;
     const crowdedTime = guard < 150 && list.some((x) => Math.abs(mid(parsedDraft(b, x.d).iv) - mid(pd.iv)) < 10);
     if (crowdedTime) continue;
