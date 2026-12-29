@@ -715,17 +715,31 @@ button:disabled {
   gap: 8px;
 }
 
-.selfie-tools button:not(:nth-child(3)):not(:nth-child(4)) {
+.selfie-tools > button:not(:nth-child(3)):not(:nth-child(4)) {
   grid-column: 1 / -1;
 }
 
-.selfie-tools button {
+/* Foto / Karikatyr: valt läge med guldfyllning, fast höjd så att inget hoppar. */
+.selfie-look {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.selfie-look .nm-choice {
+  height: var(--nm-tap);
+  min-height: var(--nm-tap);
+  padding: 0 4px;
+}
+
+.selfie-tools > button {
   height: var(--nm-tap);
   padding: 0 4px;
   cursor: pointer;
 }
 
-.selfie-tools button:disabled {
+.selfie-tools > button:disabled {
   opacity: 0.55;
   cursor: default;
 }

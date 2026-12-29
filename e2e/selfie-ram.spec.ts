@@ -62,6 +62,17 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await expect.poll(() => page.locator('.selfie-stage__sticker').getAttribute('style'), { timeout: 5_000 }).not.toBe(anchorStyle);
   await page.waitForTimeout(400);
   await shot(page, '02b-autojusterad');
+  // Karikatyren är förvald (guldfyllning); ett tryck byter till fotot utan att layouten hoppar.
+  await expect(page.getByRole('radio', { name: 'Karikatyr' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
+  const before = await page.locator('.tray__group--own').boundingBox();
+  await shot(page, '04-karikatyr');
+  await page.getByRole('radio', { name: 'Foto' }).click();
+  await expect(page.getByRole('radio', { name: 'Foto' })).toHaveAttribute('aria-checked', 'true');
+  await page.waitForTimeout(400);
+  expect(await page.locator('.tray__group--own').boundingBox()).toEqual(before);
+  await shot(page, '05-foto');
+  await page.getByRole('radio', { name: 'Karikatyr' }).click();
   // Ditt kännetecken syns utan scroll (Vizor MÅSTE 1).
   const own = await page.locator('.tray__group--own').boundingBox();
   const bar = await page.locator('.action-bar').boundingBox();

@@ -2,6 +2,8 @@
 // färdiga bilden med märken som komprimerad JPEG (384 × 512 px, cirka 60 kB) för uppladdning.
 import { SELFIE_MAX_CHARS } from '../../net/transport';
 import { stickerFallbackUrl, stickerUrl } from '../../theme/stickers';
+import { caricature } from './caricature';
+import type { Landmark } from './face-fit';
 import { centerCrop, SELFIE_ASPECT, type Placed } from './selfie-geometry';
 
 export const SELFIE_W = 384;
@@ -83,4 +85,14 @@ export async function composeSelfie(photo: string, placed: readonly Placed[]): P
   }
   if (out.length <= SELFIE_MAX_CHARS) return out;
   throw new Error('Selfien blev för stor');
+}
+
+/** Karikatyren av fotot som JPEG-data-URL, och landmärkena efter förvrängningen (null utan ansikte). */
+export async function caricatureFromPhoto(photo: string, lms: readonly Landmark[] | null): Promise<{ url: string; landmarks: Landmark[] | null }> {
+  const { c, ctx } = canvas();
+  ctx.drawImage(await loadImage(photo), 0, 0, SELFIE_W, SELFIE_H);
+  const img = ctx.getImageData(0, 0, SELFIE_W, SELFIE_H);
+  const { pixels, landmarks } = caricature({ width: img.width, height: img.height, data: img.data }, lms);
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height), 0, 0);
+  return { url: c.toDataURL('image/jpeg', 0.9), landmarks };
 }

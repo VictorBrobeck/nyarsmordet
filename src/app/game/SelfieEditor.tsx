@@ -1,5 +1,6 @@
 // Karaktärsselfien: kameran (getUserMedia) med en huvudram där rollens kännetecken redan sitter på plats,
-// eller filval med capture som reserv. Efter bilden: flytta/skala för finjustering och lägg till extra märken.
+// eller filval med capture som reserv. Efter bilden: kännetecknet glider till ansiktet (lokal igenkänning),
+// växel Foto/Karikatyr (karikatyr förvald), flytta/skala för finjustering och extra märken.
 // Tryck: Gör selfien, Ta bilden, Klar.
 import { useEffect, useRef, useState } from 'react';
 import { propSticker } from '../../engine/world';
@@ -10,12 +11,20 @@ import { detectFace, preloadFaceLandmarker } from './face-landmarks';
 import { GameShell } from './GameShell';
 import { useGame } from './GameContext';
 import { placeAtAnchor, replacePlaced, rotateBy, ROTATE_STEP, scaleBy, SCALE_STEP, type Placed } from './selfie-geometry';
-import { composeSelfie, photoFromFile, photoFromVideo } from './selfie-image';
+import { caricatureFromPhoto, composeSelfie, photoFromFile, photoFromVideo } from './selfie-image';
 import { SelfieStage } from './SelfieStage';
 import { placeOnFace } from './sticker-anchors';
 import { stickerBox } from './sticker-box';
 import { StickerTray } from './StickerTray';
 import { useCamera } from './useCamera';
+
+type Look = 'photo' | 'caricature';
+
+/** Kännetecknets automatiska läge i respektive bild (ansiktet i fotot, de förvrängda landmärkena i karikatyren). */
+type AutoOwn = Record<Look, Placed | null>;
+
+const samePlace = (a: Placed | undefined, b: Placed | null) =>
+  Boolean(a && b && a.x === b.x && a.y === b.y && a.w === b.w && a.rot === b.rot);
 
 interface SelfieEditorProps {
   onDone: () => void;
@@ -34,7 +43,10 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const [fresh, setFresh] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [gliding, setGliding] = useState<string | null>(null);
-  const [, setLandmarks] = useState<Landmark[] | null>(null);
+  const [look, setLook] = useState<Look>('caricature');
+  const [cari, setCari] = useState<string | null>(null);
+  const autoOwn = useRef<AutoOwn>({ photo: null, caricature: null });
+  const lookRef = useRef<Look>('caricature');
   const fileRef = useRef<HTMLInputElement>(null);
   const counter = useRef(0);
   const { videoRef, status } = useCamera(photo === null);
@@ -61,28 +73,66 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     if (photo === null) void preloadFaceLandmarker();
   }, [photo]);
 
-  /** Kör igenkänningen en gång på bilden och låter kännetecknet glida till ansiktet (annars ankaret). */
-  const autoFit = async (shot: string, startedAt: number) => {
-    if (!own) return;
-    const [lms, box] = await Promise.all([detectFace(shot, startedAt), stickerBox(own)]);
-    setLandmarks(lms);
-    const key = `${own}-own`;
+  const glide = (key: string) => {
+    setGliding(key);
+    window.setTimeout(() => setGliding(null), 300);
+  };
+
+  /** Flyttar kännetecknet till läget `to` om det fortfarande ligger där det lades automatiskt (`from`). */
+  const moveOwn = (from: Placed | null, to: Placed | null) => {
+    if (!to) return;
     let moved = false;
     setPlaced((list) => {
-      const cur = list.find((x) => x.key === key);
-      const next = cur ? fitToFace(cur, lms, box ?? { x0: 0, y0: 0, x1: 1, y1: 1 }) : null;
-      if (!cur || !next) return list;
+      const cur = list.find((x) => x.key === to.key);
+      if (!cur || (from && !samePlace(cur, from))) return list;
       moved = true;
-      return replacePlaced(list, next);
+      return replacePlaced(list, to);
     });
-    if (moved) {
-      setGliding(key);
-      window.setTimeout(() => setGliding(null), 300);
+    if (moved) glide(to.key);
+  };
+
+  /**
+   * Kör igenkänningen en gång på bilden, bygger karikatyren (förvrängd om ett ansikte hittas, annars bara
+   * filtret) och låter kännetecknet glida till ansiktet i den bild som visas. Annars ligger det på ankaret.
+   */
+  const autoFit = async (shot: string, startedAt: number) => {
+    const [lms, box] = await Promise.all([detectFace(shot, startedAt), own ? stickerBox(own) : Promise.resolve(undefined)]);
+    const full = box ?? { x0: 0, y0: 0, x1: 1, y1: 1 };
+    const anchor = own ? placeOnFace(own, `${own}-own`, full) : null;
+    const fitIn = (l: Landmark[] | null) => (anchor ? (fitToFace(anchor, l, full) ?? anchor) : null);
+    autoOwn.current = { photo: fitIn(lms), caricature: anchor };
+    if (lookRef.current === 'photo') moveOwn(anchor, autoOwn.current.photo);
+    let c: { url: string; landmarks: Landmark[] | null } | null = null;
+    try {
+      c = await caricatureFromPhoto(shot, lms);
+    } catch {
+      c = null;
     }
+    if (!c) {
+      // Karikatyren gick inte att göra: visa fotot.
+      lookRef.current = 'photo';
+      setLook('photo');
+      moveOwn(anchor, autoOwn.current.photo);
+      return;
+    }
+    autoOwn.current = { ...autoOwn.current, caricature: fitIn(c.landmarks) };
+    setCari(c.url);
+    if (lookRef.current === 'caricature') moveOwn(anchor, autoOwn.current.caricature);
+  };
+
+  const chooseLook = (next: Look) => {
+    if (next === look) return;
+    moveOwn(autoOwn.current[look], autoOwn.current[next]);
+    lookRef.current = next;
+    setLook(next);
   };
 
   const takePhoto = (shot: string) => {
     const startedAt = performance.now();
+    setCari(null);
+    lookRef.current = 'caricature';
+    setLook('caricature');
+    autoOwn.current = { photo: null, caricature: null };
     setPhoto(shot);
     void autoFit(shot, startedAt);
   };
@@ -117,11 +167,13 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     }
   };
 
+  const shown = photo && look === 'caricature' && cari ? cari : photo;
+
   const save = async () => {
-    if (!photo) return;
+    if (!shown) return;
     let data: string;
     try {
-      data = await composeSelfie(photo, placed);
+      data = await composeSelfie(shown, placed);
     } catch {
       setProblem(t.selfieTooBig);
       return;
@@ -158,7 +210,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
 
       {photo ? null : <p className="selfie-fit">{t.fitFace}</p>}
       <div className={photo ? 'selfie-edit' : undefined}>
-        <SelfieStage photo={photo} placed={placed} selected={photo ? selected : null} fresh={fresh} gliding={gliding} onSelect={setSelected} onChange={setPlaced}>
+        <SelfieStage photo={shown} placed={placed} selected={photo ? selected : null} fresh={fresh} gliding={gliding} onSelect={setSelected} onChange={setPlaced}>
           <video ref={videoRef} className="selfie-stage__video" playsInline muted aria-label={t.selfieTitle} />
           <FaceFrame />
           {status !== 'live' ? <p className="selfie-stage__status">{status === 'failed' ? t.cameraFailed : t.cameraStarting}</p> : null}
@@ -170,6 +222,13 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
             <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateLeft} onClick={() => editSelected((p) => rotateBy(p, -ROTATE_STEP))}>↺</button>
             <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateRight} onClick={() => editSelected((p) => rotateBy(p, ROTATE_STEP))}>↻</button>
             <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => { setPlaced(placed.filter((p) => p.key !== selected)); setSelected(null); }}>{t.removeSticker}</button>
+            <div className="selfie-look" role="radiogroup" aria-label={t.lookLabel}>
+              {(['photo', 'caricature'] as const).map((l) => (
+                <button key={l} type="button" role="radio" aria-checked={look === l} className="nm-choice" onClick={() => chooseLook(l)}>
+                  {l === 'photo' ? t.lookPhoto : t.lookCaricature}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
       </div>
