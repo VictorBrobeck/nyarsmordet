@@ -1,0 +1,196 @@
+# Nyårsmordet på Villa Silvervik – 14 spelare, seed 77 (8 försök)
+
+Offer: Konsul Ebbe Silfverstolpe
+Mördare: Solstrålen Sune Lindh
+Medhjälpare: Farbror Oskar
+Vapen: en cocktailshaker i silver (Stora salongen)
+Mordrum: Sovrummet på övervåningen, kl. 23:14
+Härlett fönster: 23:10–23:25
+Utan alibi: Vera Lind, Sigrid ”Tagning” Bloom, Grevinnan Viveka Stjernhielm
+
+## Den store Mysto 
+   Startmisstankar: Solstrålen Sune Lindh, Farbror Oskar
+   - Runt 21:10, stora salongen: Sigrid ”Tagning” Bloom gick fram och tillbaka.
+   - Runt 21:10, stora salongen: någon med pipa i mungipan stod vid fönstret.
+   - Kl. 21:35, biblioteket: någon med prickig fluga stod vid fönstret.
+   - En stund före champagneskålen, sovrummet på övervåningen: jag skymtade någon med en skylt där det stod ”Not drunk!” genom dörrspringan.
+   - En stund före orkesterns tango, stora trappan: Konsul Ebbe Silfverstolpe gick därifrån ensam. [lastSeen]
+   - Någon gång kring 23:20, stora trappan: jag ryckte till av en metallisk klang. [sound]
+   - Mitt under strömavbrottet, stora trappan: någon med ett jättelikt flin skyndade vidare mot sovrummet på övervåningen. [murdererPresence]
+   - 00:15 enligt min klocka, stora trappan: någon som sa ”mycket väl” dystert stod vid fönstret.
+   - Kl. 00:28, entréhallen: jag pratade en stund med Direktör Harald Ståhlberg.
+   - Någon gång kring 00:50, stora salongen: jag pratade en stund med någon med glansiga mörkröda läppar.
+
+## Bertil Strand 
+   Startmisstankar: Primadonnan Desirée Dahl
+   - Runt 21:15, stora salongen: Konsul Ebbe Silfverstolpe grälade lågmält med Primadonnan Desirée Dahl.
+   - Någon gång kring 21:15, stora salongen: någon i snett knäppt frack gick fram och tillbaka.
+   - Kl. 21:35, biblioteket: jag skymtade någon i svart hög hatt genom dörrspringan.
+   - Någon gång kring 22:00, stora salongen: någon med meterlånga pärlhalsband stod vid fönstret.
+   - Mitt under champagneskålen, stora salongen: någon med en skylt där det stod ”Drama Queen” gick fram och tillbaka.
+   - Mitt under champagneskålen, stora salongen: någon som luktade mustaschvax gick fram och tillbaka.
+   - En stund före orkesterns tango, stora salongen: jag skymtade någon med fjäderprydda djävulsglasögon genom dörrspringan.
+   - Mitt under strömavbrottet, sovrummet på övervåningen: någon skrek – Konsul Ebbe Silfverstolpe var död. [foundDead]
+   - Kl. 00:15, stora trappan: någon med en tjock cigarr stod vid fönstret.
+   - Kl. 00:43, entréhallen: jag pratade en stund med Solstrålen Sune Lindh.
+
+## Teddy Wallin 
+   Startmisstankar: Den store Mysto
+   - Någon gång kring 21:10, stora salongen: Konsul Ebbe Silfverstolpe pratade med Den store Mysto.
+   - Någon gång kring 21:15, stora salongen: någon som viftade med en filmklappa gick fram och tillbaka.
+   - Mitt under middagsgongongen, stora salongen: jag skymtade någon med glansiga mörkröda läppar genom dörrspringan.
+   - Runt 21:50, stora salongen: cocktailshakern fanns inte längre kvar. [weaponMissing]
+   - Någon gång kring 22:00, stora salongen: jag skymtade någon med prickig fluga genom dörrspringan.
+   - Runt 22:10, stora salongen: Direktör Harald Ståhlberg var där men sa inte mycket.
+   - Strax före champagneskålen, stora salongen: Solstrålen Sune Lindh satt ensam och såg rastlös ut.
+   - Runt 23:15, stora salongen: Madame Zelda gick fram och tillbaka.
+   - Någon gång kring 23:55, stora salongen: Farbror Oskar var där men sa inte mycket.
+   - Kl. 00:28, entréhallen: någon med yvig mustasch stod vid fönstret.
+
+## Farbror Oskar MEDHJÄLPARE
+   Startmisstankar: Primadonnan Desirée Dahl
+   - Någon gång kring 21:15, stora salongen: jag skymtade någon med prickig fluga genom dörrspringan.
+   - Någon gång kring 21:15, stora salongen: någon i partyhatt med fjäder var där men sa inte mycket.
+   - Någon gång kring 21:20, stora salongen: jag skymtade någon med en skylt där det stod ”Drama Queen” genom dörrspringan.
+   - Strax före middagsgongongen, stora salongen: någon med glansiga mörkröda läppar stod vid fönstret.
+   - Någon gång kring 21:30, stora salongen: Majoren Gustaf Rehnberg satt ensam och såg rastlös ut.
+   - 21:53 enligt min klocka, biblioteket: Majoren Gustaf Rehnberg gick fram och tillbaka.
+   - Strax före champagneskålen, stora trappan: någon som kikade genom en lornjett stod vid fönstret. [FALSK]
+   - En bit efter orkesterns tango, stora trappan: någon som bar på en kristallkula skyndade vidare mot entréhallen. [FALSK]
+   - Strax efter fyrverkerierna, stora salongen: jag skymtade Teddy Wallin genom dörrspringan.
+   - Någon gång kring 00:35, stora salongen: Primadonnan Desirée Dahl satt ensam och såg rastlös ut.
+
+## Solstrålen Sune Lindh MÖRDARE
+   Startmisstankar: Den store Mysto
+   - Någon gång kring 21:10, stora salongen: Konsul Ebbe Silfverstolpe pratade med någon som luktade kanin och hö.
+   - Runt 21:15, stora salongen: någon som luktade punsch gick fram och tillbaka.
+   - Ungefär vid middagsgongongen, stora salongen: någon med fjäderprydda djävulsglasögon gick fram och tillbaka.
+   - Runt 21:45, stora salongen: någon med randiga partyglasögon gick fram och tillbaka.
+   - En stund före champagneskålen, stora salongen: någon som tog en darrande höjdton satt ensam och såg rastlös ut.
+   - Ungefär vid tolvslaget, stora trappan: jag pratade en stund med någon i herrkostym och slips. [FALSK]
+   - Någon gång kring 00:00, stora trappan: jag skymtade någon med pipa i mungipan genom dörrspringan. [FALSK]
+   - Någon gång kring 00:30, stora trappan: jag skymtade någon som bar en svart läkarväska genom dörrspringan. [FALSK]
+   - 00:43 enligt min klocka, entréhallen: jag skymtade någon med prickig fluga genom dörrspringan.
+   - Kl. 00:55, entréhallen: någon med en skylt där det stod ”Drama Queen” stod vid fönstret.
+
+## Grevinnan Viveka Stjernhielm 
+   Startmisstankar: Primadonnan Desirée Dahl, Solstrålen Sune Lindh
+   - Runt 21:15, stora salongen: Konsul Ebbe Silfverstolpe grälade lågmält med Primadonnan Desirée Dahl.
+   - Strax före middagsgongongen, stora salongen: jag skymtade Teddy Wallin genom dörrspringan.
+   - En stund före middagsgongongen, stora salongen: någon med pipa i mungipan stod vid fönstret.
+   - 21:35 enligt min klocka, biblioteket: Bertil Strand var där men sa inte mycket.
+   - 22:25 enligt min klocka, entréhallen: jag pratade en stund med någon i svart sammet.
+   - Mitt under tolvslaget, stora salongen: någon som luktade hårolja stod vid fönstret.
+   - En bit efter tolvslaget, stora salongen: jag pratade en stund med Teddy Wallin.
+   - Någon gång kring 00:20, stora salongen: Solstrålen Sune Lindh bar på grammofonskivan och såg skyldig ut.
+   - Runt 00:20, stora salongen: Solstrålen Sune Lindh stod vid fönstret.
+   - Kl. 00:39, entréhallen: Teddy Wallin gick fram och tillbaka.
+
+## Kiki Rosén 
+   Startmisstankar: Grevinnan Viveka Stjernhielm
+   - Runt 21:10, stora salongen: Konsul Ebbe Silfverstolpe pratade med någon med långa vita handskar.
+   - Någon gång kring 21:10, stora salongen: Den store Mysto gick fram och tillbaka.
+   - Runt 21:10, stora salongen: jag skymtade någon med glansiga mörkröda läppar genom dörrspringan.
+   - Någon gång kring 21:10, stora salongen: Doktor Elsa Nordin gick fram och tillbaka.
+   - Runt 21:50, stora salongen: cocktailshakern var borta från sin plats. [weaponMissing]
+   - Någon gång kring 22:00, stora salongen: Bertil Strand stod vid fönstret.
+   - Runt 22:05, stora salongen: jag pratade en stund med någon som luktade cigarrök.
+   - Någon gång kring 22:25, stora salongen: jag pratade en stund med Doktor Elsa Nordin.
+   - Mitt under strömavbrottet, sovrummet på övervåningen: jag hittade Konsul Ebbe Silfverstolpe kall och stilla. [foundDead]
+   - 00:05 enligt min klocka, stora trappan: Den store Mysto satt ensam och såg rastlös ut.
+
+## Vera Lind 
+   Startmisstankar: Teddy Wallin
+   - Runt 21:10, stora salongen: Direktör Harald Ståhlberg var där men sa inte mycket.
+   - Runt 21:15, stora salongen: Konsul Ebbe Silfverstolpe pratade med Teddy Wallin.
+   - Runt 21:15, stora salongen: jag skymtade någon som luktade silverputs genom dörrspringan.
+   - Någon gång kring 21:15, stora salongen: Solstrålen Sune Lindh gick fram och tillbaka.
+   - Mitt under middagsgongongen, stora salongen: Farbror Oskar gick fram och tillbaka.
+   - Runt 22:00, köket: en mörkröd fläck syntes på mattan.
+   - 22:18 enligt min klocka, entréhallen: jag pratade en stund med någon i fjädermask.
+   - Runt 00:05, stora salongen: Teddy Wallin satt ensam och såg rastlös ut.
+   - Mitt under tolvslaget, stora salongen: jag pratade en stund med Farbror Oskar.
+   - Runt 00:50, stora salongen: Den store Mysto gick fram och tillbaka.
+
+## Primadonnan Desirée Dahl  (klockan går fel -3)
+   Startmisstankar: Kiki Rosén
+   - Någon gång kring 21:15, stora salongen: Konsul Ebbe Silfverstolpe grälade lågmält med någon med meterlånga pärlhalsband.
+   - Runt 21:15, stora salongen: Grevinnan Viveka Stjernhielm stod vid fönstret.
+   - Någon gång kring 21:20, stora salongen: någon med prickig fluga kom in från biblioteket.
+   - Mitt under middagsgongongen, stora salongen: jag pratade en stund med någon som sjöng snapsvisor sluddrigt.
+   - Mitt under middagsgongongen, stora salongen: jag pratade en stund med Solstrålen Sune Lindh.
+   - Någon gång kring 21:45, vinterträdgården: någon med pipa i mungipan gick fram och tillbaka.
+   - Mitt under champagneskålen, stora salongen: någon med randiga partyglasögon gick fram och tillbaka.
+   - Ungefär vid tolvslaget, entréhallen: jag pratade en stund med Doktor Elsa Nordin.
+   - Mitt under tolvslaget, entréhallen: jag pratade en stund med Doktor Elsa Nordin.
+   - Runt 00:25, stora salongen: Doktor Elsa Nordin var där men sa inte mycket.
+
+## Majoren Gustaf Rehnberg 
+   Startmisstankar: Madame Zelda
+   - Någon gång kring 21:15, stora salongen: Konsul Ebbe Silfverstolpe pratade med Madame Zelda.
+   - Runt 21:15, stora salongen: någon i fjädermask gick fram och tillbaka.
+   - Någon gång kring 21:30, stora salongen: jag pratade en stund med Solstrålen Sune Lindh.
+   - 21:49 enligt min klocka, biblioteket: jag skymtade någon med en skylt där det stod ”Not drunk!” genom dörrspringan.
+   - Någon gång kring 22:10, stora salongen: någon med randiga partyglasögon gick fram och tillbaka.
+   - Någon gång kring 22:25, stora salongen: jag pratade en stund med någon som kikade genom en lornjett.
+   - Mitt under orkesterns tango, stora salongen: någon som luktade rökelse gick fram och tillbaka.
+   - Runt 23:35, sovrummet på övervåningen: Konsul Ebbe Silfverstolpe låg orörlig på golvet. [foundDead]
+   - Strax efter tolvslaget, stora trappan: någon i partyhatt med fjäder gick fram och tillbaka.
+   - 00:26 enligt min klocka, entréhallen: någon som luktade rökelse satt ensam och såg rastlös ut.
+
+## Madame Zelda  (klockan går fel +4)
+   Startmisstankar: Den store Mysto
+   - Någon gång kring 21:10, stora salongen: Konsul Ebbe Silfverstolpe grälade lågmält med någon i svart hög hatt.
+   - Runt 21:20, stora salongen: jag pratade en stund med någon i svart sammet.
+   - Någon gång kring 21:20, stora salongen: Farbror Oskar gick fram och tillbaka.
+   - En stund före middagsgongongen, stora salongen: jag skymtade någon som kikade genom en lornjett genom dörrspringan.
+   - Mitt under middagsgongongen, stora salongen: jag skymtade Doktor Elsa Nordin genom dörrspringan.
+   - Strax före orkesterns tango, stora salongen: någon med prickig fluga satt ensam och såg rastlös ut.
+   - Ungefär vid orkesterns tango, stora salongen: Teddy Wallin satt ensam och såg rastlös ut.
+   - Mitt under orkesterns tango, stora salongen: någon som sjöng snapsvisor sluddrigt satt ensam och såg rastlös ut.
+   - Runt 00:45, stora salongen: någon med ett långt cigarettmunstycke var där men sa inte mycket.
+   - Någon gång kring 00:50, stora salongen: jag pratade en stund med någon i svart hög hatt.
+
+## Doktor Elsa Nordin 
+   Startmisstankar: Solstrålen Sune Lindh, Direktör Harald Ståhlberg
+   - Runt 21:10, stora salongen: någon som viftade med en filmklappa var där men sa inte mycket.
+   - En stund före middagsgongongen, stora salongen: Madame Zelda satt ensam och såg rastlös ut.
+   - 21:40 enligt min klocka, vinterträdgården: Sigrid ”Tagning” Bloom gick fram och tillbaka.
+   - Någon gång kring 22:10, stora salongen: någon i kort klänning med fransar satt ensam och såg rastlös ut.
+   - Strax före champagneskålen, stora salongen: någon som tog en darrande höjdton var där men sa inte mycket.
+   - Strax före orkesterns tango, stora trappan: Konsul Ebbe Silfverstolpe pratade med Direktör Harald Ståhlberg. [lastSeen]
+   - Någon gång kring 23:20, stora trappan: jag hörde en metallisk klang från rummet intill. [sound]
+   - En bit efter orkesterns tango, stora trappan: någon med nejlika i knapphålet smet ut mot sovrummet på övervåningen. [murdererPresence]
+   - Kl. 00:00, entréhallen: någon som viftade med en filmklappa gick fram och tillbaka.
+   - Någon gång kring 00:30, stora salongen: Primadonnan Desirée Dahl gick fram och tillbaka.
+
+## Direktör Harald Ståhlberg 
+   Startmisstankar: Solstrålen Sune Lindh
+   - Någon gång kring 21:10, stora salongen: någon med en megafon gick fram och tillbaka.
+   - 21:30 enligt min klocka, biblioteket: någon i svart hög hatt satt ensam och såg rastlös ut.
+   - 21:45 enligt min klocka, stora salongen: jag märkte att cocktailshakern saknades. [weaponMissing]
+   - En stund före champagneskålen, stora salongen: Primadonnan Desirée Dahl stod vid fönstret.
+   - En stund före orkesterns tango, stora trappan: Konsul Ebbe Silfverstolpe såg sig om och stängde dörren. [lastSeen]
+   - Runt 23:15, stora trappan: något lät som en metallisk klang. [sound]
+   - Någon gång kring 23:25, stora trappan: någon med ett jättelikt flin gick ut mot sovrummet på övervåningen. [murdererPresence]
+   - Kl. 00:15, stora trappan: jag pratade en stund med någon som luktade silverputs.
+   - 00:28 enligt min klocka, entréhallen: Majoren Gustaf Rehnberg var där men sa inte mycket.
+   - 00:41 enligt min klocka, entréhallen: någon med prickig fluga var där men sa inte mycket.
+
+## Sigrid ”Tagning” Bloom 
+   Startmisstankar: Farbror Oskar
+   - Runt 21:15, stora salongen: Konsul Ebbe Silfverstolpe grälade lågmält med någon som luktade punsch.
+   - Runt 21:15, stora salongen: någon med prickig fluga stod vid fönstret.
+   - Runt 21:15, stora salongen: jag skymtade någon med yvig mustasch genom dörrspringan.
+   - Strax före middagsgongongen, stora salongen: jag skymtade någon med randiga partyglasögon genom dörrspringan.
+   - 21:39 enligt min klocka, vinterträdgården: någon som bar en svart läkarväska gick fram och tillbaka.
+   - 00:01 enligt min klocka, entréhallen: någon i herrkostym och slips var där men sa inte mycket.
+   - Kl. 00:02, entréhallen: jag pratade en stund med någon med pipa i mungipan.
+   - Kl. 00:02, entréhallen: jag pratade en stund med Primadonnan Desirée Dahl.
+   - Runt 00:20, stora salongen: jag pratade en stund med Grevinnan Viveka Stjernhielm.
+   - Någon gång kring 00:30, stora salongen: någon med pipa i mungipan satt ensam och såg rastlös ut.
+
+Lösaren: OK
+  Solstrålen Sune Lindh, Sovrummet på övervåningen, en cocktailshaker i silver, 23:10–23:25
+  Avslöjade lögner: 5
+Kontroller före start: OK

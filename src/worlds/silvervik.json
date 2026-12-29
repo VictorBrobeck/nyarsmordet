@@ -1023,7 +1023,7 @@
             "en": "Silver lamé gown"
           },
           "phrase": {
-            "sv": "någon i silverglänsande klänning",
+            "sv": "någon i silverlamé",
             "en": "someone in a silver lamé gown"
           }
         }
@@ -1151,7 +1151,7 @@
       "id": "harald-stahlberg",
       "name": {
         "sv": "Direktör Harald Ståhlberg",
-        "en": "Harald Ståhlberg, industrialist"
+        "en": "Industrialist Harald Ståhlberg"
       },
       "pronoun": {
         "sv": "han",
@@ -1271,7 +1271,7 @@
           },
           "phrase": {
             "sv": "någon med pipa i mungipan",
-            "en": "someone with a pipe in the corner of the mouth"
+            "en": "someone with a pipe in the corner of their mouth"
           },
           "sticker": "pipa"
         },
@@ -1295,8 +1295,8 @@
             "en": "Smell of ether"
           },
           "phrase": {
-            "sv": "någon som luktade sjukhus",
-            "en": "someone smelling like a hospital"
+            "sv": "någon som luktade eter",
+            "en": "someone smelling of ether"
           }
         },
         {
@@ -1363,8 +1363,8 @@
             "en": "Huge cartoon grin"
           },
           "phrase": {
-            "sv": "någon med ett jättelikt flin",
-            "en": "someone with an enormous grin"
+            "sv": "någon med ett stort tecknat flin",
+            "en": "someone with a huge cartoon grin"
           },
           "sticker": "lappar-tander"
         },
@@ -1805,7 +1805,7 @@
       "id": "desiree-dahl",
       "name": {
         "sv": "Primadonnan Desirée Dahl",
-        "en": "Desirée Dahl, prima donna"
+        "en": "Diva Desirée Dahl"
       },
       "pronoun": {
         "sv": "hon",
@@ -2154,8 +2154,8 @@
             "en": "Smell of aviation fuel"
           },
           "phrase": {
-            "sv": "någon som luktade bensin",
-            "en": "someone smelling of petrol"
+            "sv": "någon som luktade flygbensin",
+            "en": "someone smelling of aviation fuel"
           }
         }
       ],
@@ -2251,7 +2251,7 @@
             "en": "Yards of pearls"
           },
           "phrase": {
-            "sv": "någon med meterlånga pärlhalsband",
+            "sv": "någon med meterlånga pärlor",
             "en": "someone wearing yards of pearls"
           }
         }
@@ -2620,8 +2620,8 @@
       "precision": "relative",
       "relation": "during",
       "text": {
-        "sv": "mitt under {anchor}",
-        "en": "right in the middle of {anchor}"
+        "sv": "under {anchor}",
+        "en": "during {anchor}"
       }
     },
     {
@@ -2728,8 +2728,8 @@
       "id": "pres-restless",
       "type": "presence",
       "text": {
-        "sv": "{time}, {room}: {person} satt ensam och såg rastlös ut.",
-        "en": "{time}, {room}: {person} sat alone, looking restless."
+        "sv": "{time}, {room}: {person} satt i ett hörn och såg rastlös ut.",
+        "en": "{time}, {room}: {person} sat in a corner, looking restless."
       },
       "requires": [
         "time",
@@ -3173,8 +3173,8 @@
       "id": "fc-amb-object",
       "kind": "ambiguous",
       "text": {
-        "sv": "{room}, {window}: jag såg {object}, men rörde det inte.",
-        "en": "{room}, {window}: I saw {object} but didn't touch it."
+        "sv": "{room}, {window}: jag såg {object} där, men rörde ingenting.",
+        "en": "{room}, {window}: I saw {object} there but touched nothing."
       }
     },
     {
