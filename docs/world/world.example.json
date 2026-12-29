@@ -1,0 +1,864 @@
+{
+  "$schema": "./world.schema.json",
+  "meta": {
+    "id": "example",
+    "version": 1,
+    "title": {
+      "sv": "Mordet på Villa Ekbacken",
+      "en": "Murder at Villa Ekbacken"
+    },
+    "intro": {
+      "sv": "Nyårsafton 1934. Champagnen flödar – tills någon hittas död.",
+      "en": "New Year's Eve 1934. Champagne flows – until someone is found dead."
+    },
+    "partyStart": "21:00",
+    "partyEnd": "00:45",
+    "murderWindow": {
+      "from": "22:45",
+      "to": "00:00"
+    }
+  },
+  "house": {
+    "name": {
+      "sv": "Villa Ekbacken",
+      "en": "Villa Ekbacken"
+    },
+    "rooms": [
+      {
+        "id": "salon",
+        "name": {
+          "sv": "Salongen",
+          "en": "The salon"
+        },
+        "inRoom": {
+          "sv": "i salongen",
+          "en": "in the salon"
+        },
+        "adjacent": [
+          "hall",
+          "library",
+          "terrace"
+        ],
+        "crowded": true,
+        "canBeMurderRoom": false
+      },
+      {
+        "id": "hall",
+        "name": {
+          "sv": "Hallen",
+          "en": "The hall"
+        },
+        "inRoom": {
+          "sv": "i hallen",
+          "en": "in the hall"
+        },
+        "adjacent": [
+          "salon",
+          "kitchen",
+          "stairs"
+        ]
+      },
+      {
+        "id": "library",
+        "name": {
+          "sv": "Biblioteket",
+          "en": "The library"
+        },
+        "inRoom": {
+          "sv": "i biblioteket",
+          "en": "in the library"
+        },
+        "adjacent": [
+          "salon"
+        ],
+        "hearsFrom": [
+          "stairs"
+        ]
+      },
+      {
+        "id": "kitchen",
+        "name": {
+          "sv": "Köket",
+          "en": "The kitchen"
+        },
+        "inRoom": {
+          "sv": "i köket",
+          "en": "in the kitchen"
+        },
+        "adjacent": [
+          "hall",
+          "cellar"
+        ]
+      },
+      {
+        "id": "cellar",
+        "name": {
+          "sv": "Vinkällaren",
+          "en": "The wine cellar"
+        },
+        "inRoom": {
+          "sv": "i vinkällaren",
+          "en": "in the wine cellar"
+        },
+        "adjacent": [
+          "kitchen"
+        ]
+      },
+      {
+        "id": "stairs",
+        "name": {
+          "sv": "Trappan",
+          "en": "The staircase"
+        },
+        "inRoom": {
+          "sv": "i trappan",
+          "en": "on the staircase"
+        },
+        "adjacent": [
+          "hall"
+        ]
+      },
+      {
+        "id": "terrace",
+        "name": {
+          "sv": "Terrassen",
+          "en": "The terrace"
+        },
+        "inRoom": {
+          "sv": "på terrassen",
+          "en": "on the terrace"
+        },
+        "adjacent": [
+          "salon"
+        ]
+      }
+    ]
+  },
+  "anchors": [
+    {
+      "id": "dinner",
+      "time": "21:30",
+      "label": {
+        "sv": "middagsgongongen",
+        "en": "the dinner gong"
+      }
+    },
+    {
+      "id": "song",
+      "time": "23:10",
+      "label": {
+        "sv": "att grammofonen bytte skiva",
+        "en": "the gramophone changing records"
+      }
+    },
+    {
+      "id": "fireworks",
+      "time": "23:45",
+      "label": {
+        "sv": "fyrverkerierna",
+        "en": "the fireworks"
+      },
+      "durationMin": 10,
+      "masksSound": true
+    },
+    {
+      "id": "midnight",
+      "time": "00:00",
+      "label": {
+        "sv": "tolvslaget",
+        "en": "the stroke of midnight"
+      }
+    }
+  ],
+  "victims": [
+    {
+      "id": "uncle-harald",
+      "name": {
+        "sv": "Farbror Harald",
+        "en": "Uncle Harald"
+      },
+      "pronoun": {
+        "sv": "han",
+        "en": "he"
+      },
+      "bio": {
+        "sv": "Rik, snål och nyss ändrat sitt testamente.",
+        "en": "Rich, stingy, and just changed his will."
+      },
+      "traits": [
+        {
+          "id": "cigar",
+          "kind": "scent",
+          "label": {
+            "sv": "Doft av cigarr",
+            "en": "Smell of cigar"
+          },
+          "phrase": {
+            "sv": "någon som luktade cigarr",
+            "en": "someone smelling of cigar"
+          }
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "greta",
+      "name": {
+        "sv": "Grevinnan Greta",
+        "en": "Countess Greta"
+      },
+      "pronoun": {
+        "sv": "hon",
+        "en": "she"
+      },
+      "title": {
+        "sv": "Haralds syster",
+        "en": "Harald's sister"
+      },
+      "traits": [
+        {
+          "id": "lappar-rod",
+          "kind": "prop",
+          "label": {
+            "sv": "Röda läppar",
+            "en": "Red lips"
+          },
+          "phrase": {
+            "sv": "någon med knallröda läppar",
+            "en": "someone with bright red lips"
+          },
+          "sticker": "lappar-rod"
+        },
+        {
+          "id": "pearls",
+          "kind": "accessory",
+          "label": {
+            "sv": "Pärlhalsband",
+            "en": "Pearl necklace"
+          },
+          "phrase": {
+            "sv": "någon med pärlhalsband",
+            "en": "someone wearing pearls"
+          }
+        },
+        {
+          "id": "green-gown",
+          "kind": "clothing",
+          "label": {
+            "sv": "Grön sidenklänning",
+            "en": "Green silk gown"
+          },
+          "phrase": {
+            "sv": "någon i grön sidenklänning",
+            "en": "someone in a green silk gown"
+          }
+        },
+        {
+          "id": "lily",
+          "kind": "scent",
+          "label": {
+            "sv": "Liljeparfym",
+            "en": "Lily perfume"
+          },
+          "phrase": {
+            "sv": "någon som doftade lilja",
+            "en": "someone smelling of lilies"
+          }
+        }
+      ],
+      "motive": {
+        "sv": "{victim} tänkte sälja familjegodset.",
+        "en": "{victim} planned to sell the family estate."
+      },
+      "secret": {
+        "text": {
+          "sv": "Du har pantsatt familjens pärlor. De du bär är falska.",
+          "en": "You pawned the family pearls. The ones you wear are fake."
+        },
+        "room": "library",
+        "window": {
+          "from": "anchor:song-10",
+          "to": "anchor:song+10"
+        },
+        "errand": {
+          "sv": "letade i skrivbordslådan",
+          "en": "searched the desk drawer"
+        },
+        "revealText": {
+          "sv": "Greta letade efter pantkvittot, inte efter testamentet.",
+          "en": "Greta was looking for the pawn ticket, not the will."
+        }
+      }
+    },
+    {
+      "id": "major",
+      "name": {
+        "sv": "Majoren",
+        "en": "The Major"
+      },
+      "pronoun": {
+        "sv": "han",
+        "en": "he"
+      },
+      "title": {
+        "sv": "Pensionerad officer",
+        "en": "Retired officer"
+      },
+      "traits": [
+        {
+          "id": "mustasch",
+          "kind": "prop",
+          "label": {
+            "sv": "Mustasch",
+            "en": "Moustache"
+          },
+          "phrase": {
+            "sv": "någon med yvig mustasch",
+            "en": "someone with a bushy moustache"
+          },
+          "sticker": "mustasch"
+        },
+        {
+          "id": "monocle",
+          "kind": "accessory",
+          "label": {
+            "sv": "Monokel",
+            "en": "Monocle"
+          },
+          "phrase": {
+            "sv": "någon med monokel",
+            "en": "someone with a monocle"
+          }
+        },
+        {
+          "id": "booming",
+          "kind": "voice",
+          "label": {
+            "sv": "Dånande röst",
+            "en": "Booming voice"
+          },
+          "phrase": {
+            "sv": "någon med dånande röst",
+            "en": "someone with a booming voice"
+          }
+        },
+        {
+          "id": "dark-jacket",
+          "kind": "clothing",
+          "label": {
+            "sv": "Mörk kavaj",
+            "en": "Dark jacket"
+          },
+          "phrase": {
+            "sv": "någon i mörk kavaj",
+            "en": "someone in a dark jacket"
+          },
+          "sharedWith": [
+            "butler"
+          ]
+        }
+      ],
+      "motive": {
+        "sv": "{victim} vann hela hans pension i bridge.",
+        "en": "{victim} won his entire pension at bridge."
+      },
+      "secret": {
+        "text": {
+          "sv": "Du smög ner i källaren för att dricka Haralds finaste konjak.",
+          "en": "You sneaked down to the cellar to drink Harald's best cognac."
+        },
+        "room": "cellar",
+        "window": {
+          "from": "anchor:fireworks-15",
+          "to": "anchor:fireworks"
+        },
+        "errand": {
+          "sv": "drack direkt ur en flaska",
+          "en": "drank straight from a bottle"
+        },
+        "object": "cognac",
+        "revealText": {
+          "sv": "Majoren var i källaren – för konjakens skull.",
+          "en": "The Major was in the cellar – for the cognac."
+        }
+      }
+    },
+    {
+      "id": "butler",
+      "name": {
+        "sv": "Butlern Berg",
+        "en": "Berg the Butler"
+      },
+      "pronoun": {
+        "sv": "han",
+        "en": "he"
+      },
+      "title": {
+        "sv": "Butler i 30 år",
+        "en": "Butler for 30 years"
+      },
+      "traits": [
+        {
+          "id": "prickig-fluga",
+          "kind": "prop",
+          "label": {
+            "sv": "Prickig fluga",
+            "en": "Polka-dot bow tie"
+          },
+          "phrase": {
+            "sv": "någon med prickig fluga",
+            "en": "someone with a polka-dot bow tie"
+          },
+          "sticker": "prickig-fluga"
+        },
+        {
+          "id": "white-gloves",
+          "kind": "accessory",
+          "label": {
+            "sv": "Vita handskar",
+            "en": "White gloves"
+          },
+          "phrase": {
+            "sv": "någon med vita handskar",
+            "en": "someone in white gloves"
+          }
+        },
+        {
+          "id": "dark-jacket-b",
+          "kind": "clothing",
+          "label": {
+            "sv": "Mörk kavaj",
+            "en": "Dark jacket"
+          },
+          "phrase": {
+            "sv": "någon i mörk kavaj",
+            "en": "someone in a dark jacket"
+          },
+          "sharedWith": [
+            "major"
+          ]
+        },
+        {
+          "id": "silver-polish",
+          "kind": "scent",
+          "label": {
+            "sv": "Doft av silverputs",
+            "en": "Smell of silver polish"
+          },
+          "phrase": {
+            "sv": "någon som luktade silverputs",
+            "en": "someone smelling of silver polish"
+          }
+        }
+      ],
+      "motive": {
+        "sv": "{victim} skulle avskeda honom utan pension.",
+        "en": "{victim} was about to dismiss him without a pension."
+      },
+      "secret": {
+        "text": {
+          "sv": "Du har i åratal sålt husets silver bit för bit.",
+          "en": "For years you have been selling the house silver piece by piece."
+        },
+        "room": "kitchen",
+        "window": {
+          "from": "23:20",
+          "to": "23:35"
+        },
+        "errand": {
+          "sv": "slog in silverskedar i tidningspapper",
+          "en": "wrapped silver spoons in newspaper"
+        },
+        "object": "spoons",
+        "revealText": {
+          "sv": "Berg smugglade silver, inte ett mordvapen.",
+          "en": "Berg was smuggling silver, not a murder weapon."
+        }
+      }
+    },
+    {
+      "id": "vera",
+      "name": {
+        "sv": "Sångerskan Vera",
+        "en": "Vera the Singer"
+      },
+      "pronoun": {
+        "sv": "hon",
+        "en": "she"
+      },
+      "title": {
+        "sv": "Kvällens underhållning",
+        "en": "The evening's entertainment"
+      },
+      "traits": [
+        {
+          "id": "fjadermask",
+          "kind": "prop",
+          "label": {
+            "sv": "Fjädermask",
+            "en": "Feather mask"
+          },
+          "phrase": {
+            "sv": "någon i fjädermask",
+            "en": "someone in a feather mask"
+          },
+          "sticker": "fjadermask"
+        },
+        {
+          "id": "feather-boa",
+          "kind": "accessory",
+          "label": {
+            "sv": "Fjäderboa",
+            "en": "Feather boa"
+          },
+          "phrase": {
+            "sv": "någon med fjäderboa",
+            "en": "someone with a feather boa"
+          }
+        },
+        {
+          "id": "husky",
+          "kind": "voice",
+          "label": {
+            "sv": "Hes röst",
+            "en": "Husky voice"
+          },
+          "phrase": {
+            "sv": "någon med hes röst",
+            "en": "someone with a husky voice"
+          }
+        }
+      ],
+      "motive": {
+        "sv": "{victim} höll på att avslöja hennes falska efternamn.",
+        "en": "{victim} was about to expose her fake surname."
+      },
+      "secret": {
+        "text": {
+          "sv": "Du är i hemlighet förlovad med Haralds brorson.",
+          "en": "You are secretly engaged to Harald's nephew."
+        },
+        "room": "terrace",
+        "window": {
+          "from": "anchor:fireworks",
+          "to": "anchor:midnight"
+        },
+        "errand": {
+          "sv": "kysste någon i skuggan",
+          "en": "kissed someone in the shadows"
+        },
+        "revealText": {
+          "sv": "Vera var på terrassen med sin hemliga fästman.",
+          "en": "Vera was on the terrace with her secret fiancé."
+        }
+      }
+    }
+  ],
+  "weapons": [
+    {
+      "id": "candlestick",
+      "name": {
+        "sv": "en ljusstake i mässing",
+        "en": "a brass candlestick"
+      },
+      "nameDefinite": {
+        "sv": "mässingsljusstaken",
+        "en": "the brass candlestick"
+      },
+      "rooms": [
+        "salon",
+        "library"
+      ],
+      "sound": {
+        "sv": "en dov duns",
+        "en": "a dull thud"
+      }
+    },
+    {
+      "id": "poison",
+      "name": {
+        "sv": "en flaska stryknin",
+        "en": "a bottle of strychnine"
+      },
+      "nameDefinite": {
+        "sv": "strykninflaskan",
+        "en": "the strychnine bottle"
+      },
+      "rooms": [
+        "kitchen",
+        "cellar"
+      ],
+      "silent": true
+    },
+    {
+      "id": "cord",
+      "name": {
+        "sv": "en gardinkordong",
+        "en": "a curtain cord"
+      },
+      "nameDefinite": {
+        "sv": "gardinkordongen",
+        "en": "the curtain cord"
+      },
+      "rooms": [
+        "library",
+        "stairs"
+      ],
+      "sound": {
+        "sv": "ett kvävt stön",
+        "en": "a muffled groan"
+      }
+    }
+  ],
+  "props": [
+    {
+      "id": "cognac",
+      "name": {
+        "sv": "en konjaksflaska",
+        "en": "a bottle of cognac"
+      },
+      "nameDefinite": {
+        "sv": "konjaksflaskan",
+        "en": "the cognac bottle"
+      },
+      "rooms": [
+        "cellar"
+      ]
+    },
+    {
+      "id": "spoons",
+      "name": {
+        "sv": "några silverskedar",
+        "en": "some silver spoons"
+      },
+      "nameDefinite": {
+        "sv": "silverskedarna",
+        "en": "the silver spoons"
+      },
+      "rooms": [
+        "kitchen"
+      ]
+    }
+  ],
+  "timePhrases": [
+    {
+      "id": "exact",
+      "precision": "exact",
+      "text": {
+        "sv": "kl. {time}",
+        "en": "at {time}"
+      }
+    },
+    {
+      "id": "approx",
+      "precision": "approx",
+      "text": {
+        "sv": "runt {time}",
+        "en": "around {time}"
+      }
+    },
+    {
+      "id": "just-before",
+      "precision": "relative",
+      "relation": "before",
+      "text": {
+        "sv": "strax före {anchor}",
+        "en": "just before {anchor}"
+      }
+    },
+    {
+      "id": "just-after",
+      "precision": "relative",
+      "relation": "after",
+      "text": {
+        "sv": "strax efter {anchor}",
+        "en": "just after {anchor}"
+      }
+    },
+    {
+      "id": "during",
+      "precision": "relative",
+      "relation": "during",
+      "text": {
+        "sv": "under {anchor}",
+        "en": "during {anchor}"
+      }
+    }
+  ],
+  "observationTemplates": [
+    {
+      "id": "mov-1",
+      "type": "movement",
+      "text": {
+        "sv": "{time}: {person} gick från {room} mot {room2}.",
+        "en": "{time}: {person} went from {room} towards {room2}."
+      },
+      "requires": [
+        "time",
+        "person",
+        "room",
+        "room2"
+      ]
+    },
+    {
+      "id": "pres-1",
+      "type": "presence",
+      "text": {
+        "sv": "{time}, {room}: {person} stod där ensam.",
+        "en": "{time}, {room}: {person} was standing there alone."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person"
+      ]
+    },
+    {
+      "id": "snd-1",
+      "type": "sound",
+      "text": {
+        "sv": "{time}, {room}: jag hörde {sound} genom väggen.",
+        "en": "{time}, {room}: I heard {sound} through the wall."
+      },
+      "requires": [
+        "time",
+        "room",
+        "sound"
+      ]
+    },
+    {
+      "id": "last-1",
+      "type": "lastSeen",
+      "text": {
+        "sv": "{time}, {room}: {victim} pratade med {person}.",
+        "en": "{time}, {room}: {victim} was talking to {person}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "victim",
+        "person"
+      ]
+    },
+    {
+      "id": "dead-1",
+      "type": "foundDead",
+      "text": {
+        "sv": "{time}, {room}: {victim} låg orörlig på golvet.",
+        "en": "{time}, {room}: {victim} lay motionless on the floor."
+      },
+      "requires": [
+        "time",
+        "room",
+        "victim"
+      ]
+    },
+    {
+      "id": "herring-1",
+      "type": "redHerring",
+      "text": {
+        "sv": "{time}, {room}: någon skrek till och skrattade sedan.",
+        "en": "{time}, {room}: someone screamed, then laughed."
+      },
+      "requires": [
+        "time",
+        "room"
+      ]
+    },
+    {
+      "id": "miss-1",
+      "type": "objectMissing",
+      "text": {
+        "sv": "{time}, {room}: {object} var borta från sin plats.",
+        "en": "{time}, {room}: {object} was missing from its place."
+      },
+      "requires": [
+        "time",
+        "room",
+        "object"
+      ]
+    }
+  ],
+  "forcedCardTemplates": [
+    {
+      "id": "fc-match",
+      "kind": "match",
+      "text": {
+        "sv": "{room}, {window}: {line}",
+        "en": "{room}, {window}: {line}"
+      }
+    },
+    {
+      "id": "fc-none",
+      "kind": "none",
+      "text": {
+        "sv": "{room}, {window}: inga iakttagelser där.",
+        "en": "{room}, {window}: no observations there."
+      }
+    },
+    {
+      "id": "fc-amb-sound",
+      "kind": "ambiguous",
+      "text": {
+        "sv": "{room}, {window}: något hördes från ett rum intill.",
+        "en": "{room}, {window}: something was heard from a room nearby."
+      }
+    },
+    {
+      "id": "fc-amb-trait",
+      "kind": "ambiguous",
+      "text": {
+        "sv": "{room}, {window}: {trait} skymtade förbi i dörren.",
+        "en": "{room}, {window}: {trait} slipped past the doorway."
+      }
+    }
+  ],
+  "redHerrings": [
+    {
+      "id": "vase",
+      "text": {
+        "sv": "{time}, {room}: en kinesisk vas låg krossad på golvet.",
+        "en": "{time}, {room}: a Chinese vase lay smashed on the floor."
+      },
+      "rooms": [
+        "hall",
+        "salon"
+      ],
+      "explanation": {
+        "sv": "Katten välte vasen.",
+        "en": "The cat knocked over the vase."
+      }
+    },
+    {
+      "id": "scream",
+      "text": {
+        "sv": "{time}, {room}: ett gällt skrik hördes.",
+        "en": "{time}, {room}: a shrill scream was heard."
+      },
+      "rooms": [
+        "terrace",
+        "kitchen"
+      ],
+      "explanation": {
+        "sv": "Kokerskan såg en råtta.",
+        "en": "The cook saw a rat."
+      }
+    },
+    {
+      "id": "open-window",
+      "text": {
+        "sv": "{time}, {room}: fönstret stod vidöppet i kylan.",
+        "en": "{time}, {room}: the window stood wide open in the cold."
+      },
+      "rooms": [
+        "library",
+        "stairs"
+      ],
+      "explanation": {
+        "sv": "Majoren vädrade ut cigarrök.",
+        "en": "The Major was airing out cigar smoke."
+      }
+    }
+  ]
+}

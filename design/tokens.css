@@ -1,0 +1,153 @@
+/* Nyårsmordet – designtokens, 1930-tal, kvällsläge
+   Klistra in i appens globala CSS. Typsnitt:
+   https://fonts.googleapis.com/css2?family=Limelight&family=Source+Sans+3:wght@400;600;700&display=swap
+   Rubrik: Limelight (art déco). Brödtext: Source Sans 3.
+   Båda har åäöÅÄÖ (kontrollerat i fontfilerna från Google Fonts). */
+
+:root {
+  color-scheme: dark;
+
+  /* Ytor */
+  --nm-bg: #100E0C;          /* varmt nästan svart, kväll */
+  --nm-surface: #1B1814;     /* kort, listor, ark */
+  --nm-raised: #28231E;      /* zebra, tonad sekundärknapp, fält */
+  --nm-line: #3E3830;        /* sällsynt avdelare */
+
+  /* Text */
+  --nm-text: #F4EBD6;        /* elfenben. 16,24:1 mot bg */
+  --nm-text-muted: #D2C4A8;  /* sekundär text. 10,28:1 mot surface */
+  --nm-text-detained: #B0A48E; /* häktads rader, alltid med ordet Häktad. 7,84:1 mot bg */
+
+  /* Enda accenten: klickbart. Aldrig dekor på rubriker, ramar eller ikoner. */
+  --nm-accent: #E2B75A;      /* antikguld. 10,23:1 mot bg */
+  --nm-accent-pressed: #C9A24A;
+  --nm-on-accent: #1A1408;   /* text på accentknapp. 9,72:1 */
+
+  /* Status, bara status. Aldrig knappar. */
+  --nm-status-danger: #F0B0A4;
+  --nm-status-ok: #B7D7C4;
+
+  /* Illustration och klistermärken. Inte UI-krom, inte knappar. */
+  --nm-illu-ivory: #F4EBD6;
+  --nm-illu-gold: #C9A24A;
+  --nm-illu-burgundy: #7A2433;
+  --nm-illu-red: #C4333A;
+  --nm-illu-plum: #8C3040;
+  --nm-illu-emerald: #1F4D40;
+  --nm-illu-brown: #3A2A22;
+  --nm-illu-ink: #1A140F;
+  --nm-illu-navy: #243656;
+  --nm-sticker-edge: #F4EBD6;
+  --nm-deco-line: #8C7344;    /* tunn art déco-linje, dekor, aldrig klickbar */
+
+
+  /* Signaturfärger för de 16 karaktärskännetecknen.
+     Används för att skilja märkena åt, även små och på tidslinjen.
+     Inte knappfärg. Siluetten skiljer också. Mörka märken har ljus kontur. */
+  --kt-hog-hatt: #F4EBD6;
+  --kt-mustasch: #E4D2AE;
+  --kt-glasogon-bryn-mustasch: #E2B75A;
+  --kt-djavulsglasogon: #F06A3A;
+  --kt-partyglasogon-randiga: #F6E7A8;
+  --kt-partyhatt-fjader: #D4922A;
+  --kt-fjadermask: #C45C9A;
+  --kt-prickig-fluga: #D46A7A;
+  --kt-cigarr: #A86B3C;
+  --kt-pipa: #8FA4B8;
+  --kt-lappar-tander: #E878B0;
+  --kt-lappar-glans: #8E1B2C;   /* oxblod, syns genom ljus kontur och glansreflex */
+  --kt-lappar-rod: #E0242F;
+  --kt-filmklappa: #6EA0D6;
+  --kt-skylt-not-drunk: #3EAE9A;
+  --kt-skylt-drama-queen: #B7C98A;
+
+  /* Typografi */
+  --nm-font-display: "Limelight", "Source Sans 3", serif;
+  --nm-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nm-size-title: 40px;
+  --nm-size-heading: 28px;
+  --nm-size-body: 17px;
+  --nm-size-small: 15px;
+  --nm-line-body: 1.45;
+
+  /* Form */
+  --nm-radius-card: 8px;     /* art déco: nästan raka hörn, lätt rundade */
+  --nm-radius-button: 6px;
+  --nm-margin: 16px;
+  --nm-gap: 12px;
+  --nm-tap: 44px;
+  --nm-button-height: 52px;
+
+  /* Rörelse */
+  --nm-motion: 160ms;
+  --nm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html, body {
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  font-family: var(--nm-font-body);
+  font-size: var(--nm-size-body);
+  line-height: var(--nm-line-body);
+}
+
+h1, h2, .nm-display {
+  font-family: var(--nm-font-display);
+  font-weight: 400;
+  color: var(--nm-text);
+}
+
+.nm-button-primary {
+  min-height: var(--nm-button-height);
+  min-width: var(--nm-tap);
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-accent);
+  color: var(--nm-on-accent);
+  font-family: var(--nm-font-body);
+  font-weight: 700;
+  font-size: 18px;
+}
+.nm-button-primary:active { background: var(--nm-accent-pressed); }
+
+.nm-button-secondary {
+  min-height: var(--nm-tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-raised);
+  color: var(--nm-text);
+  font-weight: 600;
+}
+
+.nm-card {
+  background: var(--nm-surface);
+  border: 0;
+  border-radius: var(--nm-radius-card);
+  padding: 16px;
+}
+
+.nm-choice {
+  min-height: var(--nm-tap);
+  border: 2px solid transparent;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-raised);
+  color: var(--nm-text);
+}
+.nm-choice[aria-pressed="true"],
+.nm-choice[aria-checked="true"] {
+  background: var(--nm-accent);
+  color: var(--nm-on-accent);
+}
+
+.nm-row-detained { color: var(--nm-text-detained); }
+
+:focus-visible {
+  outline: 3px solid var(--nm-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

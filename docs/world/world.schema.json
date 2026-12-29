@@ -1,0 +1,683 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nyarsmordet.local/world.schema.json",
+  "title": "Nyårsmordet – värld",
+  "type": "object",
+  "required": [
+    "meta",
+    "house",
+    "anchors",
+    "victims",
+    "characters",
+    "weapons",
+    "props",
+    "timePhrases",
+    "observationTemplates",
+    "forcedCardTemplates",
+    "redHerrings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "title",
+        "partyStart",
+        "partyEnd"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "$ref": "#/$defs/localized"
+        },
+        "intro": {
+          "$ref": "#/$defs/localized"
+        },
+        "partyStart": {
+          "$ref": "#/$defs/time",
+          "description": "Första minuten som simuleras, t.ex. 21:00"
+        },
+        "partyEnd": {
+          "$ref": "#/$defs/time",
+          "description": "Sista minuten, får passera midnatt, t.ex. 01:00"
+        },
+        "murderWindow": {
+          "type": "object",
+          "description": "Valfritt: inom vilket spann generatorn får lägga mordet",
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/time"
+            },
+            "to": {
+              "$ref": "#/$defs/time"
+            }
+          }
+        }
+      }
+    },
+    "house": {
+      "type": "object",
+      "required": [
+        "name",
+        "rooms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/localized"
+        },
+        "description": {
+          "$ref": "#/$defs/localized"
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "adjacent"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "name": {
+                "$ref": "#/$defs/localized"
+              },
+              "inRoom": {
+                "$ref": "#/$defs/localized",
+                "description": "Rummet med preposition: {sv:'i köket', en:'in the kitchen'}. Saknas den byggs 'i/in' + name."
+              },
+              "adjacent": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "description": "Rum man når direkt (symmetriskt). Används för rörelser och för att se/höra genom dörr."
+              },
+              "hearsFrom": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "description": "Valfritt: rum man hör ljud från utöver adjacent."
+              },
+              "crowded": {
+                "type": "boolean",
+                "description": "Många människor, t.ex. salongen: färre exakta iakttagelser."
+              },
+              "canBeMurderRoom": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "anchors": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "time",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "time": {
+            "$ref": "#/$defs/time"
+          },
+          "label": {
+            "$ref": "#/$defs/localized",
+            "description": "Substantivfras utan preposition: {sv:'fyrverkerierna', en:'the fireworks'}"
+          },
+          "durationMin": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "masksSound": {
+            "type": "boolean",
+            "description": "Dränker ljud medan den pågår (fyrverkerier)"
+          }
+        }
+      }
+    },
+    "victims": {
+      "type": "array",
+      "minItems": 1,
+      "description": "TILLÄGG: offret/offren som generatorn kan välja. Offret spelas inte av någon.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "pronoun",
+          "traits",
+          "bio"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/localized"
+          },
+          "pronoun": {
+            "$ref": "#/$defs/pronoun"
+          },
+          "bio": {
+            "$ref": "#/$defs/localized"
+          },
+          "traits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/trait"
+            }
+          }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 4,
+      "description": "Cirka 20 i Lekas värld. HÅRD REGEL: i ett spel har alla valda karaktärer olika prop-sticker, så världen behöver minst 16 OLIKA prop-stickers för 16 spelare (kontrolleras i appens validering, inte i schemat). Exempelvärlden har färre.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "pronoun",
+          "traits",
+          "motive",
+          "secret"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/localized"
+          },
+          "pronoun": {
+            "$ref": "#/$defs/pronoun"
+          },
+          "title": {
+            "$ref": "#/$defs/localized",
+            "description": "Kort yrke/roll, t.ex. 'familjens notarie'"
+          },
+          "bio": {
+            "$ref": "#/$defs/localized"
+          },
+          "traits": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/$defs/trait"
+            },
+            "description": "3–5 kännetecken, varav EXAKT ett med kind=prop (klistermärket, visas först som 'Ditt kännetecken'). Röst/doft visas som text.",
+            "contains": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "prop"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          },
+          "motive": {
+            "$ref": "#/$defs/localized",
+            "description": "Varför karaktären kanske ville döda offret. Ska passa vilket offer som helst, eller använd {victim}."
+          },
+          "secret": {
+            "type": "object",
+            "required": [
+              "text",
+              "revealText"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/localized",
+                "description": "Hemligheten som spelaren läser i sin roll"
+              },
+              "room": {
+                "$ref": "#/$defs/id",
+                "description": "Rum där hemligheten utspelar sig (ger 'misstänkt' närvaro)"
+              },
+              "window": {
+                "$ref": "#/$defs/relWindow"
+              },
+              "errand": {
+                "$ref": "#/$defs/localized",
+                "description": "Vad karaktären gör där, fras för iakttagelser: {sv:'gömde ett kuvert', en:'hid an envelope'}"
+              },
+              "object": {
+                "$ref": "#/$defs/id",
+                "description": "Valfritt föremål (props/weapons) kopplat till hemligheten"
+              },
+              "revealText": {
+                "$ref": "#/$defs/localized",
+                "description": "Visas om hemligheten tvingas fram vid häktning eller vid avslöjandet"
+              }
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "weapons": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "rooms"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/localized",
+            "description": "Med obestämd artikel: {sv:'en ljusstake i mässing', en:'a brass candlestick'}"
+          },
+          "nameDefinite": {
+            "$ref": "#/$defs/localized",
+            "description": "Bestämd form: {sv:'ljusstaken', en:'the candlestick'}"
+          },
+          "rooms": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "description": "Var vapnet finns från början (blir 'föremål saknas' när mördaren tar det)"
+          },
+          "sound": {
+            "$ref": "#/$defs/localized",
+            "description": "TILLÄGG: ljudet vid mordet, för ljud-iakttagelser: {sv:'en dov duns', en:'a dull thud'}"
+          },
+          "silent": {
+            "type": "boolean",
+            "description": "Gift o.d. ger inget ljud"
+          }
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "description": "TILLÄGG: ofarliga föremål för {object} i iakttagelser och falska spår.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/localized"
+          },
+          "nameDefinite": {
+            "$ref": "#/$defs/localized"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "timePhrases": {
+      "type": "array",
+      "minItems": 4,
+      "description": "TILLÄGG: hur tider skrivs. Generatorn väljer exakt/ungefärlig/relativ beroende på närhet till mordet.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "precision",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "precision": {
+            "enum": [
+              "exact",
+              "approx",
+              "relative"
+            ]
+          },
+          "relation": {
+            "enum": [
+              "before",
+              "after",
+              "during",
+              "around"
+            ],
+            "description": "För relative: relation till {anchor}"
+          },
+          "text": {
+            "$ref": "#/$defs/localized",
+            "description": "Använder {time} eller {anchor}, t.ex. {sv:'strax efter {anchor}', en:'just after {anchor}'}"
+          }
+        }
+      }
+    },
+    "observationTemplates": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "type": {
+            "enum": [
+              "movement",
+              "presence",
+              "sound",
+              "lastSeen",
+              "foundDead",
+              "redHerring",
+              "objectMissing"
+            ],
+            "description": "presence är TILLÄGG (X var i rummet)."
+          },
+          "text": {
+            "$ref": "#/$defs/localized",
+            "description": "Hel rad. Platshållare: {time} {anchor} {room} {room2} {person} {trait} {object} {sound} {victim}. {time} ersätts med en timePhrase."
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "time",
+                "anchor",
+                "room",
+                "room2",
+                "person",
+                "trait",
+                "object",
+                "sound",
+                "victim"
+              ]
+            }
+          },
+          "personAs": {
+            "enum": [
+              "name",
+              "trait",
+              "either"
+            ],
+            "default": "either",
+            "description": "Om {person} skrivs som namn eller kännetecken"
+          }
+        }
+      }
+    },
+    "forcedCardTemplates": {
+      "type": "array",
+      "minItems": 4,
+      "description": "Gemensamma för mördaren och oskyldiga. Samma mall används för alla, så korten inte går att skilja åt.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "match",
+              "none",
+              "ambiguous"
+            ],
+            "description": "match = visar den sanna matchande raden; none = 'inga iakttagelser där'; ambiguous = sant men tvetydigt"
+          },
+          "text": {
+            "$ref": "#/$defs/localized",
+            "description": "Platshållare: {room} {window} {line} (match) {sound} {trait} {object} {anchor}"
+          }
+        }
+      }
+    },
+    "redHerrings": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "text": {
+            "$ref": "#/$defs/localized",
+            "description": "Dramatisk men oviktig händelse, kan använda {room} {time} {person} {trait} {object}"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "explanation": {
+            "$ref": "#/$defs/localized",
+            "description": "Visas vid avslöjandet"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "localized": {
+      "type": "object",
+      "required": [
+        "sv",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sv": {
+          "type": "string",
+          "minLength": 1
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pronoun": {
+      "type": "object",
+      "required": [
+        "sv",
+        "en"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sv": {
+          "enum": [
+            "han",
+            "hon",
+            "hen"
+          ]
+        },
+        "en": {
+          "enum": [
+            "he",
+            "she",
+            "they"
+          ]
+        }
+      }
+    },
+    "relWindow": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "Tidsfönster, absolut ('23:30') eller relativt ankare ('anchor:fireworks-10' = 10 min före)",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      }
+    },
+    "trait": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "prop",
+            "clothing",
+            "accessory",
+            "voice",
+            "scent",
+            "other"
+          ],
+          "description": "prop = fysisk fotoprop med klistermärke (Ditt kännetecken), annars klädsel/accessoar/röst/doft/övrigt"
+        },
+        "label": {
+          "$ref": "#/$defs/localized",
+          "description": "Kort, för rollkortet: {sv:'Röd sidennäsduk', en:'Red silk handkerchief'}"
+        },
+        "phrase": {
+          "$ref": "#/$defs/localized",
+          "description": "TILLÄGG: som det skrivs i en iakttagelse: {sv:'någon med röd sidennäsduk', en:'someone with a red silk handkerchief'}"
+        },
+        "sticker": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Klistermärkes-id = filnamn utan .svg i design/stickers/ (t.ex. 'hog-hatt'). Signaturfärg finns som CSS-variabeln --kt-<id> i tokens.css. Listan läses från filerna, inte hårdkodat. Krävs för kind=prop; valfritt annars."
+        },
+        "sharedWith": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Valfritt: andra karaktärer med samma kännetecken (skapar tvetydighet)"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "prop"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "sticker": {
+                "type": "string"
+              },
+              "phrase": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "sticker",
+              "phrase"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
