@@ -600,7 +600,7 @@ button:disabled {
 .selfie-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: var(--nm-radius-card);
   background: var(--nm-surface);
@@ -612,9 +612,29 @@ button:disabled {
   overscroll-behavior: contain;
 }
 
-.selfie-stage--photo {
-  max-width: 300px;
+/* Kameravyn får plats ovanför foten på 390 × 844; den tagna bilden är högst 300 px hög. */
+.selfie-stage--camera {
+  width: min(100%, 38dvh);
   margin-inline: auto;
+}
+
+.selfie-stage--photo {
+  width: 225px;
+  margin-inline: auto;
+}
+
+.face-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.selfie-fit {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
 }
 
 .selfie-stage__photo,
@@ -668,19 +688,37 @@ button:disabled {
   }
 }
 
+/* Efter bilden: bilden till vänster och verktygen i en smal kolumn bredvid, så att märkesraden
+   (DITT KÄNNETECKEN) syns ovanför foten utan scroll på 390 × 844. */
+.selfie-edit {
+  display: grid;
+  grid-template-columns: 225px 1fr;
+  gap: var(--nm-gap);
+  align-items: start;
+}
+
+.selfie-edit .selfie-stage--photo {
+  margin-inline: 0;
+}
+
 .selfie-tools {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
+.selfie-tools button:not(:nth-child(3)):not(:nth-child(4)) {
+  grid-column: 1 / -1;
+}
+
 .selfie-tools button {
+  height: var(--nm-tap);
   padding: 0 4px;
   cursor: pointer;
 }
 
 .selfie-tools button:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
   cursor: default;
 }
 

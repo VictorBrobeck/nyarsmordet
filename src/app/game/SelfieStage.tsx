@@ -1,6 +1,7 @@
 // Scenen där märkena ligger på fotot. Ett finger drar det valda märket, två fingrar skalar och vrider.
-// Pekarna fångas på scenen så att det andra fingret får landa utanför märket. Ingen ansiktsspårning.
-import { useRef, type PointerEvent } from 'react';
+// Pekarna fångas på scenen så att det andra fingret får landa utanför märket. Scenen är stående 3:4; i
+// kameraläget ligger videon och huvudramen under märkena (`children`), annars det tagna fotot.
+import { useRef, type PointerEvent, type ReactNode } from 'react';
 import { stickerFallbackUrl, stickerUrl } from '../../theme/stickers';
 import { drag, pinch, replacePlaced, type Placed, type Point } from './selfie-geometry';
 
@@ -10,7 +11,9 @@ interface Gesture {
 }
 
 interface SelfieStageProps {
-  photo: string;
+  /** Fotot; saknas det visas `children` (kameran med huvudramen). */
+  photo: string | null;
+  children?: ReactNode;
   placed: readonly Placed[];
   selected: string | null;
   fresh: string | null;
@@ -20,7 +23,7 @@ interface SelfieStageProps {
 
 const pointOf = (e: PointerEvent): Point => ({ x: e.clientX, y: e.clientY });
 
-export function SelfieStage({ photo, placed, selected, fresh, onSelect, onChange }: SelfieStageProps) {
+export function SelfieStage({ photo, children, placed, selected, fresh, onSelect, onChange }: SelfieStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
@@ -45,7 +48,7 @@ export function SelfieStage({ photo, placed, selected, fresh, onSelect, onChange
   const move = (e: PointerEvent<HTMLDivElement>) => {
     if (!pointers.current.has(e.pointerId) || !gesture.current) return;
     pointers.current.set(e.pointerId, pointOf(e));
-    const size = stageRef.current?.clientWidth ?? 1;
+    const size = { w: stageRef.current?.clientWidth || 1, h: stageRef.current?.clientHeight || 1 };
     const g = gesture.current;
     const ids = [...g.pts.keys()].filter((id) => pointers.current.has(id));
     let next: Placed;
@@ -68,13 +71,13 @@ export function SelfieStage({ photo, placed, selected, fresh, onSelect, onChange
   return (
     <div
       ref={stageRef}
-      className="selfie-stage selfie-stage--photo"
+      className={`selfie-stage ${photo ? 'selfie-stage--photo' : 'selfie-stage--camera'}`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
       onPointerCancel={up}
     >
-      <img className="selfie-stage__photo" src={photo} alt="" draggable={false} />
+      {photo ? <img className="selfie-stage__photo" src={photo} alt="" draggable={false} /> : children}
       {placed.map((p) => (
         <img
           key={p.key}
@@ -83,7 +86,7 @@ export function SelfieStage({ photo, placed, selected, fresh, onSelect, onChange
           src={stickerUrl(p.id)}
           alt=""
           draggable={false}
-          style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, transform: `translate(-50%, -50%) rotate(${p.rot}deg)` }}
+          style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.w * 100}%`, transform: `translate(-50%, -50%) rotate(${p.rot}deg)${p.flip ? ' scaleX(-1)' : ''}` }}
           onError={(e) => {
             const fb = stickerFallbackUrl(p.id);
             if (fb && !e.currentTarget.src.endsWith('.svg')) e.currentTarget.src = fb;

@@ -1,18 +1,27 @@
-// Karaktärsselfien: kamera (getUserMedia) eller filval med capture som reserv, sedan märkesraden.
-// Ett tryck lägger märket på sin ankarpunkt; dra/nyp/vrid på scenen; knappar för den som inte kan nypa.
-import { useRef, useState } from 'react';
+// Karaktärsselfien: kameran (getUserMedia) med en huvudram där rollens kännetecken redan sitter på plats,
+// eller filval med capture som reserv. Efter bilden: flytta/skala för finjustering och lägg till extra märken.
+// Tryck: Gör selfien, Ta bilden, Klar.
+import { useEffect, useRef, useState } from 'react';
 import { propSticker } from '../../engine/world';
 import type { StickerInfo } from '../../theme/stickers';
+import { FaceFrame } from './FaceFrame';
 import { GameShell } from './GameShell';
 import { useGame } from './GameContext';
 import { placeAtAnchor, replacePlaced, rotateBy, ROTATE_STEP, scaleBy, SCALE_STEP, type Placed } from './selfie-geometry';
 import { composeSelfie, photoFromFile, photoFromVideo } from './selfie-image';
 import { SelfieStage } from './SelfieStage';
+import { placeOnFace } from './sticker-anchors';
+import { stickerBox } from './sticker-box';
 import { StickerTray } from './StickerTray';
 import { useCamera } from './useCamera';
 
 interface SelfieEditorProps {
   onDone: () => void;
+}
+
+/** Kännetecken hamnar i huvudramen; extrana (utan ankare) på stilguidens ankarpunkt. */
+async function placeSticker(s: StickerInfo, key: string): Promise<Placed> {
+  return placeOnFace(s.id, key, await stickerBox(s.id)) ?? placeAtAnchor(s, key);
 }
 
 export function SelfieEditor({ onDone }: SelfieEditorProps) {
@@ -28,9 +37,24 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const c = role ? idx.characters.get(role.charId) : undefined;
   const own = c ? propSticker(c) : undefined;
 
-  const pick = (s: StickerInfo) => {
+  // Kännetecknet ligger i ramen redan i kameravyn, så det aldrig behöver läggas på från början.
+  useEffect(() => {
+    if (!own) return;
+    let alive = true;
+    void stickerBox(own).then((box) => {
+      const p = placeOnFace(own, `${own}-own`, box);
+      if (!alive || !p) return;
+      setPlaced((list) => (list.some((x) => x.key === p.key) ? list : [p, ...list]));
+      setSelected((cur) => cur ?? p.key);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [own]);
+
+  const pick = async (s: StickerInfo) => {
     counter.current += 1;
-    const p = placeAtAnchor(s, `${s.id}-${counter.current}`);
+    const p = await placeSticker(s, `${s.id}-${counter.current}`);
     setPlaced((list) => [...list, p]);
     setSelected(p.key);
     setFresh(p.key);
@@ -91,31 +115,30 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
       title={t.selfieTitle}
       primary={primary}
       secondary={[
-        photo ? { label: t.retake, onClick: () => { setPhoto(null); setSelected(null); } } : status !== 'failed' ? { label: t.choosePhoto, onClick: () => fileRef.current?.click() } : null,
+        photo ? { label: t.retake, onClick: () => setPhoto(null) } : status !== 'failed' ? { label: t.choosePhoto, onClick: () => fileRef.current?.click() } : null,
         { label: t.skipSelfie, onClick: () => void skip(), disabled: busy },
       ]}
     >
       <input ref={fileRef} className="visually-hidden" type="file" accept="image/*" capture="user" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e.target.files?.[0])} />
 
-      {photo ? (
-        <>
-          <SelfieStage photo={photo} placed={placed} selected={selected} fresh={fresh} onSelect={setSelected} onChange={setPlaced} />
-          <p className="muted">{t.selfieHint}</p>
-          <div className="selfie-tools" role="group">
+      {photo ? null : <p className="selfie-fit">{t.fitFace}</p>}
+      <div className={photo ? 'selfie-edit' : undefined}>
+        <SelfieStage photo={photo} placed={placed} selected={photo ? selected : null} fresh={fresh} onSelect={setSelected} onChange={setPlaced}>
+          <video ref={videoRef} className="selfie-stage__video" playsInline muted aria-label={t.selfieTitle} />
+          <FaceFrame />
+          {status !== 'live' ? <p className="selfie-stage__status">{status === 'failed' ? t.cameraFailed : t.cameraStarting}</p> : null}
+        </SelfieStage>
+        {photo ? (
+          <div className="selfie-tools" role="group" aria-label={t.selfieHint}>
             <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => editSelected((p) => scaleBy(p, 1 / SCALE_STEP))}>{t.smaller}</button>
             <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => editSelected((p) => scaleBy(p, SCALE_STEP))}>{t.bigger}</button>
             <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateLeft} onClick={() => editSelected((p) => rotateBy(p, -ROTATE_STEP))}>↺</button>
             <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateRight} onClick={() => editSelected((p) => rotateBy(p, ROTATE_STEP))}>↻</button>
             <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => { setPlaced(placed.filter((p) => p.key !== selected)); setSelected(null); }}>{t.removeSticker}</button>
           </div>
-          <StickerTray t={t} lang={lang} own={own} onPick={pick} />
-        </>
-      ) : (
-        <div className="selfie-stage selfie-stage--camera">
-          <video ref={videoRef} className="selfie-stage__video" playsInline muted aria-label={t.selfieTitle} />
-          {status !== 'live' ? <p className="selfie-stage__status">{status === 'failed' ? t.cameraFailed : t.cameraStarting}</p> : null}
-        </div>
-      )}
+        ) : null}
+      </div>
+      {photo ? <StickerTray t={t} lang={lang} own={own} onPick={(s) => void pick(s)} /> : null}
     </GameShell>
   );
 }

@@ -52,11 +52,12 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   for (const p of all) await expect(p.getByRole('heading', { name: /Din hemliga roll|Your secret role/ })).toBeVisible({ timeout: 30_000 });
   await shot(page, '04-roll');
 
-  // Selfie med Chromiums låtsaskamera: ta bilden, lägg det egna kännetecknet, spara.
+  // Selfie med Chromiums låtsaskamera: kännetecknet sitter redan i huvudramen; ta bilden och spara.
   await page.getByRole('button', { name: 'Gör selfien' }).click();
-  await page.getByRole('button', { name: 'Ta bilden' }).click();
-  await page.locator('.tray__group--own .tray__btn').click();
   await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Ta bilden' }).click();
+  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(page.locator('.tray__group--own')).toBeInViewport();
   // Verktygen finns hela tiden (ingen layouthopp) och NU-raden täcker inte fotots överkant.
   await expect(page.getByRole('button', { name: 'Mindre' })).toBeEnabled();
   const stageBox = await page.locator('.selfie-stage').boundingBox();

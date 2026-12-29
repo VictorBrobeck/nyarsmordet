@@ -1,5 +1,6 @@
 // Geometrin för klistermärken på selfien. Allt i andelar av scenen (0–1), så att samma värden gäller
-// på skärmen och i den sparade bilden. Inga DOM-beroenden (tests/selfie-geometry.test.ts).
+// på skärmen och i den sparade bilden. Scenen är stående 3:4 (SELFIE_ASPECT). Inga DOM-beroenden
+// (tests/selfie-geometry.test.ts).
 import type { StickerInfo } from '../../theme/stickers';
 
 export interface Placed {
@@ -12,7 +13,17 @@ export interface Placed {
   w: number;
   /** Rotation i grader. */
   rot: number;
+  /** Spegelvänt i sidled (t.ex. cigarren, så att munstycket hamnar i munnen). */
+  flip?: boolean;
 }
+
+/** Scenens mått i px; ett tal betyder en kvadrat. */
+export type StageSize = number | { w: number; h: number };
+
+/** Selfiens höjd/bredd: stående 3:4, så att hattar och flugor får plats ovanför och under ansiktet. */
+export const SELFIE_ASPECT = 4 / 3;
+
+const sizeOf = (s: StageSize) => (typeof s === 'number' ? { w: s, h: s } : s);
 
 export interface Point {
   x: number;
@@ -31,12 +42,13 @@ export function placeAtAnchor(info: Pick<StickerInfo, 'id' | 'anchor' | 'widthPc
   return { key, id: info.id, x: info.anchor.x, y: info.anchor.y, w: clamp(info.widthPct / 100, MIN_W, MAX_W), rot: 0 };
 }
 
-/** Dra med ett finger: flytta med pekarens förflyttning (px) i en scen med sidan `size` px. */
-export function drag(start: Placed, from: Point, to: Point, size: number): Placed {
+/** Dra med ett finger: flytta med pekarens förflyttning (px) i en scen med måtten `size` px. */
+export function drag(start: Placed, from: Point, to: Point, size: StageSize): Placed {
+  const { w, h } = sizeOf(size);
   return {
     ...start,
-    x: clamp(start.x + (to.x - from.x) / size, 0, 1),
-    y: clamp(start.y + (to.y - from.y) / size, 0, 1),
+    x: clamp(start.x + (to.x - from.x) / w, 0, 1),
+    y: clamp(start.y + (to.y - from.y) / h, 0, 1),
   };
 }
 
@@ -44,7 +56,7 @@ export function drag(start: Placed, from: Point, to: Point, size: number): Place
  * Två fingrar: skala med avståndets förändring, rotera med vinkelns förändring och flytta med mittpunkten.
  * a0/b0 är fingrarnas startlägen, a1/b1 deras nuvarande lägen, i px.
  */
-export function pinch(start: Placed, a0: Point, b0: Point, a1: Point, b1: Point, size: number): Placed {
+export function pinch(start: Placed, a0: Point, b0: Point, a1: Point, b1: Point, size: StageSize): Placed {
   const d0 = Math.hypot(b0.x - a0.x, b0.y - a0.y);
   const d1 = Math.hypot(b1.x - a1.x, b1.y - a1.y);
   const ang0 = Math.atan2(b0.y - a0.y, b0.x - a0.x);
@@ -67,6 +79,13 @@ export function rotateBy(p: Placed, deg: number): Placed {
 export function normalizeDeg(d: number): number {
   const r = ((d % 360) + 360) % 360;
   return r > 180 ? r - 360 : r;
+}
+
+/** Mittbeskärning av en bild med måtten w×h till förhållandet höjd/bredd = `aspect`: källrektangeln. */
+export function centerCrop(w: number, h: number, aspect: number): { sx: number; sy: number; sw: number; sh: number } {
+  const sw = Math.min(w, h / aspect);
+  const sh = sw * aspect;
+  return { sx: (w - sw) / 2, sy: (h - sh) / 2, sw, sh };
 }
 
 /** Kvadratisk mittbeskärning av en bild med måtten w×h: källrektangeln. */
