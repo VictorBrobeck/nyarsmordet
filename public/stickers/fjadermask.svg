@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#F4EBD6" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#F4EBD6">
+
+  <path fill="#C45C9A" d="M64 70
+    C52 48 28 40 16 54
+    C8 64 14 80 28 84
+    C40 88 52 80 64 74
+    C76 80 88 88 100 84
+    C114 80 120 64 112 54
+    C100 40 76 48 64 70Z"/>
+  <ellipse cx="42" cy="66" rx="10" ry="7" fill="#F7F1E2"/>
+  <ellipse cx="86" cy="66" rx="10" ry="7" fill="#F7F1E2"/>
+  <path fill="#8E3A6C" d="M20 50 l-6 -16 12 10 M30 44 l2 -18 8 16 M100 44 l-2 -18 -8 16 M108 50 l6 -16 -12 10"/>
+
+  </g>
+  <g stroke="#1A140F" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+
+  <path fill="#C45C9A" d="M64 70
+    C52 48 28 40 16 54
+    C8 64 14 80 28 84
+    C40 88 52 80 64 74
+    C76 80 88 88 100 84
+    C114 80 120 64 112 54
+    C100 40 76 48 64 70Z"/>
+  <ellipse cx="42" cy="66" rx="10" ry="7" fill="#F7F1E2"/>
+  <ellipse cx="86" cy="66" rx="10" ry="7" fill="#F7F1E2"/>
+  <path fill="#8E3A6C" d="M20 50 l-6 -16 12 10 M30 44 l2 -18 8 16 M100 44 l-2 -18 -8 16 M108 50 l6 -16 -12 10"/>
+
+  </g>
+</svg>

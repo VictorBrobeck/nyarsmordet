@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#F4EBD6" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#F4EBD6">
+
+  <circle cx="40" cy="62" r="22" fill="#F06A3A"/>
+  <circle cx="88" cy="62" r="22" fill="#F06A3A"/>
+  <circle cx="40" cy="62" r="15" fill="#F7F1E2"/>
+  <circle cx="88" cy="62" r="15" fill="#F7F1E2"/>
+  <path d="M62 62 h4"/>
+  <path fill="#F06A3A" d="M22 44 L16 18 L34 36Z"/>
+  <path fill="#F06A3A" d="M106 44 L112 18 L94 36Z"/>
+  <path fill="#C44A28" d="M18 40 q-8 -16 2 -26 q2 12 8 18z"/>
+  <path fill="#C44A28" d="M110 40 q8 -16 -2 -26 q-2 12 -8 18z"/>
+
+  </g>
+  <g stroke="#1A140F" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+
+  <circle cx="40" cy="62" r="22" fill="#F06A3A"/>
+  <circle cx="88" cy="62" r="22" fill="#F06A3A"/>
+  <circle cx="40" cy="62" r="15" fill="#F7F1E2"/>
+  <circle cx="88" cy="62" r="15" fill="#F7F1E2"/>
+  <path d="M62 62 h4"/>
+  <path fill="#F06A3A" d="M22 44 L16 18 L34 36Z"/>
+  <path fill="#F06A3A" d="M106 44 L112 18 L94 36Z"/>
+  <path fill="#C44A28" d="M18 40 q-8 -16 2 -26 q2 12 8 18z"/>
+  <path fill="#C44A28" d="M110 40 q8 -16 -2 -26 q-2 12 -8 18z"/>
+
+  </g>
+</svg>

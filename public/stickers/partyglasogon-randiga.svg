@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#F4EBD6" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#F4EBD6">
+
+  <path fill="#F6E7A8" d="M10 48 h46 q6 0 6 8 v16 q0 10 -10 12 H22 Q10 82 10 70Z"/>
+  <path fill="#F6E7A8" d="M72 48 h46 q8 2 8 12 v10 q0 12 -12 14 H82 q-10 -2 -10 -12 V56 q0 -8 0 -8Z"/>
+  <path d="M62 58 h10"/>
+  <path fill="none" stroke="#1C1714" stroke-width="2.4" d="M16 56 h36 M16 63 h36 M16 70 h36 M16 77 h34"/>
+  <path fill="none" stroke="#1C1714" stroke-width="2.4" d="M76 56 h36 M76 63 h36 M76 70 h36 M76 77 h34"/>
+
+  </g>
+  <g stroke="#1A140F" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+
+  <path fill="#F6E7A8" d="M10 48 h46 q6 0 6 8 v16 q0 10 -10 12 H22 Q10 82 10 70Z"/>
+  <path fill="#F6E7A8" d="M72 48 h46 q8 2 8 12 v10 q0 12 -12 14 H82 q-10 -2 -10 -12 V56 q0 -8 0 -8Z"/>
+  <path d="M62 58 h10"/>
+  <path fill="none" stroke="#1C1714" stroke-width="2.4" d="M16 56 h36 M16 63 h36 M16 70 h36 M16 77 h34"/>
+  <path fill="none" stroke="#1C1714" stroke-width="2.4" d="M76 56 h36 M76 63 h36 M76 70 h36 M76 77 h34"/>
+
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g stroke="#F4EBD6" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#F4EBD6">
+
+  <path fill="#E4D2AE" d="M64 62
+    C56 46 40 40 26 50
+    C14 58 12 74 22 82
+    C16 74 20 64 30 62
+    C40 60 50 68 56 76
+    C58 80 61 82 64 82
+    C67 82 70 80 72 76
+    C78 68 88 60 98 62
+    C108 64 112 74 106 82
+    C116 74 114 58 102 50
+    C88 40 72 46 64 62Z"/>
+
+  </g>
+  <g stroke="#1A140F" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+
+  <path fill="#E4D2AE" d="M64 62
+    C56 46 40 40 26 50
+    C14 58 12 74 22 82
+    C16 74 20 64 30 62
+    C40 60 50 68 56 76
+    C58 80 61 82 64 82
+    C67 82 70 80 72 76
+    C78 68 88 60 98 62
+    C108 64 112 74 106 82
+    C116 74 114 58 102 50
+    C88 40 72 46 64 62Z"/>
+
+  </g>
+</svg>

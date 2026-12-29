@@ -1,0 +1,258 @@
+[
+  {
+    "id": "cigarr",
+    "file": "stickers/cigarr.svg",
+    "colorVar": "--kt-cigarr",
+    "color": "#A86B3C",
+    "label": {
+      "sv": "Cigarr",
+      "en": "Cigar"
+    },
+    "category": "mun",
+    "anchor": {
+      "x": 0.62,
+      "y": 0.62
+    },
+    "widthPct": 42
+  },
+  {
+    "id": "djavulsglasogon",
+    "file": "stickers/djavulsglasogon.svg",
+    "colorVar": "--kt-djavulsglasogon",
+    "color": "#F06A3A",
+    "label": {
+      "sv": "Djävulsglasögon med fjädrar",
+      "en": "Devil glasses with feathers"
+    },
+    "category": "ögon",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "widthPct": 70
+  },
+  {
+    "id": "filmklappa",
+    "file": "stickers/filmklappa.svg",
+    "colorVar": "--kt-filmklappa",
+    "color": "#6EA0D6",
+    "label": {
+      "sv": "Filmklappa",
+      "en": "Clapperboard"
+    },
+    "category": "skylt",
+    "anchor": {
+      "x": 0.78,
+      "y": 0.86
+    },
+    "widthPct": 40
+  },
+  {
+    "id": "fjadermask",
+    "file": "stickers/fjadermask.svg",
+    "colorVar": "--kt-fjadermask",
+    "color": "#C45C9A",
+    "label": {
+      "sv": "Fjädermask",
+      "en": "Feather mask"
+    },
+    "category": "ögon",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "widthPct": 66
+  },
+  {
+    "id": "glasogon-bryn-mustasch",
+    "file": "stickers/glasogon-bryn-mustasch.svg",
+    "colorVar": "--kt-glasogon-bryn-mustasch",
+    "color": "#E2B75A",
+    "label": {
+      "sv": "Glasögon med ögonbryn och mustasch",
+      "en": "Glasses with eyebrows and moustache"
+    },
+    "category": "ögon",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "widthPct": 68
+  },
+  {
+    "id": "hog-hatt",
+    "file": "stickers/hog-hatt.svg",
+    "colorVar": "--kt-hog-hatt",
+    "color": "#F4EBD6",
+    "label": {
+      "sv": "Svart hög hatt",
+      "en": "Black top hat"
+    },
+    "category": "huvud",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.16
+    },
+    "widthPct": 62
+  },
+  {
+    "id": "lappar-glans",
+    "file": "stickers/lappar-glans.svg",
+    "colorVar": "--kt-lappar-glans",
+    "color": "#8E1B2C",
+    "label": {
+      "sv": "Glansiga läppar med lite tänder",
+      "en": "Glossy lips with a few teeth"
+    },
+    "category": "mun",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "widthPct": 34
+  },
+  {
+    "id": "lappar-rod",
+    "file": "stickers/lappar-rod.svg",
+    "colorVar": "--kt-lappar-rod",
+    "color": "#E0242F",
+    "label": {
+      "sv": "Röda läppar",
+      "en": "Red lips"
+    },
+    "category": "mun",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "widthPct": 32
+  },
+  {
+    "id": "lappar-tander",
+    "file": "stickers/lappar-tander.svg",
+    "colorVar": "--kt-lappar-tander",
+    "color": "#E878B0",
+    "label": {
+      "sv": "Stora leende läppar med tänder",
+      "en": "Big smiling lips with teeth"
+    },
+    "category": "mun",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "widthPct": 42
+  },
+  {
+    "id": "mustasch",
+    "file": "stickers/mustasch.svg",
+    "colorVar": "--kt-mustasch",
+    "color": "#E4D2AE",
+    "label": {
+      "sv": "Mustasch",
+      "en": "Moustache"
+    },
+    "category": "mun",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "widthPct": 38
+  },
+  {
+    "id": "partyglasogon-randiga",
+    "file": "stickers/partyglasogon-randiga.svg",
+    "colorVar": "--kt-partyglasogon-randiga",
+    "color": "#F6E7A8",
+    "label": {
+      "sv": "Randiga partyglasögon",
+      "en": "Striped party glasses"
+    },
+    "category": "ögon",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "widthPct": 64
+  },
+  {
+    "id": "partyhatt-fjader",
+    "file": "stickers/partyhatt-fjader.svg",
+    "colorVar": "--kt-partyhatt-fjader",
+    "color": "#D4922A",
+    "label": {
+      "sv": "Partyhatt med fjäder",
+      "en": "Party hat with feather"
+    },
+    "category": "huvud",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.16
+    },
+    "widthPct": 48
+  },
+  {
+    "id": "pipa",
+    "file": "stickers/pipa.svg",
+    "colorVar": "--kt-pipa",
+    "color": "#8FA4B8",
+    "label": {
+      "sv": "Pipa",
+      "en": "Pipe"
+    },
+    "category": "mun",
+    "anchor": {
+      "x": 0.62,
+      "y": 0.62
+    },
+    "widthPct": 40
+  },
+  {
+    "id": "prickig-fluga",
+    "file": "stickers/prickig-fluga.svg",
+    "colorVar": "--kt-prickig-fluga",
+    "color": "#D46A7A",
+    "label": {
+      "sv": "Prickig fluga",
+      "en": "Polka-dot bow tie"
+    },
+    "category": "accessoar",
+    "anchor": {
+      "x": 0.5,
+      "y": 0.8
+    },
+    "widthPct": 36
+  },
+  {
+    "id": "skylt-drama-queen",
+    "file": "stickers/skylt-drama-queen.svg",
+    "colorVar": "--kt-skylt-drama-queen",
+    "color": "#B7C98A",
+    "label": {
+      "sv": "Drama Queen",
+      "en": "Drama Queen"
+    },
+    "category": "skylt",
+    "anchor": {
+      "x": 0.74,
+      "y": 0.82
+    },
+    "widthPct": 52
+  },
+  {
+    "id": "skylt-not-drunk",
+    "file": "stickers/skylt-not-drunk.svg",
+    "colorVar": "--kt-skylt-not-drunk",
+    "color": "#3EAE9A",
+    "label": {
+      "sv": "Not drunk!",
+      "en": "Not drunk!"
+    },
+    "category": "skylt",
+    "anchor": {
+      "x": 0.74,
+      "y": 0.82
+    },
+    "widthPct": 52
+  }
+]
