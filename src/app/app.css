@@ -723,6 +723,8 @@ button:disabled {
 
 .nm-choice[aria-checked='true'] .line-text__meta,
 .nm-choice[aria-checked='true'] .choice-list__note,
+.nm-choice[aria-checked='true'] .player-chip__sub,
+.nm-choice[aria-checked='true'] .person-choices__note,
 .nm-choice[aria-pressed='true'] .player-chip__sub {
   color: var(--nm-on-accent);
 }
@@ -881,6 +883,11 @@ select.field {
 
 /* ---------- Avslöjande ---------- */
 
+.hero--reveal {
+  min-height: 190px;
+  align-content: end;
+}
+
 .hero--reveal .deco-fan {
   animation: fan-in 600ms var(--nm-ease) both;
 }
@@ -911,4 +918,12 @@ select.field {
 
 .victim-seg .tag {
   color: var(--nm-text);
+}
+
+/* Tonade handlingar sida vid sida ovanför den enda guldfyllda. */
+.action-bar__row {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--nm-gap);
 }

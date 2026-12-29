@@ -66,11 +66,15 @@ export function GameShell({ now, title, primary, secondary = [], children }: Gam
 
       {primary || extra.length > 0 ? (
         <footer className="action-bar">
-          {extra.map((a) => (
-            <button key={a.label} type="button" className="nm-button-secondary action-bar__secondary" onClick={a.onClick} disabled={a.disabled}>
-              {a.label}
-            </button>
-          ))}
+          {extra.length > 0 ? (
+            <div className="action-bar__row">
+              {extra.map((a) => (
+                <button key={a.label} type="button" className="nm-button-secondary action-bar__secondary" onClick={a.onClick} disabled={a.disabled}>
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           {primary ? (
             <button type="button" className="nm-button-primary action-bar__primary" onClick={primary.onClick} disabled={primary.disabled}>
               {primary.label}

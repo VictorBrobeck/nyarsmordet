@@ -1,0 +1,111 @@
+// Hela spelet i webbläsaren med LocalTransport (?transport=local): en flik per spelare i samma kontext,
+// BroadcastChannel mellan flikarna. Skärmdumpar vid 390 px i test-results/screens/.
+import { expect, test, type Page } from '@playwright/test';
+
+const N = 4;
+const shot = (p: Page, name: string) => p.screenshot({ path: `test-results/screens/${name}.png`, fullPage: true });
+
+test('fyra spelare spelar från lobby till avslöjande', async ({ page, context }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  const watch = (p: Page, who: string) => p.on('pageerror', (e) => errors.push(`${who}: ${e.message}`));
+  watch(page, 'värd');
+
+  await page.goto('/#/new?transport=local');
+  await page.getByLabel('Ditt namn').fill('Värd');
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Färre: Antal spelare' }).click();
+  await expect(page.locator('.stepper__value').first()).toHaveText(String(N));
+  await shot(page, '01-skapa');
+  await page.getByRole('button', { name: 'Skapa spelet' }).click();
+  await page.waitForURL(/#\/game\/[A-Z]{4}/);
+  const code = /game\/([A-Z]{4})/.exec(page.url())?.[1] as string;
+
+  const guests: Page[] = [];
+  for (let i = 1; i < N; i++) {
+    const p = await context.newPage();
+    watch(p, `gäst ${i}`);
+    await p.goto(`/#/?code=${code}&transport=local`);
+    // Språkvalet sparas per webbläsare (delas mellan flikarna), så varje gäst väljer uttryckligen.
+    await p.getByRole('radio', { name: i === 2 ? 'English' : 'Svenska' }).click();
+    await p.getByLabel(i === 2 ? 'Your name' : 'Ditt namn').fill(`Gäst ${i}`);
+    await p.getByRole('button', { name: i === 2 ? 'Join' : 'Gå med', exact: true }).click();
+    await p.waitForURL(/#\/game\//);
+    guests.push(p);
+  }
+  const all = [page, ...guests];
+  await expect(page.getByText(`${N} av ${N} är med`, { exact: true })).toBeVisible();
+  await shot(page, '02-lobby-vard');
+  await shot(guests[0] as Page, '03-lobby-spelare');
+
+  // Start: fallet skrivs i en Worker och laddas upp.
+  await page.getByRole('button', { name: 'Starta spelet' }).click();
+  for (const p of all) await expect(p.getByRole('heading', { name: /Din hemliga roll|Your secret role/ })).toBeVisible({ timeout: 30_000 });
+  await shot(page, '04-roll');
+
+  // Selfie med Chromiums låtsaskamera: ta bilden, lägg det egna kännetecknet, spara.
+  await page.getByRole('button', { name: 'Gör selfien' }).click();
+  await page.getByRole('button', { name: 'Ta bilden' }).click();
+  await page.locator('.tray__group--own .tray__btn').click();
+  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await shot(page, '05-selfie');
+  await page.getByRole('button', { name: 'Klar med selfien' }).click();
+  await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
+  for (const p of guests) await p.getByRole('button', { name: /Gör selfien|Take the selfie/ }).click().then(() => p.getByRole('button', { name: /Hoppa över|Skip/ }).click());
+  await expect(page.getByText(`${N} av ${N} är klara`, { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Starta omgång 1' }).click();
+
+  // Omgång 1: alla lägger en rad.
+  for (const p of all) {
+    await expect(p.getByRole('heading', { name: /Tidslinjen|The timeline/ })).toBeVisible();
+    await p.locator('.choice-list__item').first().click();
+    await p.getByRole('button', { name: /Lägg på tidslinjen|Add to the timeline/ }).click();
+  }
+  await expect(page.getByText(`${N} av ${N} har lagt en rad`, { exact: true })).toBeVisible();
+  await expect(page.locator('.timeline__item')).toHaveCount(N);
+  await shot(page, '06-tidslinje');
+  await shot(guests[1] as Page, '07-tidslinje-en');
+  await page.getByRole('button', { name: 'Till diskussionen' }).click();
+  await page.getByRole('button', { name: 'Flytta ner' }).first().click();
+  await page.getByRole('button', { name: 'Spara fönstret' }).click();
+  await expect((guests[0] as Page).getByText(/Gruppens fönster/)).toBeVisible();
+  await page.getByRole('button', { name: 'Till röstningen' }).click();
+
+  // Häktning: alla röstar på gäst 3.
+  for (const p of all) {
+    await p.getByRole('radio', { name: /Gäst 3/ }).click();
+    await p.getByRole('button', { name: /^(Rösta|Vote)$/ }).click();
+    await expect(p.getByText(/Din röst är inne|Your vote is in/).first()).toBeVisible();
+  }
+  await shot(page, '08-rostning');
+  await page.getByRole('button', { name: 'Stäng röstningen' }).click();
+  await expect(page.getByRole('heading', { name: 'Häktningen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ställ frågan' }).click();
+  for (const p of all) await expect(p.locator('.forced-card__text')).not.toBeEmpty();
+  await shot(page, '09-haktning');
+  await shot(guests[2] as Page, '10-haktad');
+  await page.getByRole('button', { name: 'Nästa omgång' }).click();
+
+  // Omgång 2: den häktade lägger ingen rad; gruppen dömer gäst 1.
+  for (const p of all.slice(0, 3)) {
+    await p.locator('.choice-list__item').nth(1).click();
+    await p.getByRole('button', { name: /Lägg på tidslinjen|Add to the timeline/ }).click();
+  }
+  await expect((guests[1] as Page).getByText("Detained", { exact: true }).first()).toBeVisible();
+  await expect((guests[2] as Page).getByText('Du sitter häktad och lägger ingen rad den här omgången.')).toBeVisible();
+  await page.getByRole('button', { name: 'Till diskussionen' }).click();
+  await page.getByRole('button', { name: 'Till röstningen' }).click();
+  for (const p of all.slice(0, 3)) {
+    await p.getByRole('radio', { name: /^(Döm|Convict)$/ }).click();
+    await p.getByRole('radio', { name: /Gäst 1/ }).click();
+    await p.getByRole('button', { name: /^(Rösta|Vote)$/ }).click();
+  }
+  await shot(page, '11-gruppens-val');
+  await page.getByRole('button', { name: 'Stäng röstningen' }).click();
+  for (const p of all) await expect(p.getByRole('heading', { name: /Fallet är avslöjat|The case is revealed/ })).toBeVisible();
+  await shot(page, '12-avslojande');
+  await shot(guests[1] as Page, '13-avslojande-en');
+
+  await page.getByRole('button', { name: 'Avsluta spelet' }).click();
+  await expect(page.getByText('Spelet är avslutat. Tack för i kväll!')).toBeVisible();
+  expect(errors).toEqual([]);
+});
