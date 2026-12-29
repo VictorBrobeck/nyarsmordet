@@ -1,8 +1,100 @@
-// Platshållare tills skärmen är byggd.
-import { GameShell } from '../game/GameShell';
+// Anonym röstning. Omgång 1: bara häktning. Därefter: häkta annan / behåll / döm. Sista omgången: bara dom.
+// Rösten går att ändra tills värden stänger röstningen; efteråt syns bara hur många som röstat.
+import { useEffect, useState } from 'react';
+import type { BallotAction } from '../../game/types';
+import { actionsFor, buildBallot, charName, playerById, sameBallot, targetsFor } from '../game/format';
+import { GameShell, type Action } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
+import { PlayerChip } from '../ui/PlayerChip';
 
 export function VoteScreen() {
-  const { t, snap } = useGame();
-  return <GameShell now={t.phaseName[snap.game.phase]}>{null}</GameShell>;
+  const { t, lang, idx, snap, me, isHost, selfies, transport, session, act, busy } = useGame();
+  const { game, players, vote } = snap;
+  const kind = vote?.kind ?? 'detain-only';
+  const actions = actionsFor(kind);
+  const mine = vote?.mine ?? null;
+  const [action, setAction] = useState<BallotAction | null>(mine?.action ?? (actions.length === 1 ? (actions[0] as BallotAction) : null));
+  const [target, setTarget] = useState<string | null>(mine?.target ?? null);
+  const mineKey = `${mine?.action ?? ''}|${mine?.target ?? ''}`;
+  useEffect(() => {
+    if (mine) {
+      setAction(mine.action);
+      setTarget(mine.target ?? null);
+    }
+    // Bara när den sparade rösten ändras, inte vid varje ny hämtning.
+  }, [mineKey]);
+
+  const detained = playerById(players, game.detainedId);
+  const iAmDetained = game.detainedId === me.id;
+  const ballot = buildBallot(action, target);
+  const eligible = vote?.eligible ?? players.length;
+  const needed = Math.floor(eligible / 2) + 1;
+  const targets = action ? targetsFor(action, players, game.detainedId) : [];
+
+  const title = kind === 'detain-only' ? t.voteTitleDetain : kind === 'convict-only' ? t.voteTitleConvict : t.voteTitleChoice;
+  const voted = Boolean(mine) && sameBallot(mine, ballot);
+  const now = iAmDetained
+    ? t.nowVoteDetained
+    : voted
+      ? t.nowVoted
+      : kind === 'detain-only'
+        ? t.nowVoteDetain
+        : kind === 'convict-only'
+          ? t.nowVoteConvict
+          : t.nowVoteChoice;
+
+  const cast: Action | null = !iAmDetained && ballot && !voted
+    ? { label: t.vote, onClick: () => void act(() => transport.vote(session, ballot)), disabled: busy }
+    : null;
+  const close: Action | null = isHost ? { label: t.hostCloseVote, onClick: () => void act(() => transport.closeVote(session)), disabled: busy } : null;
+  const pending = !iAmDetained && !mine;
+  const primary = cast ?? (pending ? { label: t.vote, onClick: () => undefined, disabled: true } : close);
+  const secondary = [primary === close ? null : close];
+
+  const pickAction = (a: BallotAction) => {
+    setAction(a);
+    if (a === 'keep' || (target && !targetsFor(a, players, game.detainedId).some((p) => p.id === target))) setTarget(null);
+  };
+
+  return (
+    <GameShell now={now} title={title} primary={primary} secondary={secondary}>
+      <p className="muted">{t.votedCount(vote?.voted ?? 0, eligible)}</p>
+      {mine ? <p className="nm-card strong">{t.voteIn}</p> : null}
+      {kind === 'convict-only' ? <p className="muted">{t.lastRoundNote}</p> : null}
+      {actions.includes('convict') ? <p className="muted">{t.convictNeeds(needed)}</p> : null}
+
+      {iAmDetained ? null : (
+        <>
+          {actions.length > 1 ? (
+            <div role="radiogroup" aria-label={title} className="action-choices">
+              {actions.map((a) => (
+                <button key={a} type="button" role="radio" aria-checked={action === a} className="nm-choice" onClick={() => pickAction(a)}>
+                  {a === 'detain' ? t.actionDetain : a === 'keep' ? t.actionKeep : t.actionConvict}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {action === 'keep' ? <p className="nm-card">{detained ? t.keepWho(detained.name) : t.keepNobody}</p> : null}
+
+          {targets.length > 0 ? (
+            <div role="radiogroup" aria-label={t.pickPerson} className="person-choices">
+              {targets.map((p) => (
+                <button key={p.id} type="button" role="radio" aria-checked={target === p.id} className="nm-choice person-choices__item" onClick={() => setTarget(p.id)}>
+                  <PlayerChip
+                    name={p.id === me.id ? `${p.name} (${t.you})` : p.name}
+                    sub={charName(idx, p.charId, lang)}
+                    sticker={p.sticker}
+                    selfie={selfies[p.id]}
+                    inButton
+                  />
+                  {p.id === game.detainedId ? <span className="person-choices__note">{t.detained}</span> : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </>
+      )}
+    </GameShell>
+  );
 }

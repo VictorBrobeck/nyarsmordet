@@ -11,9 +11,11 @@ interface StickerMarkProps {
   size?: number;
   /** Tillgänglig text, t.ex. "Svart hög hatt". Utelämnas när märket bara är dekor. */
   label?: string;
+  /** Signaturfärgens prick. Av inne i klickbara element (signaturfärger aldrig på klickbart). */
+  tick?: boolean;
 }
 
-export function StickerMark({ stickerId, size = STICKER_MIN_PX, label }: StickerMarkProps) {
+export function StickerMark({ stickerId, size = STICKER_MIN_PX, label, tick = true }: StickerMarkProps) {
   const px = Math.max(STICKER_MIN_PX, size);
   const style = { '--sticker-color': stickerColor(stickerId), '--sticker-size': `${px}px` } as CSSProperties;
   return (
@@ -32,7 +34,7 @@ export function StickerMark({ stickerId, size = STICKER_MIN_PX, label }: Sticker
           if (fb && !e.currentTarget.src.endsWith('.svg')) e.currentTarget.src = fb;
         }}
       />
-      <span className="sticker-mark__tick" />
+      {tick ? <span className="sticker-mark__tick" /> : null}
     </span>
   );
 }

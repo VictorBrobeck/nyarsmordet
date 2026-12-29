@@ -5,6 +5,7 @@ import { matchesFilter, type TimelineFilter as Filter } from '../game/format';
 import { GameShell, type Action } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { LineText } from '../game/LineText';
+import { ResultBanner } from '../game/ResultBanner';
 import { TimelineFilter } from '../game/TimelineFilter';
 import { TimelineList } from '../game/TimelineList';
 import { WindowEditor } from '../game/WindowEditor';
@@ -44,6 +45,7 @@ export function TimelineScreen() {
 
   return (
     <GameShell now={now} title={t.timelineTitle} primary={primary} secondary={secondary}>
+      {game.phase === 'play' && game.round > 1 ? <ResultBanner /> : null}
       <p className="muted">{t.linesCount(placed, activePlayers.length)}</p>
 
       {canAdd && role ? (

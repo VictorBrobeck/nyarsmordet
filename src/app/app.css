@@ -807,3 +807,39 @@ select.field {
 .window-editor__save {
   cursor: pointer;
 }
+
+/* ---------- Röstning ---------- */
+
+.action-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.action-choices .nm-choice {
+  padding: 6px 8px;
+  line-height: 1.2;
+}
+
+.person-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.person-choices__item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 56px;
+  padding: 6px 12px;
+  text-align: left;
+}
+
+.person-choices__note {
+  flex: none;
+  font-size: var(--nm-size-small);
+}
+
+.result-banner {
+  font-weight: 700;
+}
