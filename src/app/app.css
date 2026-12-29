@@ -557,3 +557,145 @@ button:disabled {
   font-size: var(--nm-size-small);
   font-variant-numeric: tabular-nums;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Selfie ---------- */
+
+.selfie-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--nm-radius-card);
+  background: var(--nm-surface);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.selfie-stage__photo,
+.selfie-stage__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Förhandsvisningen speglas som en spegel; den sparade bilden speglas likadant. */
+.selfie-stage__video {
+  transform: scaleX(-1);
+}
+
+.selfie-stage__status {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 12px;
+  background: rgb(16 14 12 / 0.8);
+  text-align: center;
+}
+
+.selfie-stage__sticker {
+  position: absolute;
+  aspect-ratio: 1;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.selfie-stage__sticker.is-selected {
+  outline: 2px dashed var(--nm-accent);
+  outline-offset: 2px;
+}
+
+.selfie-stage__sticker.is-fresh {
+  animation: sticker-drop var(--nm-motion) var(--nm-ease);
+}
+
+@keyframes sticker-drop {
+  0% {
+    scale: 0.85;
+  }
+  70% {
+    scale: 1.06;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.selfie-tools {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.selfie-tools button {
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.tray {
+  display: grid;
+  gap: var(--nm-gap);
+}
+
+.tray__group {
+  display: grid;
+  gap: 6px;
+}
+
+.tray__label {
+  font-size: var(--nm-size-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nm-text-muted);
+}
+
+.tray__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tray__row--scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+}
+
+.tray__btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-raised);
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.tray__btn:active {
+  background: var(--nm-accent);
+}
+
+.tray__group--own .tray__btn {
+  width: 72px;
+  height: 72px;
+}
+
+.tray__own-name {
+  font-weight: 600;
+}

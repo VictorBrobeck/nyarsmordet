@@ -123,6 +123,16 @@ function entry(id, file, fallback) {
   };
 }
 
+// Märkesraden följer stilguidens tabellordning; id:n som saknas i tabellen hamnar sist i bokstavsordning.
+const guideOrder = [...guideRows.keys()];
+const byGuide = (a, b) => {
+  const ia = guideOrder.indexOf(a);
+  const ib = guideOrder.indexOf(b);
+  return (ia < 0 ? Infinity : ia) - (ib < 0 ? Infinity : ib) || a.localeCompare(b);
+};
+traitIds.sort(byGuide);
+extraIds.sort(byGuide);
+
 const traits = traitIds.map((id) => {
   const hasPng = pngIds.includes(id);
   const hasSvg = svgIds.includes(id);

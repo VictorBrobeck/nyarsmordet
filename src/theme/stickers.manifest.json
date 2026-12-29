@@ -1,72 +1,38 @@
 {
   "traits": [
     {
-      "id": "cigarr",
-      "file": "stickers/cigarr.png",
-      "fallback": "stickers/cigarr.svg",
-      "color": "--kt-cigarr",
-      "colorValue": "#A86B3C",
+      "id": "hog-hatt",
+      "file": "stickers/hog-hatt.png",
+      "fallback": "stickers/hog-hatt.svg",
+      "color": "--kt-hog-hatt",
+      "colorValue": "#F4EBD6",
       "label": {
-        "sv": "Cigarr",
-        "en": "Cigar"
+        "sv": "Svart hög hatt",
+        "en": "Black top hat"
+      },
+      "category": "huvud",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.14
+      },
+      "widthPct": 62
+    },
+    {
+      "id": "mustasch",
+      "file": "stickers/mustasch.png",
+      "fallback": "stickers/mustasch.svg",
+      "color": "--kt-mustasch",
+      "colorValue": "#E4D2AE",
+      "label": {
+        "sv": "Mustasch",
+        "en": "Moustache"
       },
       "category": "mun",
       "anchor": {
-        "x": 0.62,
-        "y": 0.64
-      },
-      "widthPct": 42
-    },
-    {
-      "id": "djavulsglasogon",
-      "file": "stickers/djavulsglasogon.png",
-      "fallback": "stickers/djavulsglasogon.svg",
-      "color": "--kt-djavulsglasogon",
-      "colorValue": "#F06A3A",
-      "label": {
-        "sv": "Djävulsglasögon med fjädrar",
-        "en": "Devil glasses with feathers"
-      },
-      "category": "ögon",
-      "anchor": {
         "x": 0.5,
-        "y": 0.4
+        "y": 0.56
       },
-      "widthPct": 70
-    },
-    {
-      "id": "filmklappa",
-      "file": "stickers/filmklappa.png",
-      "fallback": "stickers/filmklappa.svg",
-      "color": "--kt-filmklappa",
-      "colorValue": "#6EA0D6",
-      "label": {
-        "sv": "Filmklappa",
-        "en": "Clapperboard"
-      },
-      "category": "skylt",
-      "anchor": {
-        "x": 0.76,
-        "y": 0.84
-      },
-      "widthPct": 40
-    },
-    {
-      "id": "fjadermask",
-      "file": "stickers/fjadermask.png",
-      "fallback": "stickers/fjadermask.svg",
-      "color": "--kt-fjadermask",
-      "colorValue": "#C45C9A",
-      "label": {
-        "sv": "Fjädermask",
-        "en": "Feather mask"
-      },
-      "category": "ögon",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.4
-      },
-      "widthPct": 66
+      "widthPct": 38
     },
     {
       "id": "glasogon-bryn-mustasch",
@@ -86,89 +52,21 @@
       "widthPct": 68
     },
     {
-      "id": "hog-hatt",
-      "file": "stickers/hog-hatt.png",
-      "fallback": "stickers/hog-hatt.svg",
-      "color": "--kt-hog-hatt",
-      "colorValue": "#F4EBD6",
+      "id": "djavulsglasogon",
+      "file": "stickers/djavulsglasogon.png",
+      "fallback": "stickers/djavulsglasogon.svg",
+      "color": "--kt-djavulsglasogon",
+      "colorValue": "#F06A3A",
       "label": {
-        "sv": "Svart hög hatt",
-        "en": "Black top hat"
+        "sv": "Djävulsglasögon med fjädrar",
+        "en": "Devil glasses with feathers"
       },
-      "category": "huvud",
+      "category": "ögon",
       "anchor": {
         "x": 0.5,
-        "y": 0.14
+        "y": 0.4
       },
-      "widthPct": 62
-    },
-    {
-      "id": "lappar-glans",
-      "file": "stickers/lappar-glans.png",
-      "fallback": "stickers/lappar-glans.svg",
-      "color": "--kt-lappar-glans",
-      "colorValue": "#8E1B2C",
-      "label": {
-        "sv": "Glansiga läppar med lite tänder",
-        "en": "Glossy lips with a few teeth"
-      },
-      "category": "mun",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.63
-      },
-      "widthPct": 34
-    },
-    {
-      "id": "lappar-rod",
-      "file": "stickers/lappar-rod.png",
-      "fallback": "stickers/lappar-rod.svg",
-      "color": "--kt-lappar-rod",
-      "colorValue": "#E0242F",
-      "label": {
-        "sv": "Röda läppar",
-        "en": "Red lips"
-      },
-      "category": "mun",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.63
-      },
-      "widthPct": 32
-    },
-    {
-      "id": "lappar-tander",
-      "file": "stickers/lappar-tander.png",
-      "fallback": "stickers/lappar-tander.svg",
-      "color": "--kt-lappar-tander",
-      "colorValue": "#E878B0",
-      "label": {
-        "sv": "Stora leende läppar med tänder",
-        "en": "Big smiling lips with teeth"
-      },
-      "category": "mun",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.63
-      },
-      "widthPct": 42
-    },
-    {
-      "id": "mustasch",
-      "file": "stickers/mustasch.png",
-      "fallback": "stickers/mustasch.svg",
-      "color": "--kt-mustasch",
-      "colorValue": "#E4D2AE",
-      "label": {
-        "sv": "Mustasch",
-        "en": "Moustache"
-      },
-      "category": "mun",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.56
-      },
-      "widthPct": 38
+      "widthPct": 70
     },
     {
       "id": "partyglasogon-randiga",
@@ -205,21 +103,21 @@
       "widthPct": 48
     },
     {
-      "id": "pipa",
-      "file": "stickers/pipa.png",
-      "fallback": "stickers/pipa.svg",
-      "color": "--kt-pipa",
-      "colorValue": "#8FA4B8",
+      "id": "fjadermask",
+      "file": "stickers/fjadermask.png",
+      "fallback": "stickers/fjadermask.svg",
+      "color": "--kt-fjadermask",
+      "colorValue": "#C45C9A",
       "label": {
-        "sv": "Pipa",
-        "en": "Pipe"
+        "sv": "Fjädermask",
+        "en": "Feather mask"
       },
-      "category": "mun",
+      "category": "ögon",
       "anchor": {
-        "x": 0.62,
-        "y": 0.64
+        "x": 0.5,
+        "y": 0.4
       },
-      "widthPct": 40
+      "widthPct": 66
     },
     {
       "id": "prickig-fluga",
@@ -239,21 +137,106 @@
       "widthPct": 36
     },
     {
-      "id": "skylt-drama-queen",
-      "file": "stickers/skylt-drama-queen.png",
-      "fallback": "stickers/skylt-drama-queen.svg",
-      "color": "--kt-skylt-drama-queen",
-      "colorValue": "#B7C98A",
+      "id": "cigarr",
+      "file": "stickers/cigarr.png",
+      "fallback": "stickers/cigarr.svg",
+      "color": "--kt-cigarr",
+      "colorValue": "#A86B3C",
       "label": {
-        "sv": "Drama Queen",
-        "en": "Drama Queen"
+        "sv": "Cigarr",
+        "en": "Cigar"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.62,
+        "y": 0.64
+      },
+      "widthPct": 42
+    },
+    {
+      "id": "pipa",
+      "file": "stickers/pipa.png",
+      "fallback": "stickers/pipa.svg",
+      "color": "--kt-pipa",
+      "colorValue": "#8FA4B8",
+      "label": {
+        "sv": "Pipa",
+        "en": "Pipe"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.62,
+        "y": 0.64
+      },
+      "widthPct": 40
+    },
+    {
+      "id": "lappar-tander",
+      "file": "stickers/lappar-tander.png",
+      "fallback": "stickers/lappar-tander.svg",
+      "color": "--kt-lappar-tander",
+      "colorValue": "#E878B0",
+      "label": {
+        "sv": "Stora leende läppar med tänder",
+        "en": "Big smiling lips with teeth"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.63
+      },
+      "widthPct": 42
+    },
+    {
+      "id": "lappar-glans",
+      "file": "stickers/lappar-glans.png",
+      "fallback": "stickers/lappar-glans.svg",
+      "color": "--kt-lappar-glans",
+      "colorValue": "#8E1B2C",
+      "label": {
+        "sv": "Glansiga läppar med lite tänder",
+        "en": "Glossy lips with a few teeth"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.63
+      },
+      "widthPct": 34
+    },
+    {
+      "id": "lappar-rod",
+      "file": "stickers/lappar-rod.png",
+      "fallback": "stickers/lappar-rod.svg",
+      "color": "--kt-lappar-rod",
+      "colorValue": "#E0242F",
+      "label": {
+        "sv": "Röda läppar",
+        "en": "Red lips"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.63
+      },
+      "widthPct": 32
+    },
+    {
+      "id": "filmklappa",
+      "file": "stickers/filmklappa.png",
+      "fallback": "stickers/filmklappa.svg",
+      "color": "--kt-filmklappa",
+      "colorValue": "#6EA0D6",
+      "label": {
+        "sv": "Filmklappa",
+        "en": "Clapperboard"
       },
       "category": "skylt",
       "anchor": {
-        "x": 0.72,
-        "y": 0.86
+        "x": 0.76,
+        "y": 0.84
       },
-      "widthPct": 52
+      "widthPct": 40
     },
     {
       "id": "skylt-not-drunk",
@@ -264,6 +247,23 @@
       "label": {
         "sv": "Not drunk!",
         "en": "Not drunk!"
+      },
+      "category": "skylt",
+      "anchor": {
+        "x": 0.72,
+        "y": 0.86
+      },
+      "widthPct": 52
+    },
+    {
+      "id": "skylt-drama-queen",
+      "file": "stickers/skylt-drama-queen.png",
+      "fallback": "stickers/skylt-drama-queen.svg",
+      "color": "--kt-skylt-drama-queen",
+      "colorValue": "#B7C98A",
+      "label": {
+        "sv": "Drama Queen",
+        "en": "Drama Queen"
       },
       "category": "skylt",
       "anchor": {
@@ -289,38 +289,6 @@
         "y": 0.14
       },
       "widthPct": 62
-    },
-    {
-      "id": "extra-lappar-lila",
-      "file": "stickers/extra/extra-lappar-lila.png",
-      "color": "--kt-extra-lappar-lila",
-      "colorValue": "#6C3FA0",
-      "label": {
-        "sv": "Violetta stängda läppar",
-        "en": "Violet closed lips"
-      },
-      "category": "mun",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.63
-      },
-      "widthPct": 34
-    },
-    {
-      "id": "extra-lappar-tunga",
-      "file": "stickers/extra/extra-lappar-tunga.png",
-      "color": "--kt-extra-lappar-tunga",
-      "colorValue": "#E39A2B",
-      "label": {
-        "sv": "Stort leende med tunga",
-        "en": "Big smile with tongue"
-      },
-      "category": "mun",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.63
-      },
-      "widthPct": 44
     },
     {
       "id": "extra-partyglasogon-hny",
@@ -353,6 +321,38 @@
         "y": 0.86
       },
       "widthPct": 52
+    },
+    {
+      "id": "extra-lappar-tunga",
+      "file": "stickers/extra/extra-lappar-tunga.png",
+      "color": "--kt-extra-lappar-tunga",
+      "colorValue": "#E39A2B",
+      "label": {
+        "sv": "Stort leende med tunga",
+        "en": "Big smile with tongue"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.63
+      },
+      "widthPct": 44
+    },
+    {
+      "id": "extra-lappar-lila",
+      "file": "stickers/extra/extra-lappar-lila.png",
+      "color": "--kt-extra-lappar-lila",
+      "colorValue": "#6C3FA0",
+      "label": {
+        "sv": "Violetta stängda läppar",
+        "en": "Violet closed lips"
+      },
+      "category": "mun",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.63
+      },
+      "widthPct": 34
     }
   ]
 }
