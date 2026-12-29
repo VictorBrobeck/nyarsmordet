@@ -196,7 +196,7 @@ export function lastSeenLine(b: BuildContext, rng: Rng, owner: string, room: str
   if (!t) return null;
   const person = subject ? personRef(b, rng, subject, t, true) : undefined;
   if (subject && !person) return null;
-  const time = choosePhrase(b, rng, within, { owner, prefer });
+  const time = choosePhrase(b, rng, within, { owner, prefer, crowded: b.idx.rooms.get(room)?.crowded });
   if (!time) return null;
   const d: Draft = { ownerId: owner, type: 'lastSeen', templateId: t.id, time, room, ...(person ? { person } : {}) };
   return isTrue(b, d) ? d : null;

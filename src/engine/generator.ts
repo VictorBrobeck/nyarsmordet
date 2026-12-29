@@ -491,11 +491,13 @@ function fillGeneric(
     if (!d || avoid(d)) continue;
     const pd = parsedDraft(b, d);
     if (clueOf(pd, solution)) continue;
+    const mid = (iv: Interval) => (iv.from + iv.to) / 2;
+    const crowdedTime = guard < 120 && list.some((x) => Math.abs(mid(parsedDraft(b, x.d).iv) - mid(pd.iv)) < 12);
     const dup = list.some((x) => {
       const px = parsedDraft(b, x.d);
       return x.d.type === d?.type && x.d.person?.charId === d.person?.charId && overlaps(px.iv, pd.iv);
     });
-    if (dup) continue;
+    if (dup || crowdedTime) continue;
     const s = suspiciousSubject(pd, idx, solution);
     const sus = book.suspects.get(owner) as Set<string>;
     if (s && !sus.has(s) && sus.size >= 2) continue;

@@ -125,10 +125,10 @@ export function width(i: Interval): number {
 /** Ankarfönster enligt världsformatet: "anchor:<id>[+-N]" (lat matchning av id). */
 export const ANCHOR_REF_RE = /^anchor:([a-z0-9_-]+?)([+-]\d+)?$/;
 
+/** Versal på radens första tecken om det är en bokstav ("00:20 enligt min klocka" lämnas orört). */
 export function capitalizeFirst(s: string): string {
-  const i = s.search(/\p{L}/u);
-  if (i < 0) return s;
-  return s.slice(0, i) + s.charAt(i).toLocaleUpperCase('sv') + s.slice(i + 1);
+  if (!/^\p{L}/u.test(s)) return s;
+  return s.charAt(0).toLocaleUpperCase('sv') + s.slice(1);
 }
 
 export function lowerFirst(s: string): string {
