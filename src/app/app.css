@@ -1,0 +1,218 @@
+/* Appens layout. Alla färger, mått och typsnitt kommer från tokens.css (Vizors stilpaket).
+   Guld (--nm-accent) bara på klickbart. Mässing (--nm-deco-line) bara som déco-dekor.
+   Signaturfärger (--kt-*) bara som små markeringar vid klistermärken, aldrig på klickbart. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nm-gap);
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--nm-margin) + env(safe-area-inset-top)) var(--nm-margin) 0;
+}
+
+.screen__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--nm-gap);
+}
+
+/* "Vad du ska göra nu" – alltid synlig överst. */
+.now-row {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  padding: 12px var(--nm-margin);
+  background: var(--nm-surface);
+  border-radius: var(--nm-radius-card);
+  font-size: var(--nm-size-small);
+  line-height: 1.35;
+}
+
+.now-row__label {
+  flex: none;
+  font-weight: 700;
+  color: var(--nm-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.now-row--error {
+  color: var(--nm-status-danger);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 28px 0 8px;
+  text-align: center;
+}
+
+.deco-fan {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  max-height: 170px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hero__title {
+  position: relative;
+  margin: 56px 0 0;
+  font-size: var(--nm-size-title);
+  line-height: 1.1;
+}
+
+.hero__tagline {
+  position: relative;
+  margin: 12px 0 0;
+  max-width: 30ch;
+  color: var(--nm-text-muted);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--nm-gap);
+}
+
+.nm-choice {
+  min-height: var(--nm-tap);
+  padding: 0 var(--nm-margin);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--nm-motion) var(--nm-ease), color var(--nm-motion) var(--nm-ease);
+}
+
+.join-form {
+  display: grid;
+  gap: 8px;
+}
+
+.join-form label {
+  font-size: var(--nm-size-small);
+  font-weight: 600;
+  color: var(--nm-text-muted);
+}
+
+.field {
+  width: 100%;
+  min-height: var(--nm-tap);
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 2px solid transparent;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-raised);
+  color: var(--nm-text);
+  font-size: var(--nm-size-body);
+}
+
+.field::placeholder {
+  color: var(--nm-text-muted);
+  opacity: 0.8;
+}
+
+.field[aria-invalid='true'] {
+  border-color: var(--nm-status-danger);
+}
+
+.field--code {
+  font-size: var(--nm-size-heading);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.sticker-parade {
+  padding: 8px 0;
+}
+
+.sticker-parade__title {
+  margin: 0 0 12px;
+  font-size: var(--nm-size-heading);
+  text-align: center;
+}
+
+.sticker-parade__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Klistermärke: själva märket syns alltid; signaturfärgen är bara en liten prick. */
+.sticker-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--sticker-size);
+  height: var(--sticker-size);
+  flex: none;
+}
+
+.sticker-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sticker-mark__tick {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--nm-bg);
+  border-radius: 50%;
+  background: var(--sticker-color);
+}
+
+/* En primärhandling per vy, längst ner, nåbar utan scroll. */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--nm-gap);
+  margin: 0 calc(-1 * var(--nm-margin));
+  padding: var(--nm-gap) var(--nm-margin) calc(var(--nm-margin) + env(safe-area-inset-bottom));
+  background: var(--nm-bg);
+}
+
+.action-bar__primary,
+.action-bar__secondary {
+  width: 100%;
+  cursor: pointer;
+  transition: background var(--nm-motion) var(--nm-ease);
+}
+
+.action-bar__secondary {
+  font-size: var(--nm-size-body);
+}

@@ -1,0 +1,23 @@
+/* Lokala typsnitt (kopieras från design/fonts av npm run sync:design). Inga externa anrop, så PWA/Capacitor fungerar offline.
+   Limelight har en vikt: fetstil får inte simuleras. Source Sans 3 levereras än så länge bara i en vikt (se docs/OPEN-QUESTIONS.md). */
+@font-face {
+  font-family: 'Limelight';
+  src: url('./fonts/Limelight.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('./fonts/Source_Sans_3.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+h1,
+h2,
+.nm-display {
+  font-synthesis: none;
+}
