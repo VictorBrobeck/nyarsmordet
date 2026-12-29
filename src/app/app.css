@@ -699,3 +699,111 @@ button:disabled {
 .tray__own-name {
   font-weight: 600;
 }
+
+/* ---------- Tidslinje ---------- */
+
+.choice-list {
+  display: grid;
+  gap: 8px;
+}
+
+.choice-list__item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.choice-list__note {
+  font-size: var(--nm-size-small);
+  font-weight: 600;
+  color: var(--nm-text-muted);
+}
+
+.nm-choice[aria-checked='true'] .line-text__meta,
+.nm-choice[aria-checked='true'] .choice-list__note,
+.nm-choice[aria-pressed='true'] .player-chip__sub {
+  color: var(--nm-on-accent);
+}
+
+.timeline {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  padding: 12px;
+  border-radius: var(--nm-radius-card);
+  background: var(--nm-surface);
+}
+
+.timeline__item:nth-child(even) {
+  background: var(--nm-raised);
+}
+
+.timeline__who {
+  grid-column: 1 / -1;
+}
+
+.timeline__item.nm-row-detained .line-text__body,
+.timeline__item.nm-row-detained .player-chip__name {
+  color: var(--nm-text-detained);
+}
+
+.timeline__item.nm-row-detained .player-chip__selfie {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.timeline__false {
+  align-self: start;
+}
+
+.timeline__move {
+  display: flex;
+  gap: 8px;
+  align-self: center;
+}
+
+.timeline__move button {
+  width: var(--nm-tap);
+  padding: 0;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.filter,
+.window-editor__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.filter__label {
+  font-size: var(--nm-size-small);
+  font-weight: 600;
+  color: var(--nm-text-muted);
+}
+
+select.field {
+  margin-bottom: 0;
+  appearance: auto;
+  cursor: pointer;
+}
+
+.window-editor {
+  display: grid;
+  gap: var(--nm-gap);
+}
+
+.window-editor__save {
+  cursor: pointer;
+}
