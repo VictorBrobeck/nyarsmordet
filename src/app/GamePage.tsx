@@ -36,19 +36,22 @@ function PhaseScreen() {
   }
 }
 
+/** Laddar, eller spelet går inte att nå. Ett avslutat spel är ingen felstatus, bara ett tack. */
 function Waiting({ message, code }: { message: string | null; code: string }) {
   const { t } = useLang();
   return (
     <div className="screen">
-      <NowRow label={t.nowLabel} text={message ?? t.loading} isError={Boolean(message)} />
+      <NowRow label={t.nowLabel} text={message ?? t.loading} isError={Boolean(message) && message !== t.ended} />
       <main className="screen__body screen__body--center">
         <h1 className="screen__title">{t.title}</h1>
-        {message ? (
-          <Link className="nm-button-secondary link-button" to={`/?code=${code}`}>
+      </main>
+      {message ? (
+        <footer className="action-bar">
+          <Link className="nm-button-primary action-bar__primary link-button" to={`/?code=${code}`}>
             {t.toStart}
           </Link>
-        ) : null}
-      </main>
+        </footer>
+      ) : null}
     </div>
   );
 }

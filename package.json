@@ -19,7 +19,8 @@
     "generate": "tsx scripts/generate.ts",
     "e2e": "playwright test",
     "test:e2e": "playwright test",
-    "review:metrics": "tsx scripts/review-metrics.ts"
+    "review:metrics": "tsx scripts/review-metrics.ts",
+    "icons": "tsx scripts/make-icons.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",

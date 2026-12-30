@@ -60,10 +60,17 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   ];
   const all = [host, ...guests];
   const [g1, g2, g3, g4] = guests as [Player, Player, Player, Player];
-  for (const p of all) p.page.on('pageerror', (e) => errors.push(`${p.name}: ${e.message}`));
+  for (const p of all) {
+    p.page.on('pageerror', (e) => errors.push(`${p.name}: ${e.message}`));
+    // CSP-brott (bara i produktionsbygget, PW_DIST=1) syns som konsolfel.
+    p.page.on('console', (m) => m.type() === 'error' && /Content Security Policy/i.test(m.text()) && errors.push(`${p.name}: ${m.text()}`));
+  }
 
-  // Värden skapar ett spel för 5.
+  // Startsidan, sedan skapar värden ett spel för 5.
   const hp = host.page;
+  await hp.goto('/#/?transport=bridge');
+  await expect(hp.locator('.sticker-parade__row img').first()).toBeVisible();
+  await shot(hp, '00-start');
   await hp.goto('/#/new?transport=bridge');
   await hp.getByLabel('Ditt namn').fill(host.name);
   const value = hp.locator('.stepper__value').first();
@@ -105,6 +112,11 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   await shot(hp, '06-selfie-klistermarken');
   await hp.getByRole('button', { name: 'Klar med selfien' }).click();
   await expect(hp.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
+  // Värden får en fråga om hen startar innan alla är klara.
+  await hp.getByRole('button', { name: 'Starta omgång 1' }).click();
+  await expect(hp.getByText(`${all.length - 1} har inte gjort sin selfie. Starta ändå?`)).toBeVisible();
+  await shot(hp, '06b-starta-anda');
+  await hp.getByRole('button', { name: 'Vänta' }).click();
 
   // Gäst 1 väljer en bildfil och lägger ett märke till; Guest 2 och Gäst 3 tar bild med Chromiums kamera;
   // Gäst 4 hoppar över.
@@ -145,6 +157,12 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
     await shot(p, p === hp ? '08-gaster' : '08-gaster-en');
     await p.getByRole('button', { name: p === hp ? 'Stäng' : 'Close' }).click();
   }
+
+  // Min roll går att öppna under spelet.
+  await g2.page.getByRole('button', { name: 'My role' }).click();
+  await expect(g2.page.locator('dialog[open] .role-card')).toBeVisible();
+  await shot(g2.page, '08b-min-roll-en');
+  await g2.page.getByRole('button', { name: 'Close' }).click();
 
   // Omgång 1: alla lägger en rad; Gäst 1 ångrar och lägger igen.
   for (const p of all) {
@@ -244,6 +262,7 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
 
   await hp.getByRole('button', { name: 'Avsluta spelet' }).click();
   await expect(hp.getByText('Spelet är avslutat. Tack för i kväll!')).toBeVisible();
+  await shot(hp, '22-avslutat');
   await expect(g2.page.getByText('The game has ended. Thank you for tonight!')).toBeVisible({ timeout: 20_000 });
 
   server.close();

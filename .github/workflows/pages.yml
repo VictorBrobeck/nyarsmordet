@@ -1,9 +1,13 @@
-# Bygger och publicerar appen på GitHub Pages från main. dev byggs och testas men publiceras inte.
+# Bygger och publicerar appen på GitHub Pages från main. Pull requests mot main byggs och testas men
+# publiceras inte. Supabase-projektets URL och publicerbara nyckel är GitHub Actions-variabler
+# (Settings → Secrets and variables → Actions → Variables): VITE_SUPABASE_URL och
+# VITE_SUPABASE_PUBLISHABLE_KEY. De ligger aldrig i repot; utan dem byggs appen med lokal transport.
+# Pages måste vara inställt på källan "GitHub Actions" (Settings → Pages).
 name: pages
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -27,12 +31,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run sync:design
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
