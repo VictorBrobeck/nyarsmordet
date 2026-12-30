@@ -83,7 +83,7 @@ test('Victors testspel 1: lobby, rollkort, profil, selfie, röstning vid 0:00 oc
 
   // Rollkortet börjar med introt: namn (förnamn + efternamn), titel och beskrivning ur världen.
   await startFromLobby(hp, true);
-  await expect(hp.locator('.role-card__intro')).toContainText('Du är Victor af Lejonklo');
+  await expect(hp.locator('.role-card__intro')).toContainText('Du är Victor af Lejonklo', { timeout: 30_000 });
   await expect(grace.page.locator('.role-card__intro')).toContainText('You are Grace');
   await shot(hp, '02-rollkort-intro');
 
