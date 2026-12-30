@@ -153,6 +153,7 @@ const sv = {
   saving: 'Sparar …',
   nowSelfiePhoto: 'Passa in ansiktet i ramen och tryck Ta bilden. Ditt kännetecken sitter redan på.',
   nowSelfieStickers: 'Dra märket eller tryck Mindre/Större om det behövs. Tryck sedan Klar med selfien.',
+  dragToFace: 'Dra märket till ansiktet',
   selfieTooBig: 'Bilden blev för stor. Försök igen.',
 
   // Tidslinje
@@ -404,6 +405,7 @@ const en: Strings = {
   saving: 'Saving …',
   nowSelfiePhoto: 'Fit your face in the frame and tap Take the photo. Your tell-tale prop is already on.',
   nowSelfieStickers: 'Drag the sticker or tap Smaller/Bigger if needed. Then tap Done with the selfie.',
+  dragToFace: 'Drag the sticker to your face',
   selfieTooBig: 'The picture got too big. Try again.',
 
   timelineTitle: 'The timeline',
