@@ -189,7 +189,7 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
 
   // Filter på rum (bara den egna vyn): välj rummet i den första raden.
   const roomFilter = g1.page.locator('.filter select').first();
-  const firstMeta = ((await g1.page.locator('.timeline__item .line-text__meta').first().textContent()) ?? '').toLowerCase();
+  const firstMeta = ((await g1.page.locator('.timeline__item .line-text__body').first().textContent()) ?? '').toLowerCase();
   const roomOptions = await roomFilter.locator('option').allTextContents();
   const room = roomOptions.slice(1).find((r) => firstMeta.includes(r.toLowerCase())) ?? (roomOptions[1] as string);
   await roomFilter.selectOption({ label: room });
