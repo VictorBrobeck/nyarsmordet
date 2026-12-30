@@ -113,7 +113,7 @@ test('uppladdad överkroppsbild: kännetecknet hamnar på ansiktet', async ({ pa
   await shot(page, '01-uppladdad-overkropp');
 });
 
-test('kamerabild: svart hög hatt, mustasch och cigarr', async ({ page }) => {
+test('kamerabild: svart hög hatt, mustasch, cigarr och pipa', async ({ page }) => {
   test.setTimeout(120_000);
   await openSelfie(page);
   await page.waitForTimeout(800);
@@ -127,5 +127,8 @@ test('kamerabild: svart hög hatt, mustasch och cigarr', async ({ page }) => {
   await shot(page, '03-mustasch');
   await only(page, /^Cigarr$/);
   await shot(page, '04-cigarr');
+  // V9: pipan har samma greppunkt i mungipan som cigarren och får en egen kontrollbild.
+  await only(page, /^Pipa$/);
+  await shot(page, '05-pipa');
 
 });

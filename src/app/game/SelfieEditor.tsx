@@ -46,7 +46,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const [gliding, setGliding] = useState<readonly string[]>([]);
   const [face, setFace] = useState<FaceState>('pending');
-  // Landmärkena i fotot, för märken som läggs till ur brickan på en uppladdad bild.
+  // Landmärkena i fotot, för märken som läggs till ur märkesraden.
   const landmarks = useRef<Landmark[] | null>(null);
   // Uppladdad bild: ansiktet ligger sällan i ramen, så märkena följer landmärkena utan flyttgräns.
   const fromFile = useRef(false);
@@ -140,8 +140,9 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     const key = `${s.id}-${counter.current}`;
     const crown = crownFor(placed.find((p) => isHairId(p.id)));
     const atAnchor = await placeSticker(s, key, crown);
-    const lms = fromFile.current ? landmarks.current : null;
-    const p = lms ? (fitToFace(atAnchor, lms, (await stickerBox(s.id)) ?? { x0: 0, y0: 0, x1: 1, y1: 1 }, undefined, { unbounded: true, crown }) ?? atAnchor) : atAnchor;
+    // Märken ur raden följer också ansiktet (kamerabild: högst MAX_SHIFT från ramen, som kännetecknet).
+    const lms = landmarks.current;
+    const p = lms ? (fitToFace(atAnchor, lms, (await stickerBox(s.id)) ?? { x0: 0, y0: 0, x1: 1, y1: 1 }, undefined, { unbounded: fromFile.current, crown }) ?? atAnchor) : atAnchor;
     setPlaced((list) => [...list, p]);
     setSelected(p.key);
     setFresh(p.key);
