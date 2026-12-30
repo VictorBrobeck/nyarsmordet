@@ -406,6 +406,7 @@
         "sv": "Baron Fredrik af Lejonklo",
         "en": "Baron Fredrik af Lejonklo"
       },
+      "surname": "af Lejonklo",
       "honorific": {
         "sv": "baron",
         "en": "Baron"
@@ -736,6 +737,7 @@
         "sv": "Madame Zelda",
         "en": "Madame Zelda"
       },
+      "surname": "Morell",
       "honorific": {
         "sv": "madame",
         "en": "Madame"
@@ -1915,6 +1917,7 @@
         "sv": "Farbror Oskar",
         "en": "Uncle Oskar"
       },
+      "surname": "Kruse",
       "honorific": {
         "sv": "farbror",
         "en": "Uncle"
@@ -2134,6 +2137,7 @@
         "sv": "Den store Mysto",
         "en": "The Great Mysto"
       },
+      "surname": "Mysto",
       "honorific": {
         "sv": "den store",
         "en": "the Great"
@@ -2246,6 +2250,7 @@
         "sv": "Kocken Pierre",
         "en": "Chef Pierre"
       },
+      "surname": "Dubois",
       "honorific": {
         "sv": "kocken",
         "en": "Chef"

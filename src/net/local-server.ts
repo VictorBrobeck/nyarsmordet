@@ -201,6 +201,16 @@ export class LocalServer {
     this.mutate(s, (g, me) => ({ ...g, players: g.players.map((p) => (p.id === me.id ? { ...p, ready } : p)) }));
   }
 
+  /** Samma regler som nm_pick_sticker: bara i lobbyn, först till kvarn, null ångrar. */
+  pickSticker(s: Session, sticker: string | null): void {
+    if (sticker !== null && !/^[a-z0-9-]{1,40}$/.test(sticker)) throw new GameError('invalid');
+    this.mutate(s, (g, me) => {
+      if (g.phase !== 'lobby') throw new GameError('started');
+      if (sticker !== null && g.players.some((p) => p.id !== me.id && p.sticker === sticker)) throw new GameError('sticker-taken');
+      return { ...g, players: g.players.map((p) => (p.id === me.id ? { ...p, sticker } : p)) };
+    });
+  }
+
   uploadSelfie(s: Session, dataUrl: string): void {
     if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(dataUrl) || dataUrl.length > SELFIE_MAX_CHARS) throw new GameError('invalid');
     const g = this.load(s.code);
@@ -288,6 +298,9 @@ export class LocalServer {
       const ids = new Set(g.players.map((p) => p.id));
       const assigned = new Set(payload.assignments.map((a) => a.playerId));
       if (assigned.size !== ids.size || ![...ids].every((id) => assigned.has(id))) throw new GameError('invalid');
+      // Ett val ur lobbyn får inte ändras (samma som nm_host_seed).
+      const picked = new Map(g.players.map((p) => [p.id, p.sticker]));
+      if (payload.assignments.some((a) => (picked.get(a.playerId) ?? a.sticker) !== a.sticker)) throw new GameError('invalid');
       for (const sec of payload.secrets) {
         this.store.set(secretKey(g.code, sec.playerId), JSON.stringify({ role: sec.role, forced: sec.forced }));
       }

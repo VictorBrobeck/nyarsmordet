@@ -58,8 +58,13 @@ const results = [
 ];
 const timeCap = Math.floor(TARGET_MINUTES / MINUTES_PER_ROUND);
 const standard = results[0] as WorldResult;
-const needed = Math.max(...standard.rows.map((r) => r.recommended));
-const recommended = Math.min(Math.max(needed, 4), timeCap);
+// En omgång per iakttagelse: fler omgångar än rader betyder att raderna tar slut (Victors testspel 1: 5 rader).
+const linesCap = DEFAULT_CONFIG.observationsPerPlayer;
+const fromFive = (w: WorldResult) => w.rows.filter((r) => r.stats.players >= 5);
+const needed = Math.max(...fromFive(standard).map((r) => r.recommended));
+const neededAtFour = standard.rows.find((r) => r.stats.players === 4)?.recommended ?? needed;
+const recommended = Math.min(Math.max(needed, 4), timeCap, linesCap);
+const recommendedAtFour = Math.min(Math.max(neededAtFour, 4), timeCap, DEFAULT_CONFIG.observationsAtFourPlayers);
 
 const lines: string[] = [
   '# Simulering av omgångar',
@@ -68,22 +73,23 @@ const lines: string[] = [
   '',
   '## Rekommendation',
   '',
-  `**Standard maxRounds = ${recommended}.** Värden kan ändra det i lobbyn; sista omgången kräver dom.`,
+  `**Standard maxRounds = ${recommended}** (5–16 spelare), **${recommendedAtFour} vid exakt 4 spelare.** Värden kan ändra det när spelet skapas; sista omgången kräver dom.`,
   '',
-  `- Simuleringen behöver upp till ${needed} omgångar för att gruppens vinstchans ska plana ut (95 % av bästa) i standardvärlden.`,
+  `- Varje spelare har ${linesCap} iakttagelser (${DEFAULT_CONFIG.observationsAtFourPlayers} vid 4 spelare) och lägger en per omgång, så fler omgångar än rader betyder att raderna tar slut.`,
+  `- Simuleringen behöver upp till ${needed} omgångar för att gruppens vinstchans ska plana ut (95 % av bästa) vid 5–16 spelare, och ${neededAtFour} vid 4 spelare.`,
   `- Med cirka ${MINUTES_PER_ROUND} minuter per omgång (lägg rad 1, diskutera 3, rösta 1) ryms ${timeCap} omgångar i målet på ${TARGET_MINUTES} minuter.`,
-  '- Rekommendationen är det mindre av dessa två, men minst 4. Det gör inget om spelet drar över när spänningen är hög; nedräkningarna stannar på 0:00 och låser inget.',
+  '- Rekommendationen är det minsta av de tre, men minst 4. Det gör inget om spelet drar över när spänningen är hög.',
   '',
   '## Per svårighetsnivå (Silvervik)',
   '',
-  '| Nivå | Behövs för att plana ut | Förslag maxRounds | Vinst vid standard, 4 / 8 / 12 / 16 spelare |',
+  '| Nivå | Behövs för att plana ut (5–16 spelare) | Förslag maxRounds | Vinst vid standard, 4 / 8 / 12 / 16 spelare |',
   '|---|---|---|---|',
   ...results
     .filter((w) => w.name === 'silvervik')
     .map((w) => {
-      const need = Math.max(...w.rows.map((r) => r.recommended));
+      const need = Math.max(...fromFive(w).map((r) => r.recommended));
       const at = (n: number) => pct(w.rows.find((r) => r.stats.players === n)?.stats.winRate[recommended] ?? 0);
-      return `| ${DIFF_NAME[w.difficulty]} | ${need} | ${Math.min(Math.max(need, 4), timeCap)} | ${at(4)} / ${at(8)} / ${at(12)} / ${at(16)} |`;
+      return `| ${DIFF_NAME[w.difficulty]} | ${need} | ${Math.min(Math.max(need, 4), timeCap, linesCap)} | ${at(4)} / ${at(8)} / ${at(12)} / ${at(16)} |`;
     }),
   '',
   '## Modell',
@@ -93,14 +99,14 @@ const lines: string[] = [
   '- Annars häktas gruppens främsta misstänkta (avslöjade lögnare, personer i mordrummet). Mördaren och medhjälparen röstar för att häkta ett nyckelvittne.',
   '- Dom kräver mer än hälften av rösterna från de icke-häktade. Lika = ingen dom. Ärliga följer slutsatsen med 90 % (löst) eller 70 % (aning).',
   '- Sista omgången kräver dom. Utan dom vinner mördaren.',
-  '- "6 av 10" är specens kontroll: andel slumpade utfall där fallet går att lösa när varje spelare bara visar 6 slumpade rader och 2 spelare sitter häktade.',
+  '- "60 %" är specens kontroll ("6 av 10"), skalad till 5 rader: andel slumpade utfall där fallet går att lösa när varje spelare bara visar 3 av sina 5 rader (5 av 7 vid 4 spelare) och 2 spelare sitter häktade. Bara mätning (beslut B1).',
   '',
   'Riktiga spelare väljer rader med avsikt, så siffrorna är en försiktig undre gräns för hur snabbt gruppen kan lösa fallet.',
   '',
 ];
 for (const w of results) {
   lines.push(`## ${w.title} (\`${w.name}\`), nivå ${DIFF_NAME[w.difficulty]}`, '');
-  lines.push(`| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid ${recommended} (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 6 av 10 |`);
+  lines.push(`| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid ${recommended} (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |`);
   lines.push('|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of w.rows) {
     const s = r.stats;

@@ -1,9 +1,9 @@
-// Gästgalleriet: alla spelares selfie (eller klistermärke om selfie saknas), karaktärsnamn och ALLA kännetecken,
+// Gästgalleriet: alla spelares selfie (eller klistermärke om selfie saknas), namn (förnamn + efternamn) och ALLA kännetecken,
 // med prop-klistermärket och dess signaturfärg (--kt-*) vid kännetecknet. Lösaren antar att alla kännetecken
 // är kända (Lekas punkt 3), så galleriet går att öppna under hela spelet.
 import { useEffect, useRef } from 'react';
 import { StickerMark } from '../ui/StickerMark';
-import { charName, traitValue } from './format';
+import { charTitle, playerLabel, traitValue } from './format';
 import { useGame } from './GameContext';
 
 export function GuestsSheet({ onClose }: { onClose: () => void }) {
@@ -33,8 +33,8 @@ export function GuestsSheet({ onClose }: { onClose: () => void }) {
                   ) : null}
                 </div>
                 <div className="guests__text">
-                  <h2 className="guests__name">{charName(idx, p.charId, lang)}</h2>
-                  <p className="muted guests__player">{p.name}</p>
+                  <h2 className="guests__name">{playerLabel(idx, p)}</h2>
+                  <p className="muted guests__player">{charTitle(idx, p.charId, lang)}</p>
                   {c ? (
                     <ul className="plain-list guests__traits">
                       {c.traits.map((tr) => (

@@ -8,7 +8,7 @@ import { forcedCard, renderForcedCard } from '../engine/forced-cards';
 import { DEFAULT_CONFIG } from '../engine/generator';
 import { renderObservation, timeInterval } from '../engine/lines';
 import type { EngineConfig, GeneratedCase } from '../engine/types';
-import { LANGS, propSticker, type Character, type Localized, type WorldIndex } from '../engine/world';
+import { LANGS, playerDisplayName, propSticker, type Character, type Localized, type WorldIndex } from '../engine/world';
 import { queryKey, queryWindows } from './queries';
 import type { ForcedCardTable, OwnLine, RoleCard, SeedPayload } from './types';
 
@@ -27,17 +27,52 @@ function localized(fn: (lang: 'sv' | 'en') => string): Localized {
   return out;
 }
 
+/** Spelarna i lobbyn: vald karaktär och det namn de skrev (Victors testspel 1). */
+export interface SeedPlayer {
+  id: string;
+  name: string;
+  charId: string;
+}
+
+/**
+ * Kopia av världsindexet där varje karaktär i spelet heter som spelaren ("Victor af Lejonklo"), så att
+ * rader och tvingade kort (som renderas här) använder samma namn som UI:t. Titeln (honorific) hör till det
+ * gamla namnet och tas bort.
+ */
+export function withPlayerNames(idx: WorldIndex, players: readonly SeedPlayer[]): WorldIndex {
+  const characters = new Map(idx.characters);
+  for (const p of players) {
+    const ch = idx.characters.get(p.charId);
+    if (!ch) continue;
+    const name = playerDisplayName(p.name, ch);
+    characters.set(p.charId, { ...ch, name: { sv: name, en: name }, honorific: undefined });
+  }
+  return { ...idx, characters };
+}
+
+/**
+ * Uppladdningspaketet. Med valda karaktärer (SeedPlayer) får varje spelare sin karaktär och raderna spelarens namn;
+ * med bara id:n (tester, äldre flöde) slumpas tilldelningen.
+ */
 export function buildSeed(
-  idx: WorldIndex,
+  baseIdx: WorldIndex,
   c: GeneratedCase,
-  playerIds: readonly string[],
+  players: readonly string[] | readonly SeedPlayer[],
   cfg: EngineConfig = DEFAULT_CONFIG,
 ): SeedPayload {
-  if (playerIds.length !== c.cast.length) throw new Error(`Fallet har ${c.cast.length} roller men ${playerIds.length} spelare`);
+  if (players.length !== c.cast.length) throw new Error(`Fallet har ${c.cast.length} roller men ${players.length} spelare`);
   const rng = new Rng(`${c.seed}:seed`);
-  // Slumpa vilken spelare som får vilken karaktär; castens ordning får inte följa med.
-  const shuffled = rng.shuffle([...playerIds]);
-  const playerOf = new Map(c.cast.map((m, i) => [m.charId, shuffled[i] as string]));
+  const chosen = players.filter((p): p is SeedPlayer => typeof p !== 'string');
+  const idx = chosen.length > 0 ? withPlayerNames(baseIdx, chosen) : baseIdx;
+  let playerOf: Map<string, string>;
+  if (chosen.length === players.length) {
+    playerOf = new Map(chosen.map((p) => [p.charId, p.id]));
+    if (c.cast.some((m) => !playerOf.has(m.charId))) throw new Error('Fallets karaktärer stämmer inte med spelarnas val');
+  } else {
+    // Slumpa vilken spelare som får vilken karaktär; castens ordning får inte följa med.
+    const shuffled = rng.shuffle(players.map((p) => (typeof p === 'string' ? p : p.id)));
+    playerOf = new Map(c.cast.map((m, i) => [m.charId, shuffled[i] as string]));
+  }
   const lc = contextFor(idx, c);
   const murderer = c.solution.murdererId;
   const accomplice = c.solution.accompliceId;

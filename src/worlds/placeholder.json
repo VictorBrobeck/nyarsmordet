@@ -97,7 +97,7 @@
       }
     },
     {
-      "id": "chef-gaston", "name": { "sv": "Kocken Gaston", "en": "Gaston the Chef" }, "honorific": { "sv": "kocken" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "chef-gaston", "surname": "Lefèvre", "name": { "sv": "Kocken Gaston", "en": "Gaston the Chef" }, "honorific": { "sv": "kocken" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "fransk kock från Södermalm", "en": "French chef from Södermalm" }, "bio": { "sv": "Säger 'oh là là' med stark Stockholmsdialekt.", "en": "Says 'oh là là' with a broad Stockholm accent." },
       "traits": [
         { "id": "mustasch", "kind": "prop", "label": { "sv": "Mustasch", "en": "Moustache" }, "phrase": { "sv": "någon med yvig mustasch", "en": "someone with a bushy moustache" }, "sticker": "mustasch", "sharedWith": ["colonel-carl"] },
@@ -178,7 +178,7 @@
       }
     },
     {
-      "id": "countess-ottilia", "name": { "sv": "Grevinnan Ottilia", "en": "Countess Ottilia" }, "honorific": { "sv": "grevinnan", "en": "Countess" }, "pronoun": { "sv": "hon", "en": "she" },
+      "id": "countess-ottilia", "surname": "Gyllenhök", "name": { "sv": "Grevinnan Ottilia", "en": "Countess Ottilia" }, "honorific": { "sv": "grevinnan", "en": "Countess" }, "pronoun": { "sv": "hon", "en": "she" },
       "title": { "sv": "utfattig grevinna", "en": "penniless countess" }, "bio": { "sv": "Bär släktens juveler, eller kopior av dem.", "en": "Wears the family jewels, or copies of them." },
       "traits": [
         { "id": "fjadermask", "kind": "prop", "label": { "sv": "Fjädermask", "en": "Feather mask" }, "phrase": { "sv": "någon i fjädermask", "en": "someone in a feather mask" }, "sticker": "fjadermask", "sharedWith": ["actress-rut"] },
@@ -211,7 +211,7 @@
       }
     },
     {
-      "id": "butler-albin", "name": { "sv": "Butlern Albin", "en": "Albin the Butler" }, "honorific": { "sv": "butlern" }, "pronoun": { "sv": "han", "en": "he" },
+      "id": "butler-albin", "surname": "Ahlgren", "name": { "sv": "Butlern Albin", "en": "Albin the Butler" }, "honorific": { "sv": "butlern" }, "pronoun": { "sv": "han", "en": "he" },
       "title": { "sv": "butler i trettio år", "en": "butler for thirty years" }, "bio": { "sv": "Ser allt, säger inget, minns mer.", "en": "Sees everything, says nothing, remembers more." },
       "traits": [
         { "id": "prickig-fluga", "kind": "prop", "label": { "sv": "Prickig fluga", "en": "Polka-dot bow tie" }, "phrase": { "sv": "någon med prickig fluga", "en": "someone with a polka-dot bow tie" }, "sticker": "prickig-fluga" },

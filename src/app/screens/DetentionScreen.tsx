@@ -2,7 +2,7 @@
 // förberäknade tvingade kort visas för alla, i samma kortstil oavsett roll.
 import { useId, useState } from 'react';
 import { queryWindows } from '../../game/queries';
-import { charName, clockOf, inRoom, playerById, roomName } from '../game/format';
+import { charTitle, clockOf, inRoom, playerById, playerLabel, roomName } from '../game/format';
 import { GameShell, type Action } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { ResultBanner } from '../game/ResultBanner';
@@ -29,7 +29,7 @@ export function DetentionScreen() {
   // Nästa omgång syns men går inte att trycka förrän frågan är ställd.
   const secondary = [ask && next ? { ...next, disabled: true } : null];
 
-  const name = detained?.name ?? '';
+  const name = playerLabel(idx, detained);
   const now = me.id === game.detainedId ? t.nowDetentionMe : asked ? t.nowDetentionCard : isHost ? t.nowDetentionHost : t.nowDetentionWait(name);
 
   return (
@@ -38,8 +38,8 @@ export function DetentionScreen() {
       {detained ? (
         <section className="nm-card">
           <PlayerChip
-            name={detained.name}
-            sub={charName(idx, detained.charId, lang)}
+            name={playerLabel(idx, detained)}
+            sub={charTitle(idx, detained.charId, lang)}
             sticker={detained.sticker}
             selfie={selfies[detained.id]}
             status={{ text: t.detained, tone: 'detained' }}

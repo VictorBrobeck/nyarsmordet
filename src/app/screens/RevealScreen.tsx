@@ -1,6 +1,6 @@
 // Avslöjandet: utfallet i en mening, mördaren och medhjälparen, hur det gick till, om gruppens tidsfönster
 // var rätt, offrets kväll minut för minut (Mordet markerat med ord), hemligheterna och de falska raderna.
-import { charName, clockOf, inRoom, playerById, playerLabel, roomName, victimName, weaponName, windowIsRight } from '../game/format';
+import { charTitle, clockOf, inRoom, playerById, playerLabel, roomName, victimName, weaponName, windowIsRight } from '../game/format';
 import { GameShell } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { TimelineList } from '../game/TimelineList';
@@ -47,7 +47,7 @@ export function RevealScreen() {
 
   const chip = (id: string | null) => {
     const p = playerById(players, id);
-    return p ? <PlayerChip name={p.name} sub={charName(idx, p.charId, lang)} sticker={p.sticker} selfie={selfies[p.id]} size="large" /> : null;
+    return p ? <PlayerChip name={playerLabel(idx, p)} sub={charTitle(idx, p.charId, lang)} sticker={p.sticker} selfie={selfies[p.id]} size="large" /> : null;
   };
 
   return (

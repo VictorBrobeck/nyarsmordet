@@ -3,7 +3,7 @@
 // Flyttknapparna fungerar bara mot ett grannkort vars spann överlappar.
 import type { TimelineEntry } from '../../game/types';
 import { PlayerChip } from '../ui/PlayerChip';
-import { charName, playerById } from './format';
+import { charTitle, playerById, playerLabel } from './format';
 import { useGame } from './GameContext';
 import { LineText } from './LineText';
 import { moveWithinOverlap } from './timeline-order';
@@ -38,8 +38,8 @@ export function TimelineList({ entries, full = entries, canMove, falseIds, empty
           <li key={e.id} className={`timeline__item${detained ? ' nm-row-detained' : ''}`}>
             <div className="timeline__who">
               <PlayerChip
-                name={p?.name ?? ''}
-                sub={charName(idx, p?.charId ?? null, lang)}
+                name={playerLabel(idx, p)}
+                sub={charTitle(idx, p?.charId ?? null, lang)}
                 sticker={p?.sticker ?? null}
                 selfie={p ? selfies[p.id] : undefined}
                 status={detained ? { text: t.detained, tone: 'detained' } : undefined}

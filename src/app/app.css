@@ -57,6 +57,77 @@ select {
   line-height: 1.35;
 }
 
+/* Lobbyns val av kännetecken: två kolumner med märke, kännetecken och efternamn/titel. */
+.attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.attribute-grid__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.attribute-grid__item.is-taken {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.attribute-grid__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  /* Långa ord ("Djävulsglasögon") får inte trycka ut sidan i sidled. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.attribute-grid__label {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.attribute-grid__sub {
+  font-size: var(--nm-size-small);
+  color: var(--nm-text-muted);
+  line-height: 1.25;
+}
+
+.nm-choice[aria-checked='true'] .attribute-grid__sub {
+  color: var(--nm-on-accent);
+}
+
+/* Nu-raden och den fasta knappen Min profil (Victors testspel 1) följer med när man scrollar. */
+.screen__top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.screen__top .now-row {
+  position: static;
+  flex: 1;
+}
+
+.profile-button {
+  flex: none;
+  min-height: var(--nm-tap);
+  padding: 0 14px;
+  cursor: pointer;
+}
+
 .now-row__label {
   flex: none;
   font-weight: 700;
@@ -522,7 +593,7 @@ button:disabled {
   margin: 12px 0 0;
 }
 
-/* Ark ovanpå skärmen (Min roll). */
+/* Ark ovanpå skärmen (Min profil, Gäster). */
 .sheet {
   width: 100%;
   max-width: 480px;
@@ -552,6 +623,24 @@ button:disabled {
 }
 
 /* Rollkortet. */
+.role-card__selfie {
+  flex: none;
+  width: 96px;
+  height: 128px;
+  border-radius: var(--nm-radius-card);
+  object-fit: cover;
+}
+
+.role-card__who {
+  display: grid;
+  gap: 6px;
+}
+
+.role-card__intro {
+  margin: 0;
+  color: var(--nm-text-muted);
+}
+
 .role-card {
   display: grid;
   gap: var(--nm-gap);
@@ -560,7 +649,7 @@ button:disabled {
 .role-card__head {
   display: flex;
   gap: 12px;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .role-card__name {

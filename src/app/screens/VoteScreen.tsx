@@ -3,7 +3,7 @@
 // röstningen stängs automatiskt (nm_close_vote_if_due, från vilken mobil som helst). Värden kan stänga tidigare.
 import { useEffect, useState } from 'react';
 import type { BallotAction } from '../../game/types';
-import { actionsFor, buildBallot, charName, playerById, sameBallot, targetsFor } from '../game/format';
+import { actionsFor, buildBallot, charTitle, playerById, playerLabel, sameBallot, targetsFor } from '../game/format';
 import { GameShell, type Action } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { phaseRemaining } from '../game/format';
@@ -102,15 +102,15 @@ export function VoteScreen() {
             </div>
           ) : null}
 
-          {action === 'keep' ? <p className="nm-card">{detained ? t.keepWho(detained.name) : t.keepNobody}</p> : null}
+          {action === 'keep' ? <p className="nm-card">{detained ? t.keepWho(playerLabel(idx, detained)) : t.keepNobody}</p> : null}
 
           {targets.length > 0 ? (
             <div role="radiogroup" aria-label={t.pickPerson} className="person-choices">
               {targets.map((p) => (
                 <button key={p.id} type="button" role="radio" aria-checked={target === p.id} className="nm-choice person-choices__item" onClick={() => setTarget(p.id)}>
                   <PlayerChip
-                    name={p.id === me.id ? `${p.name} (${t.you})` : p.name}
-                    sub={charName(idx, p.charId, lang)}
+                    name={p.id === me.id ? `${playerLabel(idx, p)} (${t.you})` : playerLabel(idx, p)}
+                    sub={charTitle(idx, p.charId, lang)}
                     sticker={p.sticker}
                     selfie={selfies[p.id]}
                     inButton

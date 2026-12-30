@@ -1,11 +1,12 @@
 // Ramen runt varje spelskärm: raden "Nu", omgång, fasens nedräkning (stannar på 0:00, låser inget),
-// totalklockan, Min roll och en handlingsrad längst ner med högst en guldfylld primärhandling.
+// totalklockan, en fast knapp Min profil (alla vyer) och en handlingsrad längst ner med högst en guldfylld
+// primärhandling.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NowRow } from '../ui/NowRow';
 import { formatDuration, phaseRemaining, totalElapsed } from './format';
 import { useGame } from './GameContext';
 import { GuestsSheet } from './GuestsSheet';
-import { RoleSheet } from './RoleSheet';
+import { ProfileSheet } from './ProfileSheet';
 import { useNow } from './useNow';
 
 export interface Action {
@@ -23,15 +24,13 @@ interface GameShellProps {
   secondary?: (Action | null)[];
   /** Kort status under knapparna i foten. */
   barNote?: string | null;
-  /** Rollsidan visar redan rollen: ingen Min roll-knapp. */
-  hideRoleButton?: boolean;
   children: ReactNode;
 }
 
-export function GameShell({ now, title, primary, secondary = [], barNote, hideRoleButton = false, children }: GameShellProps) {
-  const { t, snap, notice, role, clockOffset } = useGame();
+export function GameShell({ now, title, primary, secondary = [], barNote, children }: GameShellProps) {
+  const { t, snap, notice, clockOffset } = useGame();
   const clock = useNow() + clockOffset;
-  const [roleOpen, setRoleOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [guestsOpen, setGuestsOpen] = useState(false);
   const g = snap.game;
   const remaining = phaseRemaining(g, clock);
@@ -56,7 +55,12 @@ export function GameShell({ now, title, primary, secondary = [], barNote, hideRo
 
   return (
     <div className="screen">
-      <NowRow label={t.nowLabel} text={notice ?? now} isError={Boolean(notice)} />
+      <div className="screen__top">
+        <NowRow label={t.nowLabel} text={notice ?? now} isError={Boolean(notice)} />
+        <button type="button" className="nm-button-secondary profile-button" onClick={() => setProfileOpen(true)}>
+          {t.myRole}
+        </button>
+      </div>
       {showMeta ? (
         <div className="game-meta">
           <span className="game-meta__round">
@@ -77,11 +81,6 @@ export function GameShell({ now, title, primary, secondary = [], barNote, hideRo
           <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setGuestsOpen(true)}>
             {t.guests}
           </button>
-          {role && !hideRoleButton ? (
-            <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setRoleOpen(true)}>
-              {t.myRole}
-            </button>
-          ) : null}
         </div>
       ) : null}
 
@@ -121,7 +120,7 @@ export function GameShell({ now, title, primary, secondary = [], barNote, hideRo
         </footer>
       ) : null}
 
-      {roleOpen && role ? <RoleSheet onClose={() => setRoleOpen(false)} /> : null}
+      {profileOpen ? <ProfileSheet onClose={() => setProfileOpen(false)} /> : null}
       {guestsOpen ? <GuestsSheet onClose={() => setGuestsOpen(false)} /> : null}
     </div>
   );

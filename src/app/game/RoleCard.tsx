@@ -1,32 +1,47 @@
-// Den hemliga rollen: namn, roll och mål, motiv, kännetecken, hemlighet och de egna iakttagelserna.
-// Bara spelarens egen RoleCard (från transporten) visas; falska rader märks bara för mördare/medhjälpare.
-import { propSticker } from '../../engine/world';
+// Den hemliga rollen: namn och kort intro, roll och mål, motiv, kännetecken, hemlighet och de egna
+// iakttagelserna. Bara spelarens egen RoleCard (från transporten) visas; falska rader märks bara för
+// mördare/medhjälpare. CharacterHead används också i profilen innan spelet startat.
+import { propSticker, type Character } from '../../engine/world';
 import { StickerMark } from '../ui/StickerMark';
-import { charName, clockOf, fillVictim, inRoom, playerById, playerLabel, victimName, weaponName } from './format';
+import { clockOf, fillVictim, inRoom, playerById, playerLabel, victimName, weaponName } from './format';
 import { useGame } from './GameContext';
 import { LineText } from './LineText';
 
+/** Selfie (eller kännetecknet), namnet "Victor af Lejonklo" och introt ur världen: titel + kort beskrivning. */
+export function CharacterHead({ c, name, selfie }: { c: Character; name: string; selfie?: string }) {
+  const { t, lang } = useGame();
+  const title = c.title?.[lang] ?? '';
+  return (
+    <header className="nm-card role-card__head">
+      {selfie ? (
+        <img className="role-card__selfie" src={selfie} alt="" width={96} height={128} />
+      ) : (
+        <StickerMark stickerId={propSticker(c)} size={64} />
+      )}
+      <div className="role-card__who">
+        <h2 className="role-card__name">{name}</h2>
+        <p className="role-card__intro">
+          {t.roleIntro(name, title)} {c.bio?.[lang] ?? ''}
+        </p>
+      </div>
+    </header>
+  );
+}
+
 export function RoleCardView() {
-  const { t, lang, idx, role, snap } = useGame();
+  const { t, lang, idx, role, snap, me, selfies } = useGame();
   if (!role) return null;
   const c = idx.characters.get(role.charId);
   if (!c) return null;
   const partner = playerLabel(idx, playerById(snap.players, role.partnerId), lang);
   const victim = idx.world.victims.find((v) => v.id === snap.game.victimId);
-  const sticker = propSticker(c);
   const roleLine = role.role === 'murderer' ? t.roleMurderer : role.role === 'accomplice' ? t.roleAccomplice : t.roleInnocent;
   const goal = role.role === 'murderer' ? t.roleMurdererGoal : role.role === 'accomplice' ? t.roleAccompliceGoal : t.roleInnocentGoal;
   const hasFalse = role.lines.some((l) => l.isFalse);
 
   return (
     <article className="role-card">
-      <header className="nm-card role-card__head">
-        <StickerMark stickerId={sticker} size={64} />
-        <div>
-          <h2 className="role-card__name">{charName(idx, role.charId, lang)}</h2>
-          {c.title ? <p className="muted">{c.title[lang]}</p> : null}
-        </div>
-      </header>
+      <CharacterHead c={c} name={playerLabel(idx, me)} selfie={selfies[me.id]} />
 
       <section className={`nm-card role-card__role role-card__role--${role.role}`}>
         <p className="role-card__verdict">{roleLine}</p>

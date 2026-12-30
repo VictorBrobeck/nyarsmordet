@@ -6,6 +6,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { BridgeServer } from './bridge-server';
+import { pickTrait, startFromLobby } from './lobby';
 import { useFaceCamera } from './fake-camera';
 import { auditStyle } from './style-audit';
 
@@ -51,12 +52,13 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   const server = new BridgeServer();
   const errors: string[] = [];
 
-  const host = await newPlayer(browser, server, 'Värd', 'sv', true);
+  // Riktiga förnamn: spelarna heter förnamn + karaktärens efternamn i spelet (Victors testspel 1).
+  const host = await newPlayer(browser, server, 'Victor', 'sv', true);
   const guests = [
-    await newPlayer(browser, server, 'Gäst 1', 'sv'),
-    await newPlayer(browser, server, 'Guest 2', 'en'),
-    await newPlayer(browser, server, 'Gäst 3', 'sv'),
-    await newPlayer(browser, server, 'Gäst 4', 'sv'),
+    await newPlayer(browser, server, 'Linn', 'sv'),
+    await newPlayer(browser, server, 'Grace', 'en'),
+    await newPlayer(browser, server, 'Hack', 'sv'),
+    await newPlayer(browser, server, 'Leka', 'sv'),
   ];
   const all = [host, ...guests];
   const [g1, g2, g3, g4] = guests as [Player, Player, Player, Player];
@@ -92,11 +94,12 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
     await g.page.waitForURL(/#\/game\//);
   }
   await expect(hp.getByText(`${all.length} av ${all.length} är med`, { exact: true })).toBeVisible();
+  for (const [i, p] of all.entries()) await pickTrait(p.page, i);
   await shot(hp, '03-lobby-vard');
   await shot(g2.page, '03-lobby-spelare-en');
 
   // Roll.
-  await hp.getByRole('button', { name: 'Starta spelet' }).click();
+  await startFromLobby(hp, true);
   for (const p of all) await expect(p.page.getByRole('heading', { name: L(p, 'Din hemliga roll', 'Your secret role') })).toBeVisible({ timeout: 30_000 });
   await shot(hp, '04-roll');
   await shot(g2.page, '04-roll-en');
@@ -118,8 +121,8 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   await shot(hp, '06b-starta-anda');
   await hp.getByRole('button', { name: 'Vänta' }).click();
 
-  // Gäst 1 väljer en bildfil och lägger ett märke till; Guest 2 och Gäst 3 tar bild med Chromiums kamera;
-  // Gäst 4 hoppar över.
+  // Linn väljer en bildfil och lägger ett märke till; Grace och Hack tar bild med Chromiums kamera;
+  // Leka hoppar över.
   await g1.page.getByRole('button', { name: 'Gör selfien' }).click();
   const chooser = g1.page.waitForEvent('filechooser');
   await g1.page.getByRole('button', { name: 'Välj en bild' }).click();
@@ -158,13 +161,13 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
     await p.getByRole('button', { name: p === hp ? 'Stäng' : 'Close' }).click();
   }
 
-  // Min roll går att öppna under spelet.
-  await g2.page.getByRole('button', { name: 'My role' }).click();
+  // Min profil går att öppna under spelet.
+  await g2.page.getByRole('button', { name: 'My profile' }).click();
   await expect(g2.page.locator('dialog[open] .role-card')).toBeVisible();
   await shot(g2.page, '08b-min-roll-en');
   await g2.page.getByRole('button', { name: 'Close' }).click();
 
-  // Omgång 1: alla lägger en rad; Gäst 1 ångrar och lägger igen.
+  // Omgång 1: alla lägger en rad; Linn ångrar och lägger igen.
   for (const p of all) {
     await p.page.locator('.choice-list__item').first().click();
     if (p === host) await shot(hp, '09-valj-rad');
@@ -211,10 +214,10 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   await hp.locator('.window-editor').scrollIntoViewIfNeeded();
   await shot(hp, '12-tidsfonster');
 
-  // Häktning: alla röstar på Gäst 3.
+  // Häktning: alla röstar på Hack.
   await hp.getByRole('button', { name: 'Till röstningen' }).click();
   for (const p of all) {
-    await p.page.getByRole('radio', { name: /Gäst 3/ }).click();
+    await p.page.getByRole('radio', { name: /Hack/ }).click();
     if (p === host) await shot(hp, '13-rostning-haktning');
     await p.page.getByRole('button', { name: L(p, 'Rösta', 'Vote'), exact: true }).click();
     await expect(p.page.getByText(L(p, 'Din röst är inne', 'Your vote is in'), { exact: false }).first()).toBeVisible();
@@ -249,12 +252,12 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   await hp.getByRole('button', { name: 'Till diskussionen' }).click();
   await hp.getByRole('button', { name: 'Till röstningen' }).click();
 
-  // Gruppens val: Häkta annan / Behåll / Döm. Alla fyra icke-häktade dömer Gäst 1 (majoritet krävs: 3).
+  // Gruppens val: Häkta annan / Behåll / Döm. Alla fyra icke-häktade dömer Linn (majoritet krävs: 3).
   await expect(hp.getByRole('radio', { name: 'Behåll' })).toBeVisible();
   await shot(hp, '18-gruppens-val');
   for (const p of [host, g1, g2, g4]) {
     await p.page.getByRole('radio', { name: L(p, 'Döm', 'Convict'), exact: true }).click();
-    await p.page.getByRole('radio', { name: /Gäst 1/ }).click();
+    await p.page.getByRole('radio', { name: /Linn/ }).click();
     if (p === host) await shot(hp, '19-dom');
     await p.page.getByRole('button', { name: L(p, 'Rösta', 'Vote'), exact: true }).click();
   }

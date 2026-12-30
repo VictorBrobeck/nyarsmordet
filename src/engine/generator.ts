@@ -75,13 +75,15 @@ export function generateCase(idx: WorldIndex, opts: GenerateOptions, diag: Gener
   }
   const seed = String(opts.seed);
   const difficulty: Difficulty = opts.difficulty ?? 'medium';
+  // Valda karaktärer kontrolleras före försöken: ett fel där är permanent, inte ett misslyckat försök.
+  const cast = opts.cast ? validCast(idx, players, opts.cast) : undefined;
   // Medel behåller samma seedström som tidigare; andra nivåer får en egen.
   const base = new Rng(`${idx.world.meta.id}:${players}:${seed}${difficulty === 'medium' ? '' : `:${difficulty}`}`);
   let last = '';
   for (let attempt = 0; attempt < cfg.maxAttempts; attempt++) {
     const rng = base.fork(attempt);
     try {
-      const c = buildAttempt(idx, cfg, players, rng, seed, attempt + 1, difficulty);
+      const c = buildAttempt(idx, cfg, players, rng, seed, attempt + 1, difficulty, cast);
       const report = checkCase(idx, c, cfg);
       if (report.ok) return c;
       last = report.failures[0] ?? 'okänt';
@@ -95,7 +97,8 @@ export function generateCase(idx: WorldIndex, opts: GenerateOptions, diag: Gener
 }
 
 /** Hård regel: alla valda karaktärer har olika prop-sticker. */
-export function pickCast(idx: WorldIndex, n: number, rng: Rng): string[] {
+export function pickCast(idx: WorldIndex, n: number, rng: Rng, chosen?: readonly string[]): string[] {
+  if (chosen) return validCast(idx, n, chosen);
   const bySticker = new Map<string, Character[]>();
   for (const c of idx.world.characters) {
     const s = propSticker(c);
@@ -104,6 +107,16 @@ export function pickCast(idx: WorldIndex, n: number, rng: Rng): string[] {
   }
   if (bySticker.size < n) throw new GenerationError(`Bara ${bySticker.size} olika prop-stickers för ${n} spelare`);
   return rng.shuffle([...bySticker.keys()]).slice(0, n).map((s) => rng.pick(bySticker.get(s) as Character[]).id);
+}
+
+/** Valda karaktärer: rätt antal, finns i världen, olika prop-stickers. */
+function validCast(idx: WorldIndex, n: number, chosen: readonly string[]): string[] {
+  if (chosen.length !== n) throw new GenerationError(`${chosen.length} valda karaktärer för ${n} spelare`);
+  const missing = chosen.find((id) => !idx.characters.has(id));
+  if (missing) throw new GenerationError(`Okänd karaktär: ${missing}`);
+  const stickers = chosen.map((id) => propSticker(idx.characters.get(id) as Character));
+  if (new Set(stickers).size !== n) throw new GenerationError('Två valda karaktärer har samma kännetecken');
+  return [...chosen];
 }
 
 interface Plan {
@@ -139,8 +152,8 @@ interface Plan {
 /** Varje avgörande pusselbit finns hos exakt så här många spelare (beslut 29 dec, OPEN-QUESTIONS). */
 export const CLUE_HOLDERS = 2;
 
-function makePlan(idx: WorldIndex, cfg: EngineConfig, profile: DifficultyProfile, n: number, rng: Rng): Plan {
-  const cast = pickCast(idx, n, rng);
+function makePlan(idx: WorldIndex, cfg: EngineConfig, profile: DifficultyProfile, n: number, rng: Rng, chosen?: readonly string[]): Plan {
+  const cast = pickCast(idx, n, rng, chosen);
   const murderer = rng.pick(cast);
   const accomplice = n >= cfg.accompliceMinPlayers ? rng.pick(cast.filter((c) => c !== murderer)) : undefined;
   const honest = cast.filter((c) => c !== murderer && c !== accomplice);
@@ -320,9 +333,10 @@ export function buildAttempt(
   seed: string,
   attempts: number,
   difficulty: Difficulty = 'medium',
+  cast?: readonly string[],
 ): GeneratedCase {
   const profile = difficultyProfile(difficulty);
-  const p = makePlan(idx, cfg, profile, n, rng.fork('plan'));
+  const p = makePlan(idx, cfg, profile, n, rng.fork('plan'), cast);
   const { commits, forbidden } = commitmentsFor(idx, p, rng.fork('commit'));
   const pos = simulateEvening(idx, [...p.cast, 'victim'], commits, forbidden, rng.fork('sim'));
   const roomIdx = new Map(idx.roomIds.map((r, i) => [r, i]));

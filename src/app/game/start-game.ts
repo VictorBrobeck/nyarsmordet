@@ -5,7 +5,9 @@ import type { Difficulty } from '../../engine/types';
 import type { SeedPayload, Session } from '../../game/types';
 import { GameError, type GameTransport } from '../../net/transport';
 
-export type CaseGenerator = (req: { worldId: string; playerIds: string[]; difficulty: Difficulty }) => Promise<SeedPayload>;
+import type { LobbyPlayer } from './case-builder';
+
+export type CaseGenerator = (req: { worldId: string; playerIds: string[]; players: LobbyPlayer[]; difficulty: Difficulty }) => Promise<SeedPayload>;
 
 export async function startGame(
   transport: GameTransport,
@@ -16,7 +18,12 @@ export async function startGame(
 ): Promise<void> {
   for (let attempt = 1; ; attempt++) {
     const fresh = await transport.snapshot(session);
-    const payload = await generate({ worldId: fresh.game.worldId, playerIds: fresh.players.map((p) => p.id), difficulty });
+    const payload = await generate({
+      worldId: fresh.game.worldId,
+      playerIds: fresh.players.map((p) => p.id),
+      players: fresh.players.map((p) => ({ id: p.id, name: p.name, sticker: p.sticker })),
+      difficulty,
+    });
     try {
       await transport.seedCase(session, payload);
       return;

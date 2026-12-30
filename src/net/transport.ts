@@ -28,6 +28,7 @@ export type GameErrorCode =
   | 'not-found'
   | 'name-taken'
   | 'vote-closed'
+  | 'sticker-taken'
   | 'network';
 
 /** Namn jämförs utan skillnad på stora/små bokstäver och extra mellanslag (samma som SQL: lower(clean_name)). */
@@ -56,6 +57,8 @@ export interface GameTransport {
   myRole(s: Session): Promise<RoleCard | null>;
   setLang(s: Session, lang: Lang): Promise<void>;
   setReady(s: Session, ready: boolean): Promise<void>;
+  /** Lobbyn: väljer kännetecken (först till kvarn, sticker-taken om någon annan har det); null ångrar. */
+  pickSticker(s: Session, sticker: string | null): Promise<void>;
   /** Komprimerad JPEG som data-URL (max 512 px, cirka 60 kB). */
   uploadSelfie(s: Session, dataUrl: string): Promise<void>;
   /** Selfies för spelarna i samma spel: spelar-id -> data-URL. */

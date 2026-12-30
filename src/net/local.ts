@@ -85,6 +85,9 @@ export class LocalTransport implements GameTransport {
   async setReady(s: Session, ready: boolean): Promise<void> {
     return this.write(s.code, 'state', () => this.server.setReady(s, ready));
   }
+  async pickSticker(s: Session, sticker: string | null): Promise<void> {
+    return this.write(s.code, 'state', () => this.server.pickSticker(s, sticker));
+  }
   async uploadSelfie(s: Session, dataUrl: string): Promise<void> {
     await this.write(s.code, 'selfies', () => this.server.uploadSelfie(s, dataUrl));
     this.signals.post(s.code, { type: 'changed', what: 'state' });

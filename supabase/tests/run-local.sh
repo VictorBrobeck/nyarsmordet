@@ -19,5 +19,6 @@ psql < supabase/tests/rls-smoke.sql
 psql < supabase/tests/flow.sql
 npx tsx supabase/tests/vote-parity.ts | psql
 psql < supabase/tests/vote-deadline.sql
+psql < supabase/tests/pick-sticker.sql
 bash supabase/tests/concurrent-votes.sh "$name"
 echo "SQL-testerna gick igenom."

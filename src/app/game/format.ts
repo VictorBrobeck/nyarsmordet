@@ -1,6 +1,6 @@
 // Rena hjälpfunktioner för skärmarna: klockor, namn, filter, tidsfönster och röstval. Inget DOM/React här,
 // så att det går att testa i Node (tests/ui-format.test.ts).
-import type { Lang, WorldIndex } from '../../engine/world';
+import { playerDisplayName, selectableCharacters, type Character, type Lang, type WorldIndex } from '../../engine/world';
 import type { Ballot, BallotAction, PublicGame, PublicPlayer, TimelineEntry, VoteKind } from '../../game/types';
 
 /** Steg och marginal för gruppens tidsfönster (OPEN-QUESTIONS 12). */
@@ -67,11 +67,26 @@ export function playerById(players: readonly PublicPlayer[], id: string | null |
   return id ? players.find((p) => p.id === id) : undefined;
 }
 
-/** "Anna (Grevinnan Lind)": spelarens eget namn och karaktären, så att rader kopplas till en person. */
-export function playerLabel(idx: WorldIndex | null, p: PublicPlayer | undefined, lang: Lang): string {
+/** Spelarens karaktär: den tilldelade, eller i lobbyn den bakom det valda kännetecknet. */
+export function playerCharacter(idx: WorldIndex | null, p: PublicPlayer | undefined): Character | undefined {
+  if (!idx || !p) return undefined;
+  if (p.charId) return idx.characters.get(p.charId);
+  return p.sticker ? selectableCharacters(idx).get(p.sticker) : undefined;
+}
+
+/**
+ * Namnet överallt (Victors testspel 1): spelarens förnamn + karaktärens efternamn, "Victor af Lejonklo".
+ * Innan spelaren har en karaktär: namnet hen skrev.
+ */
+export function playerLabel(idx: WorldIndex | null, p: PublicPlayer | undefined, _lang?: Lang): string {
   if (!p) return '';
-  const c = idx ? charName(idx, p.charId, lang) : '';
-  return c ? `${p.name} (${c})` : p.name;
+  const c = playerCharacter(idx, p);
+  return c ? playerDisplayName(p.name, c) : p.name;
+}
+
+/** Karaktärens korta titel ("självutnämnd baron"), som undertext under namnet. */
+export function charTitle(idx: WorldIndex, charId: string | null, lang: Lang): string {
+  return charId ? (idx.characters.get(charId)?.title?.[lang] ?? '') : '';
 }
 
 export interface TimeSlot {

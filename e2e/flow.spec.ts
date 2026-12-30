@@ -1,6 +1,10 @@
 // Hela spelet i webbläsaren med LocalTransport (?transport=local): en flik per spelare i samma kontext,
 // BroadcastChannel mellan flikarna. Skärmdumpar vid 390 px i test-results/screens/.
 import { expect, test, type Page } from '@playwright/test';
+import { pickTrait, startFromLobby } from './lobby';
+
+// Riktiga förnamn: i spelet heter man förnamn + karaktärens efternamn, så förnamnen måste skilja sig åt.
+const GUESTS = ['Linn', 'Grace', 'Hack'];
 
 const N = 4;
 const shot = (p: Page, name: string, fullPage = true) => p.screenshot({ path: `test-results/screens/${name}.png`, fullPage });
@@ -33,13 +37,23 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
       await p.getByRole('button', { name: 'Gå med', exact: true }).click();
       await expect(p.getByText('Någon i spelet heter redan så. Lägg till till exempel en initial.')).toBeVisible();
     }
-    await p.getByLabel(i === 2 ? 'Your name' : 'Ditt namn').fill(`Gäst ${i}`);
+    await p.getByLabel(i === 2 ? 'Your name' : 'Ditt namn').fill(GUESTS[i - 1] as string);
     await p.getByRole('button', { name: i === 2 ? 'Join' : 'Gå med', exact: true }).click();
     await p.waitForURL(/#\/game\//);
     guests.push(p);
   }
   const all = [page, ...guests];
   await expect(page.getByText(`${N} av ${N} är med`, { exact: true })).toBeVisible();
+  // Kännetecken: först till kvarn, tagna går inte att välja (Victors testspel 1).
+  for (const [i, p] of all.entries()) {
+    await p.bringToFront();
+    await pickTrait(p, i);
+  }
+  await expect((guests[0] as Page).locator('.attribute-grid__item').nth(0)).toBeDisabled();
+  await expect((guests[0] as Page).locator('.attribute-grid__item').nth(0)).toContainText('Tagen av Värd');
+  // Långa kännetecken får inte ge sidled-scroll (då hamnar foten fel på mobilen).
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.bringToFront();
   await shot(page, '02-lobby-vard');
   await shot(guests[0] as Page, '03-lobby-spelare');
 
@@ -48,7 +62,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await expect(page.getByRole('radio', { name: 'Medel' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('radio', { name: 'Lätt' }).click();
   await expect(page.getByRole('radio', { name: 'Lätt' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: 'Starta spelet' }).click();
+  await startFromLobby(page, true);
   for (const p of all) await expect(p.getByRole('heading', { name: /Din hemliga roll|Your secret role/ })).toBeVisible({ timeout: 30_000 });
   await shot(page, '04-roll');
 
@@ -69,7 +83,8 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
   // Starta omgång 1 ser inaktiv ut tills alla är klara; värden får en fråga i stället för en direktstart.
   await expect(page.getByText(`Väntar på selfies: 1 av ${N} klara`)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Min roll' })).toHaveCount(0);
+  // Min profil går att öppna i alla vyer (Victors testspel 1).
+  await expect(page.getByRole('button', { name: 'Min profil' })).toBeVisible();
   await page.getByRole('button', { name: 'Starta omgång 1' }).click();
   await expect(page.getByText(`${N - 1} har inte gjort sin selfie. Starta ändå?`)).toBeVisible();
   await shot(page, '04b-starta-anda', false);
@@ -108,7 +123,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
 
   // Häktning: alla röstar på gäst 3.
   for (const p of all) {
-    await p.getByRole('radio', { name: /Gäst 3/ }).click();
+    await p.getByRole('radio', { name: /Hack/ }).click();
     await p.getByRole('button', { name: /^(Rösta|Vote)$/ }).click();
     await expect(p.getByText(/Din röst är inne|Your vote is in/).first()).toBeVisible();
   }
@@ -133,7 +148,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await page.getByRole('button', { name: 'Till röstningen' }).click();
   for (const p of all.slice(0, 3)) {
     await p.getByRole('radio', { name: /^(Döm|Convict)$/ }).click();
-    await p.getByRole('radio', { name: /Gäst 1/ }).click();
+    await p.getByRole('radio', { name: /Linn/ }).click();
     await p.getByRole('button', { name: /^(Rösta|Vote)$/ }).click();
   }
   await shot(page, '11-gruppens-val');

@@ -75,6 +75,8 @@ export interface Secret {
 export interface Character {
   id: string;
   name: Localized;
+  /** Påhittat efternamn efter spelarens förnamn ("Victor af Lejonklo"); annars namnets sista ord. */
+  surname?: string;
   honorific?: Honorific;
   pronoun: Pronoun;
   title?: Localized;
@@ -233,6 +235,35 @@ export function propSticker(c: Character): string {
   const s = propTrait(c).sticker;
   if (!s) throw new Error(`Karaktären ${c.id} har prop utan sticker`);
   return s;
+}
+
+/** Efternamnet spelaren får: världens `surname`, annars sista ordet i karaktärens namn. */
+export function characterSurname(c: Character): string {
+  return c.surname ?? c.name.sv.trim().split(/\s+/).pop() ?? c.name.sv;
+}
+
+/** Spelarens förnamn: första ordet i namnet hen skrev. */
+export function firstName(playerName: string): string {
+  return playerName.trim().split(/\s+/)[0] ?? playerName.trim();
+}
+
+/** Namnet överallt i UI och rader: spelarens riktiga förnamn + karaktärens efternamn, t.ex. "Victor Silfverhjelm". */
+export function playerDisplayName(playerName: string, c: Character): string {
+  return `${firstName(playerName)} ${characterSurname(c)}`;
+}
+
+/**
+ * De valbara kännetecknen (Victors testspel 1): varje prop-sticker hör till EN fast karaktär, den första i
+ * världens ordning som har stickern. Delar flera karaktärer en sticker (sharedWith) används alltså den
+ * första; de andra kan inte väljas. Ordningen följer världen.
+ */
+export function selectableCharacters(idx: WorldIndex): Map<string, Character> {
+  const out = new Map<string, Character>();
+  for (const c of idx.world.characters) {
+    const s = propSticker(c);
+    if (!isExtraSticker(s) && !out.has(s)) out.set(s, c);
+  }
+  return out;
 }
 
 /**

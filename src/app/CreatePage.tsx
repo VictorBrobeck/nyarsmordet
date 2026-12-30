@@ -1,12 +1,13 @@
 // Värden skapar ett spel: namn, antal spelare (4–16), antal omgångar (förvalt enligt docs/SIMULATION.md)
 // och världen (Villa Silvervik som standard).
 import { useEffect, useId, useState, type FormEvent } from 'react';
+import { loadProfile, saveProfile } from './game/profile';
 import { useNavigate } from 'react-router-dom';
 import { MAX_PLAYERS, MIN_PLAYERS, type Localized } from '../engine/world';
-import { DEFAULT_MAX_ROUNDS, MAX_ROUNDS, MIN_ROUNDS } from '../game/types';
+import { defaultMaxRounds, MAX_ROUNDS, MIN_ROUNDS } from '../game/types';
 import { useLang } from '../i18n/lang';
 import { getTransport } from '../net/select';
-import { NAME_MAX, validName } from '../net/transport';
+import { cleanName, NAME_MAX, validName } from '../net/transport';
 import { DEFAULT_WORLD, loadWorld } from '../worlds';
 import { errorText } from './game/GameContext';
 import { gamePath } from './game/links';
@@ -20,9 +21,12 @@ const DEFAULT_PLAYERS = 8;
 export function CreatePage() {
   const { lang, t, setLang } = useLang();
   const navigate = useNavigate();
-  const [name, setName] = useState('');
+  // Förifyllt från förra spelet på den här enheten (Min profil sparas lokalt), går att ändra.
+  const [name, setName] = useState(() => loadProfile().name);
   const [players, setPlayers] = useState(DEFAULT_PLAYERS);
-  const [rounds, setRounds] = useState(DEFAULT_MAX_ROUNDS);
+  const [rounds, setRounds] = useState(() => defaultMaxRounds(DEFAULT_PLAYERS));
+  // Förvalet följer antalet spelare tills värden själv ändrat antalet omgångar.
+  const [roundsTouched, setRoundsTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [place, setPlace] = useState<Localized | null>(null);
@@ -48,6 +52,7 @@ export function CreatePage() {
       const transport = await getTransport();
       const s = await transport.createGame({ name, lang, plannedPlayers: players, maxRounds: rounds, worldId: DEFAULT_WORLD });
       rememberSession(s, transport.kind === 'supabase');
+      saveProfile({ name: cleanName(name) });
       navigate(gamePath(s.code));
     } catch (err) {
       setError(errorText(t, err));
@@ -73,8 +78,14 @@ export function CreatePage() {
             maxLength={NAME_MAX}
             aria-invalid={Boolean(error) && !validName(name)}
           />
-          <Stepper label={t.playersLabel} hint={t.playersHint} value={players} min={MIN_PLAYERS} max={MAX_PLAYERS} lessLabel={t.fewer} moreLabel={t.more} onChange={setPlayers} />
-          <Stepper label={t.roundsLabel} hint={t.roundsHint(DEFAULT_MAX_ROUNDS)} value={rounds} min={MIN_ROUNDS} max={MAX_ROUNDS} lessLabel={t.fewer} moreLabel={t.more} onChange={setRounds} />
+          <Stepper label={t.playersLabel} hint={t.playersHint} value={players} min={MIN_PLAYERS} max={MAX_PLAYERS} lessLabel={t.fewer} moreLabel={t.more} onChange={(n) => {
+            setPlayers(n);
+            if (!roundsTouched) setRounds(defaultMaxRounds(n));
+          }} />
+          <Stepper label={t.roundsLabel} hint={t.roundsHint(defaultMaxRounds(players))} value={rounds} min={MIN_ROUNDS} max={MAX_ROUNDS} lessLabel={t.fewer} moreLabel={t.more} onChange={(n) => {
+            setRoundsTouched(true);
+            setRounds(n);
+          }} />
           {place ? (
             <p className="create-place">
               <span className="muted">{t.worldLabel}</span> <span className="strong">{place[lang]}</span>

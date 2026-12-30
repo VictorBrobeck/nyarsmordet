@@ -10,6 +10,8 @@ Ingen service-nyckel används någonstans i appen.
 | 1 | `migrations/20261229120000_init.sql` | Tabeller, RLS (deny-all på allt), hjälpschemat `nm_private`, alla RPC:er `nm_*`, rättigheter, pg_cron-städning om tillägget finns |
 | 2 | `migrations/20261229180000_unique_player_names.sql` | Samma namn får inte gå med två gånger (`nm:name-taken`) |
 | 3 | `migrations/20261230100000_vote_deadline.sql` | Tidsbegränsad röstning: `nm_vote` vägrar efter 0:00 (`nm:vote-closed`), `nm_close_vote_if_due` (vilken spelare som helst stänger när tiden är ute), `serverNow` i `nm_get_state` |
+| 4 | `migrations/20261230110000_five_lines.sql` | `nm_host_upload_role` tar 5–7 rader (5 per spelare, 7 vid 4 spelare) |
+| 5 | `migrations/20261230120000_pick_sticker.sql` | Kännetecken väljs i lobbyn: `nm_pick_sticker` (först till kvarn, `nm:sticker-taken`), unikt index per spel, `nm_host_seed` får inte ändra ett val |
 
 Filerna efter den första använder `create or replace`. Kör dem i ordning; redan körda behöver inte köras igen.
 Det tidigare utkastet `0001_init.sql` kördes aldrig och är borttaget.
@@ -36,7 +38,7 @@ Efteråt:
 |---|---|---|
 | `games` | kod, värdtoken-hash, fasläge (fas, omgång, nedräkning, häktad, gruppens fönster, resultat), röstsalt | `nm_get_state` (utan hash/salt) |
 | `players` | namn, språk, token-hash, karaktär, klistermärke, klar | `nm_get_state` (utan hash) |
-| `roles` | rollkort (roll, egna 10 rader) + förberäknade tvingade kort | `nm_get_role` (bara egen roll), `nm_host_ask_detention` |
+| `roles` | rollkort (roll, egna 5 rader, 7 vid 4 spelare) + förberäknade tvingade kort | `nm_get_role` (bara egen roll), `nm_host_ask_detention` |
 | `case_secrets` | lösning, falska rad-id, avslöjandet | bara `nm_reveal` i fasen `reveal`, och domen i `nm_host_close_vote` |
 | `timeline_lines` | lagda rader (renderade sv/en, utan metadata) + gemensam ordning | `nm_get_state` |
 | `votes` | saltad hash av väljaren + röst, per omgång; raderas när omgången räknats | `nm_vote`, räknas av `nm_host_close_vote` |
@@ -51,4 +53,5 @@ värdens token (`p_host_token`). Tokens är 32 slumpade byte; bara sha256-hashen
 
 `bash supabase/tests/run-local.sh` startar en tillfällig Postgres 16 i Docker, skapar rollerna `anon` och
 `authenticated`, kör migreringen, `rls-smoke.sql`, `flow.sql` (ett helt spel via RPC:erna) och en jämförelse
-av röstreglerna i SQL och TypeScript (`vote-parity.ts`). Rör inte Supabase-projektet.
+av röstreglerna i SQL och TypeScript (`vote-parity.ts`), tidsbegränsad röstning (`vote-deadline.sql`), lobbyval
+(`pick-sticker.sql`) och 12 samtidiga röster från 12 anslutningar (`concurrent-votes.sh`). Rör inte Supabase-projektet.

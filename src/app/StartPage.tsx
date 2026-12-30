@@ -1,10 +1,11 @@
 // Startsidan: titel, språkval, raden "Nu" och anslutningen med kod + namn. Koden fylls i från länken.
 import { useEffect, useId, useState, type FormEvent } from 'react';
+import { loadProfile, saveProfile } from './game/profile';
 import { useNavigate } from 'react-router-dom';
 import type { Localized } from '../engine/world';
 import { useLang } from '../i18n/lang';
 import { getTransport } from '../net/select';
-import { CODE_RE, NAME_MAX, validName } from '../net/transport';
+import { CODE_RE, cleanName, NAME_MAX, validName } from '../net/transport';
 import { TRAIT_STICKERS } from '../theme/stickers';
 import { loadWorld } from '../worlds';
 import { errorText } from './game/GameContext';
@@ -28,7 +29,8 @@ export function StartPage() {
   const { lang, t, setLang } = useLang();
   const navigate = useNavigate();
   const [code, setCode] = useState(codeFromLink);
-  const [name, setName] = useState('');
+  // Förifyllt från förra spelet på den här enheten (Min profil sparas lokalt), går att ändra.
+  const [name, setName] = useState(() => loadProfile().name);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [worldTitle, setWorldTitle] = useState<Localized | null>(null);
@@ -55,6 +57,7 @@ export function StartPage() {
       const transport = await getTransport();
       const s = await transport.joinGame(code, name, lang);
       rememberSession(s, transport.kind === 'supabase');
+      saveProfile({ name: cleanName(name) });
       navigate(gamePath(s.code));
     } catch (err) {
       setError(errorText(t, err));

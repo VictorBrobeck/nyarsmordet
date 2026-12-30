@@ -1,7 +1,7 @@
 // Resultatet av senaste röstningen i klartext. Visar aldrig vem som röstade på vem.
 import type { VoteResult } from '../../game/types';
 import type { Strings } from '../../i18n/strings';
-import { playerById } from './format';
+import { playerById, playerLabel } from './format';
 import { useGame } from './GameContext';
 
 export function resultText(t: Strings, r: VoteResult, nameOf: (id: string) => string): string {
@@ -20,8 +20,8 @@ export function resultText(t: Strings, r: VoteResult, nameOf: (id: string) => st
 }
 
 export function ResultBanner() {
-  const { t, snap } = useGame();
+  const { t, snap, idx } = useGame();
   const r = snap.game.lastResult;
   if (!r) return null;
-  return <p className="nm-card result-banner">{resultText(t, r, (id) => playerById(snap.players, id)?.name ?? '')}</p>;
+  return <p className="nm-card result-banner">{resultText(t, r, (id) => playerLabel(idx, playerById(snap.players, id)))}</p>;
 }

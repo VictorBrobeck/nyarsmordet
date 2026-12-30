@@ -10,6 +10,7 @@ import { fitToFace, type Landmark } from './face-fit';
 import { detectFace, preloadFaceLandmarker } from './face-landmarks';
 import { GameShell } from './GameShell';
 import { useGame } from './GameContext';
+import { saveProfile } from './profile';
 import { placeAtAnchor, replacePlaced, rotateBy, ROTATE_STEP, scaleBy, SCALE_STEP, type Placed } from './selfie-geometry';
 import { caricatureFromPhoto, composeSelfie, photoFromFile, photoFromVideo } from './selfie-image';
 import { SelfieStage } from './SelfieStage';
@@ -39,7 +40,7 @@ async function placeSticker(s: StickerInfo, key: string): Promise<Placed> {
 }
 
 export function SelfieEditor({ onDone }: SelfieEditorProps) {
-  const { t, lang, idx, role, transport, session, act, busy } = useGame();
+  const { t, lang, idx, role, me, transport, session, act, busy } = useGame();
   const [photo, setPhoto] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -199,6 +200,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     const ok = await act(async () => {
       await transport.uploadSelfie(session, data);
       await transport.setReady(session, true);
+      saveProfile({ selfie: data, selfieSticker: me.sticker });
     });
     if (ok) onDone();
   };

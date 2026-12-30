@@ -5,6 +5,7 @@ import { ConfirmSheet } from '../game/ConfirmSheet';
 import { GameShell } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { RoleCardView } from '../game/RoleCard';
+import { loadProfile } from '../game/profile';
 import { SelfieEditor } from '../game/SelfieEditor';
 
 export function IntroScreen() {
@@ -17,6 +18,20 @@ export function IntroScreen() {
   const total = snap.players.length;
   const allReady = readyN === total;
   const advance = () => void act(() => transport.advance(session));
+  // Selfien från förra spelet går att återanvända om den togs med samma kännetecken (märket sitter i bilden).
+  const saved = loadProfile();
+  const savedSelfie = saved.selfie && saved.selfieSticker === me.sticker && !me.hasSelfie ? saved.selfie : null;
+  const useSaved = savedSelfie
+    ? {
+        label: t.useSavedSelfie,
+        onClick: () =>
+          void act(async () => {
+            await transport.uploadSelfie(session, savedSelfie);
+            await transport.setReady(session, true);
+          }),
+        disabled: busy,
+      }
+    : null;
   const startRound = {
     label: t.hostStartRound,
     onClick: allReady ? advance : () => setConfirming(true),
@@ -28,7 +43,7 @@ export function IntroScreen() {
   const now = isHost && me.ready ? t.nowIntroHost(readyN, total) : me.ready ? t.nowIntroDone : t.nowIntro;
   // En guldfylld handling: först spelarens egen selfie, sedan värdens start.
   const primary = !me.ready ? openSelfie : isHost ? startRound : null;
-  const secondary = [!me.ready && isHost ? startRound : null, me.ready ? openSelfie : null];
+  const secondary = [!me.ready ? useSaved : null, !me.ready && isHost ? startRound : null, me.ready ? openSelfie : null];
 
   return (
     <GameShell
@@ -37,7 +52,6 @@ export function IntroScreen() {
       primary={primary}
       secondary={secondary}
       barNote={isHost && !allReady ? t.waitingSelfies(readyN, total) : null}
-      hideRoleButton
     >
       {isHost ? null : <p className="muted">{t.readyCount(readyN, total)}</p>}
       <RoleCardView />

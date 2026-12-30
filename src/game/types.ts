@@ -14,7 +14,12 @@ export const DEFAULT_DURATIONS: PhaseDurations = { intro: 240, play: 60, discuss
 export const MIN_ROUNDS = 2;
 export const MAX_ROUNDS = 12;
 /** Rekommenderat standardvärde enligt docs/SIMULATION.md (cirka 5 min per omgång inom 35 min). */
-export const DEFAULT_MAX_ROUNDS = 7;
+/** docs/SIMULATION.md: en omgång per iakttagelse, 5 rader per spelare (7 vid exakt 4 spelare). */
+export const DEFAULT_MAX_ROUNDS = 5;
+export const DEFAULT_MAX_ROUNDS_AT_FOUR = 7;
+export function defaultMaxRounds(players: number): number {
+  return players <= 4 ? DEFAULT_MAX_ROUNDS_AT_FOUR : DEFAULT_MAX_ROUNDS;
+}
 
 /** En rad som den visas på tidslinjen: färdigrenderad på båda språken, utan metadata. */
 export interface PublicLine {

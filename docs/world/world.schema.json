@@ -233,6 +233,12 @@
           "name": {
             "$ref": "#/$defs/localized"
           },
+          "surname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Påhittat efternamn som spelaren får efter sitt eget förnamn (\"Victor af Lejonklo\"). Saknas det används namnets sista ord."
+          },
           "honorific": {
             "$ref": "#/$defs/honorific"
           },

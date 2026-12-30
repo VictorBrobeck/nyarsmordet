@@ -1,6 +1,7 @@
 // Selfien med huvudram: kännetecknet sitter i ramen redan i kameravyn och hamnar på samma ställe i bilden.
 // Låtsaskamera med ett riktigt ansikte (e2e/fake-camera.ts). Skärmdumpar 390 × 844 i test-results/selfie-ram/.
 import { expect, test, type Page } from '@playwright/test';
+import { pickTrait, startFromLobby } from './lobby';
 import { useFaceCamera } from './fake-camera';
 
 const N = 4;
@@ -26,7 +27,8 @@ async function startGame(page: Page): Promise<void> {
     await p.waitForURL(/#\/game\//);
   }
   await page.bringToFront();
-  await page.getByRole('button', { name: 'Starta spelet' }).click();
+  await pickTrait(page, 0);
+  await startFromLobby(page, false);
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible({ timeout: 30_000 });
 }
 

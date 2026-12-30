@@ -24,7 +24,7 @@ describe('Lekas buggar 2', () => {
     const stale = await t.snapshot(host);
     await t.joinGame(host.code, 'Sist in', 'sv');
     // Gamla vägen: fallet för den visade listan nekas av servern (nm:invalid).
-    await expect(t.seedCase(host, await gen({ worldId: 'silvervik', playerIds: stale.players.map((p) => p.id), difficulty: 'medium' }))).rejects.toMatchObject({ code: 'invalid' });
+    await expect(t.seedCase(host, await gen({ worldId: 'silvervik', playerIds: stale.players.map((p) => p.id), players: [], difficulty: 'medium' }))).rejects.toMatchObject({ code: 'invalid' });
     await startGame(t, host, 'medium', gen);
     const snap = await t.snapshot(host);
     expect(snap.game.phase).toBe('intro');

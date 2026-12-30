@@ -134,6 +134,8 @@ export interface GenerateOptions {
   /** Svårighetsnivå (difficulty.ts). Standard: medium. */
   difficulty?: Difficulty;
   config?: Partial<EngineConfig>;
+  /** Karaktärerna spelarna valt i lobbyn (en per spelare, olika prop-stickers). Annars slumpas de. */
+  cast?: readonly string[];
 }
 
 /** Allt som är justerbart. Standardvärden i DEFAULT_CONFIG (generator.ts). */
