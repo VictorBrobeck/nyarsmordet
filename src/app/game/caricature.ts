@@ -1,5 +1,5 @@
 // Karikatyr av selfien, helt lokalt och utan AI: mjuk förvrängning från ansiktets landmärken och ett
-// 30-talsfilter (sepia mot elfenben, 5 tonnivåer, tjocka mörka konturer). Rena funktioner på RGBA-pixlar,
+// 30-talsfilter (sepia mot elfenben, 6 tonnivåer, rena mörka konturer, dämpade utanför ansiktet). Rena funktioner på RGBA-pixlar,
 // så att de går att testa utan canvas (tests/caricature.test.ts). Hittas inget ansikte: bara filtret.
 import { LM, type Landmark } from './face-fit';
 
@@ -18,8 +18,10 @@ export interface Bulge {
   scale: number;
 }
 
-/** Vizors mått: ögon och huvud ~1,25×, haka ~0,85×, näsa och mun ~1,15×. */
-export const CARICATURE = { eyes: 1.25, head: 1.25, chin: 0.85, nose: 1.15, mouth: 1.15, levels: 5 } as const;
+/** Vizors mått (granskning 79079df): ögon 1,15×, huvud 1,12×, haka 0,85×, näsa och mun 1,08×. */
+export const CARICATURE = { eyes: 1.15, head: 1.12, chin: 0.85, nose: 1.08, mouth: 1.08, levels: 6, edgeAt: 0.72, backgroundEdges: 0.5 } as const;
+/** Utjämningens radie före posteriseringen (2 = 5 × 5), så att hudytorna blir hela. */
+const SMOOTH_RADIUS = 2;
 const INK = [0x1a, 0x14, 0x08] as const;
 const IVORY = [0xf4, 0xeb, 0xd6] as const;
 const SEPIA = [0x8a, 0x5f, 0x34] as const;
@@ -124,23 +126,40 @@ type Vec3 = readonly [number, number, number];
 const sample = (a: Float32Array, w: number, h: number, x: number, y: number) =>
   a[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))] as number;
 
-/** Luminans 0–1, lätt utjämnad (3 × 3) så att hud och bakgrund inte blir brus. */
+/** Luminans 0–1, utjämnad (5 × 5, separerbar låda) så att hud och bakgrund inte blir öar. */
 function softLuminance(src: Pixels): Float32Array {
   const { width: w, height: h, data: d } = src;
   const lum = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) lum[i] = (0.2126 * (d[i * 4] as number) + 0.7152 * (d[i * 4 + 1] as number) + 0.0722 * (d[i * 4 + 2] as number)) / 255;
+  const n = 2 * SMOOTH_RADIUS + 1;
+  const row = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let s = 0;
+      for (let k = -SMOOTH_RADIUS; k <= SMOOTH_RADIUS; k++) s += sample(lum, w, h, x + k, y);
+      row[y * w + x] = s / n;
+    }
+  }
   const soft = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let s = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) s += sample(lum, w, h, x + dx, y + dy);
-      soft[y * w + x] = s / 9;
+      for (let k = -SMOOTH_RADIUS; k <= SMOOTH_RADIUS; k++) s += sample(row, w, h, x, y + k);
+      soft[y * w + x] = s / n;
     }
   }
   return soft;
 }
 
-/** Sobelkanter, förtjockade en pixel åt varje håll. */
+/** Ansiktets ellips i pixlar; kanter utanför den tonas ned. */
+export interface FaceEllipse {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+}
+
+/** Sobelkanternas styrka (ingen förtjockning, så konturerna blir jämna i stället för klumpiga). */
 export function edges(lum: Float32Array, w: number, h: number): Float32Array {
   const mag = new Float32Array(w * h);
   const L = (x: number, y: number) => sample(lum, w, h, x, y);
@@ -151,32 +170,51 @@ export function edges(lum: Float32Array, w: number, h: number): Float32Array {
       mag[y * w + x] = Math.hypot(gx, gy);
     }
   }
-  const thick = new Float32Array(w * h);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let m = 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m = Math.max(m, sample(mag, w, h, x + dx, y + dy));
-      thick[y * w + x] = m;
-    }
-  }
-  return thick;
+  return mag;
 }
 
-/** 30-talsfiltret: sepia mot elfenben i `levels` nivåer och tjocka mörka konturer (#1A1408). */
-export function thirtiesFilter(src: Pixels, levels: number = CARICATURE.levels, edgeAt = 0.55): Pixels {
+/** Kantstyrkans vikt vid (x, y): 1 i ansiktet, `backgroundEdges` utanför (1 överallt utan ansikte). */
+function edgeWeight(face: FaceEllipse | null, x: number, y: number): number {
+  if (!face) return 1;
+  const dx = (x + 0.5 - face.cx) / face.rx;
+  const dy = (y + 0.5 - face.cy) / face.ry;
+  return dx * dx + dy * dy <= 1 ? 1 : CARICATURE.backgroundEdges;
+}
+
+/** 30-talsfiltret: sepia mot elfenben i `levels` nivåer och mörka konturer (#1A1408), dämpade utanför `face`. */
+export function thirtiesFilter(src: Pixels, levels: number = CARICATURE.levels, edgeAt: number = CARICATURE.edgeAt, face: FaceEllipse | null = null): Pixels {
   const { width: w, height: h } = src;
   const soft = softLuminance(src);
   const ed = edges(soft, w, h);
   const out = new Uint8ClampedArray(src.data.length);
   for (let i = 0; i < w * h; i++) {
     const q = Math.round((soft[i] as number) * (levels - 1)) / (levels - 1);
-    const [r, g, b] = (ed[i] as number) > edgeAt ? INK : tone(q);
+    const strength = (ed[i] as number) * edgeWeight(face, i % w, Math.floor(i / w));
+    const [r, g, b] = strength > edgeAt ? INK : tone(q);
     out[i * 4] = r;
     out[i * 4 + 1] = g;
     out[i * 4 + 2] = b;
     out[i * 4 + 3] = 255;
   }
   return { width: w, height: h, data: out };
+}
+
+/** Ansiktsovalen (panna–haka, kind–kind) med lite marginal, i pixlar. */
+export function faceEllipse(lms: readonly Landmark[], w: number, h: number): FaceEllipse {
+  const at = (i: number) => {
+    const l = lms[i] as Landmark;
+    return { x: l.x * w, y: l.y * h };
+  };
+  const top = at(LM.forehead);
+  const chin = at(LM.chin);
+  const a = at(LM.cheekA);
+  const b = at(LM.cheekB);
+  return {
+    cx: (a.x + b.x) / 2,
+    cy: (top.y + chin.y) / 2,
+    rx: 0.6 * Math.hypot(b.x - a.x, b.y - a.y),
+    ry: 0.6 * Math.hypot(chin.x - top.x, chin.y - top.y),
+  };
 }
 
 /** Karikatyren och landmärkena efter förvrängningen (för kännetecknet). Utan ansikte: bara filtret. */
@@ -187,5 +225,5 @@ export function caricature(src: Pixels, lms: readonly Landmark[] | null): { pixe
     const [x, y] = warpForward(bulges, l.x * src.width, l.y * src.height);
     return { x: x / src.width, y: y / src.height };
   });
-  return { pixels: thirtiesFilter(warp(src, bulges)), landmarks: moved };
+  return { pixels: thirtiesFilter(warp(src, bulges), CARICATURE.levels, CARICATURE.edgeAt, faceEllipse(moved, src.width, src.height)), landmarks: moved };
 }

@@ -1,6 +1,6 @@
 // Karikatyren: mjuk förvrängning (ingen knäck vid radien), förflyttade landmärken och 30-talsfiltret.
 import { describe, expect, it } from 'vitest';
-import { bulgeSource, caricature, thirtiesFilter, warpForward, warpSource, type Bulge, type Pixels } from '../src/app/game/caricature';
+import { bulgeSource, CARICATURE, caricature, thirtiesFilter, warpForward, warpSource, type Bulge, type Pixels } from '../src/app/game/caricature';
 
 const B: Bulge = { cx: 50, cy: 50, radius: 20, scale: 1.25 };
 
@@ -39,12 +39,12 @@ describe('karikatyr', () => {
     expect(sy).toBeCloseTo(48, 3);
   });
 
-  it('filtret: fem tonnivåer i sepia/elfenben och mörka konturer vid kanter', () => {
+  it('filtret: sex tonnivåer i sepia/elfenben och mörka konturer vid kanter', () => {
     const out = thirtiesFilter(gradient(40, 20));
     const colors = new Set<string>();
     for (let i = 0; i < out.data.length; i += 4) colors.add(`${out.data[i]},${out.data[i + 1]},${out.data[i + 2]}`);
     expect(colors.has('26,20,8')).toBe(true); // #1A1408 längs kanten
-    expect(colors.size).toBeLessThanOrEqual(6);
+    expect(colors.size).toBeLessThanOrEqual(CARICATURE.levels + 1);
     // Ljusa sidan går mot elfenben (varmare än grått: röd > blå).
     const i = (10 * 40 + 35) * 4;
     expect(out.data[i] as number).toBeGreaterThan(out.data[i + 2] as number);
@@ -54,5 +54,28 @@ describe('karikatyr', () => {
     const r = caricature(gradient(20, 20), null);
     expect(r.landmarks).toBeNull();
     expect(r.pixels.width).toBe(20);
+  });
+
+  it('konturen förtjockas inte: bara pixlarna närmast kanten blir bläck', () => {
+    const out = thirtiesFilter(gradient(40, 20));
+    let ink = 0;
+    for (let x = 0; x < 40; x++) {
+      const i = (10 * 40 + x) * 4;
+      if (out.data[i] === 26 && out.data[i + 1] === 20) ink++;
+    }
+    expect(ink).toBeGreaterThan(0);
+    expect(ink).toBeLessThanOrEqual(4);
+  });
+
+  it('kanter utanför ansiktet tonas ned till hälften', () => {
+    const w = 40;
+    // Kanten (x = 20) ligger utanför ellipsen till vänster; stegets kantstyrka ligger mellan 0,72 och 1,44.
+    const step = gradient(w, 20);
+    for (let i = 0; i < step.data.length; i += 4) if ((step.data[i] as number) > 100) { step.data[i] = step.data[i + 1] = step.data[i + 2] = 190; }
+    const inFace = thirtiesFilter(step, CARICATURE.levels, CARICATURE.edgeAt, { cx: 20, cy: 10, rx: 30, ry: 30 });
+    const outside = thirtiesFilter(step, CARICATURE.levels, CARICATURE.edgeAt, { cx: 5, cy: 10, rx: 2, ry: 2 });
+    const count = (p: Pixels) => { let n = 0; for (let i = 0; i < p.data.length; i += 4) if (p.data[i] === 26 && p.data[i + 1] === 20) n++; return n; };
+    expect(count(inFace)).toBeGreaterThan(0);
+    expect(count(outside)).toBe(0);
   });
 });
