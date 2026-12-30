@@ -62,6 +62,9 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await expect(page.locator('.face-frame')).toHaveCount(0);
   await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
   await expect.poll(() => page.locator('.selfie-stage__sticker').getAttribute('style'), { timeout: 5_000 }).not.toBe(anchorStyle);
+  // Ansiktet hittades: NU-raden säger att märket sitter på ansiktet.
+  await expect(page.getByText(/^Märket sitter på ansiktet/)).toBeVisible();
+  await expect(page.getByText('Hittade inget ansikte – dra märket på plats', { exact: true })).toHaveCount(0);
   await page.waitForTimeout(400);
   await shot(page, '02b-autojusterad');
   // Det riktiga fotot i stort format (karikatyren är borttagen, Victors testspel 1): hela bredden.
@@ -81,4 +84,21 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   // Klar = 3:e trycket; den sparade bilden är stående 3:4.
   await page.getByRole('button', { name: 'Klar med selfien' }).click();
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
+});
+
+test('ingen ansiktsigenkänning (modellen laddas inte): NU-raden ber spelaren dra märket på plats', async ({ page }) => {
+  test.setTimeout(120_000);
+  // Samma som när MediaPipe saknar stöd eller inget ansikte hittas: detectFace ger null.
+  await page.route('**/mediapipe/**', (route) => route.abort());
+  await useFaceCamera(page);
+  await startGame(page);
+  await page.getByRole('button', { name: 'Gör selfien' }).click();
+  await expect(page.getByRole('button', { name: 'Ta bilden' })).toBeEnabled();
+  const anchorStyle = await page.locator('.selfie-stage__sticker').getAttribute('style');
+  await page.getByRole('button', { name: 'Ta bilden' }).click();
+  await expect(page.getByText('Hittade inget ansikte – dra märket på plats', { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/^Märket sitter på ansiktet/)).toHaveCount(0);
+  // Märket ligger kvar på ankaret i ramen.
+  expect(await page.locator('.selfie-stage__sticker').getAttribute('style')).toBe(anchorStyle);
+  await shot(page, '04-inget-ansikte');
 });

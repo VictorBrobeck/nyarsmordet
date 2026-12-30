@@ -35,6 +35,7 @@ Allt som är oklart eller ej beslutat i `docs/SPEC-v5.md`, med det antagande app
 | # | Beslut | Hur appen följer det |
 |---|---|---|
 | B19 | **Könsneutrala karaktärstexter.** Spelarna bär sina riktiga förnamn, så ingen karaktärstext (titel, beskrivning, kännetecken, motiv, hemlighet, ärende, avslöjande) har han/hon/honom/henne/hans/hennes (en: he/she/him/her/his/hers). Texterna använder namnet, titeln, du-form eller en omskrivning; motiven i platshållarvärlden är nu i du-form som i Silvervik. Fältet `pronoun` finns kvar i världsformatet men visas inte. Pronomen för offer och bipersoner (trädgårdsmästaren) står kvar. | `src/worlds/*.json`, `docs/world/world.json`; `tests/neutral-pronouns.test.ts` skannar världsdatan, rollkortets texter med offret ifyllt och genererade rader över flera seeds och spelarantal. |
+| B20 | **Selfiens NU-rad följer igenkänningen.** "Märket sitter på ansiktet …" visas bara när MediaPipe faktiskt hittade ett ansikte. Utan träff, om modellen inte laddas eller om webbläsaren saknar stöd (ingen wasm-SIMD) står det "Hittade inget ansikte – dra märket på plats" (en: "No face found – drag the sticker into place"), för både kamerabild och uppladdad bild. Medan igenkänningen pågår: "Letar efter ansiktet …". | `selfieNowText` i `src/app/game/selfie-hint.ts`; `tests/selfie-hint.test.ts`; e2e i `selfie-ram.spec.ts` (med och utan modell) och `fix-vizor.spec.ts`. |
 
 ## Regler och flöde
 

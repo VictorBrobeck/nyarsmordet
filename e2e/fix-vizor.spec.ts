@@ -103,7 +103,8 @@ test('uppladdad överkroppsbild: kännetecknet hamnar på ansiktet', async ({ pa
   await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
   // Ansiktet hittas: märket lämnar ovalen för det lilla ansiktet högt upp, och ingen uppmaning att dra det.
   await expect.poll(async () => (await stickerCenter(page)).y, { timeout: 8_000 }).toBeLessThan(anchor.y - 0.1);
-  await expect(page.getByText('Dra märket till ansiktet', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Hittade inget ansikte – dra märket på plats', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^Märket sitter på ansiktet/)).toBeVisible();
   expect((await stickerCenter(page)).y).toBeLessThan(0.4);
   await page.locator('.selfie-stage').scrollIntoViewIfNeeded();
   await shot(page, '01-uppladdad-overkropp');
