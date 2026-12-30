@@ -411,7 +411,7 @@ export class LocalServer {
   closeVote(s: Session): void {
     this.mutateHost(s, (g) => {
       if (g.phase !== 'vote' || !g.murdererId) throw new GameError('bad-phase');
-      return this.closedVote(this.resumed(g), g.murdererId);
+      return this.atReveal(this.closedVote(this.resumed(g), g.murdererId));
     });
   }
 
@@ -421,9 +421,15 @@ export class LocalServer {
     this.mutate(s, (g) => {
       if (g.phase !== 'vote' || !g.murdererId || g.pausedAt || this.now() < voteDeadline(g)) return g;
       closed = true;
-      return this.closedVote(g, g.murdererId);
+      return this.atReveal(this.closedVote(g, g.murdererId));
     });
     return closed;
+  }
+
+  /** Spelet är slut: selfies raderas på servern (B23, samma som triggern nm_selfies_gone_at_reveal). */
+  private atReveal(g: ServerGame): ServerGame {
+    if (g.phase === 'reveal') for (const p of g.players) this.store.remove(selfieKey(g.code, p.id));
+    return g;
   }
 
   /** Räknar och tillämpar röstningen (samma som nm_private.close_vote). */
