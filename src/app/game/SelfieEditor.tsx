@@ -104,7 +104,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
    * och på en uppladdad bild ber vi spelaren dra det till ansiktet.
    */
   const autoFit = async (shot: string, startedAt: number) => {
-    const [lms, box] = await Promise.all([detectFace(shot, startedAt), own ? stickerBox(own) : Promise.resolve(undefined)]);
+    const [lms, box] = await Promise.all([detectFace(shot, startedAt, { search: fromFile.current }), own ? stickerBox(own) : Promise.resolve(undefined)]);
     const full = box ?? { x0: 0, y0: 0, x1: 1, y1: 1 };
     const anchor = own ? placeOnFace(own, `${own}-own`, full) : null;
     const opts = { unbounded: fromFile.current };
