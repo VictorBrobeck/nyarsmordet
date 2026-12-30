@@ -99,7 +99,9 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await shot(page, '06-tidslinje');
   await shot(guests[1] as Page, '07-tidslinje-en');
   await page.getByRole('button', { name: 'Till diskussionen' }).click();
-  await page.getByRole('button', { name: 'Flytta ner' }).first().click();
+  // Bara kort vars spann överlappar grannen går att flytta (tidslinjen sorterar sig själv).
+  const movable = page.locator('.timeline__move button[aria-label="Flytta ner"]:not([disabled])');
+  if ((await movable.count()) > 0) await movable.first().click();
   await page.getByRole('button', { name: 'Spara fönstret' }).click();
   await expect((guests[0] as Page).getByText(/Gruppens fönster/)).toBeVisible();
   await page.getByRole('button', { name: 'Till röstningen' }).click();

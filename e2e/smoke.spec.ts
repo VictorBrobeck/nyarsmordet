@@ -200,7 +200,9 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
 
   // Diskussion: gruppen ordnar raderna och sätter tidsfönstret.
   await hp.getByRole('button', { name: 'Till diskussionen' }).click();
-  await hp.getByRole('button', { name: 'Flytta ner' }).first().click();
+  // Bara kort vars spann överlappar grannen går att flytta (tidslinjen sorterar sig själv).
+  const movable = hp.locator('.timeline__move button[aria-label="Flytta ner"]:not([disabled])');
+  if ((await movable.count()) > 0) await movable.first().click();
   const win = g3.page.locator('.window-editor select');
   await win.nth(1).selectOption({ index: 3 });
   await g3.page.getByRole('button', { name: 'Spara fönstret' }).click();

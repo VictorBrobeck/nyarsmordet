@@ -1,13 +1,17 @@
-// Den gemensamma tidslinjen i gruppens ordning. Varje rad: tid, rum, text på läsarens språk och avsändaren
-// (selfie, klistermärke med signaturfärg, namn). Den häktades rader grånar och får ordet Häktad.
+// Den gemensamma tidslinjen, sorterad efter tidsspann (timeline-order.ts). Varje rad: texten på läsarens språk
+// och avsändaren (selfie, klistermärke med signaturfärg, namn). Den häktades rader grånar och får ordet Häktad.
+// Flyttknapparna fungerar bara mot ett grannkort vars spann överlappar.
 import type { TimelineEntry } from '../../game/types';
 import { PlayerChip } from '../ui/PlayerChip';
-import { charName, moveEntry, playerById } from './format';
+import { charName, playerById } from './format';
 import { useGame } from './GameContext';
 import { LineText } from './LineText';
+import { moveWithinOverlap } from './timeline-order';
 
 interface TimelineListProps {
   entries: readonly TimelineEntry[];
+  /** Hela den sorterade tidslinjen (för flyttningar när entries bara är en del). Standard: entries. */
+  full?: readonly TimelineEntry[];
   /** Flyttknappar visas bara när hela listan syns (utan filter). */
   canMove: boolean;
   /** Rad-id som var falska (bara i avslöjandet). */
@@ -15,10 +19,12 @@ interface TimelineListProps {
   emptyText: string;
 }
 
-export function TimelineList({ entries, canMove, falseIds, emptyText }: TimelineListProps) {
+export function TimelineList({ entries, full = entries, canMove, falseIds, emptyText }: TimelineListProps) {
   const { t, lang, idx, snap, selfies, transport, session, act, busy } = useGame();
-  const ids = snap.timeline.map((e) => e.id);
-  const move = (id: string, delta: -1 | 1) => void act(() => transport.reorder(session, moveEntry(ids, id, delta)));
+  const moveTo = (id: string, delta: -1 | 1) => moveWithinOverlap(full, entries, id, delta);
+  const move = (order: string[] | null) => {
+    if (order) void act(() => transport.reorder(session, order));
+  };
 
   if (entries.length === 0) return <p className="nm-card muted">{emptyText}</p>;
   return (
@@ -26,7 +32,8 @@ export function TimelineList({ entries, canMove, falseIds, emptyText }: Timeline
       {entries.map((e) => {
         const p = playerById(snap.players, e.playerId);
         const detained = snap.game.detainedId === e.playerId && snap.game.phase !== 'reveal';
-        const i = ids.indexOf(e.id);
+        const up = canMove ? moveTo(e.id, -1) : null;
+        const down = canMove ? moveTo(e.id, 1) : null;
         return (
           <li key={e.id} className={`timeline__item${detained ? ' nm-row-detained' : ''}`}>
             <div className="timeline__who">
@@ -40,12 +47,12 @@ export function TimelineList({ entries, canMove, falseIds, emptyText }: Timeline
             </div>
             <LineText line={e.line} />
             {falseIds?.has(e.id) ? <span className="tag timeline__false">{t.falseTag}</span> : null}
-            {canMove ? (
+            {up || down ? (
               <div className="timeline__move">
-                <button type="button" className="nm-button-secondary" aria-label={t.moveUp} disabled={busy || i <= 0} onClick={() => move(e.id, -1)}>
+                <button type="button" className="nm-button-secondary" aria-label={t.moveUp} disabled={busy || !up} onClick={() => move(up)}>
                   ↑
                 </button>
-                <button type="button" className="nm-button-secondary" aria-label={t.moveDown} disabled={busy || i >= ids.length - 1} onClick={() => move(e.id, 1)}>
+                <button type="button" className="nm-button-secondary" aria-label={t.moveDown} disabled={busy || !down} onClick={() => move(down)}>
                   ↓
                 </button>
               </div>

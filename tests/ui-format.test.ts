@@ -1,6 +1,6 @@
 // Skärmarnas hjälpfunktioner: klockor, nedräkning, filter, tidsfönster, ordning och röstval.
 import { describe, expect, it } from 'vitest';
-import { actionsFor, buildBallot, filterSlots, formatDuration, inRoom, matchesFilter, moveEntry, phaseRemaining, targetsFor, totalElapsed, traitValue, windowIsRight, windowMinutes } from '../src/app/game/format';
+import { actionsFor, buildBallot, filterSlots, formatDuration, inRoom, matchesFilter, phaseRemaining, targetsFor, totalElapsed, traitValue, windowIsRight, windowMinutes } from '../src/app/game/format';
 import { buildWorldIndex, type World } from '../src/engine/world';
 import { DEFAULT_DURATIONS, type PublicGame, type PublicPlayer, type TimelineEntry } from '../src/game/types';
 import { STRINGS } from '../src/i18n/strings';
@@ -34,13 +34,6 @@ describe('tidslinjen', () => {
     expect(matchesFilter(entry('salon', 40, 45), { room: 'salon', slot: slot ?? null })).toBe(true);
     expect(matchesFilter(entry('salon', 70, 80), { room: null, slot: slot ?? null })).toBe(false);
     expect(matchesFilter({ ...entry('hall', 0, 5), line: { ...entry('hall', 0, 5).line, room2: 'salon' } }, { room: 'salon', slot: null })).toBe(true);
-  });
-
-  it('flyttar en rad i gemensam ordning utan att ändra originalet', () => {
-    const ids = ['a', 'b', 'c'];
-    expect(moveEntry(ids, 'b', -1)).toEqual(['b', 'a', 'c']);
-    expect(moveEntry(ids, 'c', 1)).toEqual(['a', 'b', 'c']);
-    expect(ids).toEqual(['a', 'b', 'c']);
   });
 
   it('tidsfönstret går i steg om 5 min runt världens mordfönster', () => {

@@ -1,5 +1,6 @@
-// Tidslinjen (faserna play och discuss): lägg en rad per omgång, läs allas rader på ditt språk, ordna
-// gruppens gemensamma ordning, filtrera på rum och tid och sätt tidsfönstret för mordet.
+// Tidslinjen (faserna play och discuss): lägg en rad per omgång. Den delade vyn visar bara senaste raden per
+// spelare; hela historiken öppnas med en knapp. Korten sorterar sig själva efter tidsspann och kan flyttas
+// inom överlapp. Filter på rum och tid, och tidsfönstret för mordet.
 import { useState } from 'react';
 import { matchesFilter, type TimelineFilter as Filter } from '../game/format';
 import { GameShell, type Action } from '../game/GameShell';
@@ -8,12 +9,14 @@ import { LineText } from '../game/LineText';
 import { ResultBanner } from '../game/ResultBanner';
 import { TimelineFilter } from '../game/TimelineFilter';
 import { TimelineList } from '../game/TimelineList';
+import { latestPerPlayer, sortBySpan } from '../game/timeline-order';
 import { WindowEditor } from '../game/WindowEditor';
 
 export function TimelineScreen() {
   const { t, lang, snap, me, role, isHost, transport, session, act, busy } = useGame();
   const [chosen, setChosen] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>({ room: null, slot: null });
+  const [showAll, setShowAll] = useState(false);
   const { game, timeline, players } = snap;
 
   const detained = game.detainedId === me.id;
@@ -22,7 +25,10 @@ export function TimelineScreen() {
   const activePlayers = players.filter((p) => p.id !== game.detainedId);
   const placed = activePlayers.filter((p) => timeline.some((e) => e.playerId === p.id && e.round === game.round)).length;
   const usedTexts = new Set(timeline.filter((e) => e.playerId === me.id).map((e) => e.line.text[lang]));
-  const filtered = timeline.filter((e) => matchesFilter(e, filter));
+  const sorted = sortBySpan(timeline);
+  const latest = latestPerPlayer(sorted);
+  const hidden = sorted.length - latest.length;
+  const filtered = (showAll ? sorted : latest).filter((e) => matchesFilter(e, filter));
   const filterOn = filter.room !== null || filter.slot !== null;
 
   const add: Action = {
@@ -63,7 +69,15 @@ export function TimelineScreen() {
       ) : null}
 
       <TimelineFilter value={filter} onChange={setFilter} />
-      <TimelineList entries={filtered} canMove={!filterOn} emptyText={filterOn ? t.emptyFilter : t.emptyTimeline} />
+      <div className="timeline-view">
+        <p className="muted timeline-view__note">{showAll ? t.timelineAllNote(sorted.length) : t.timelineLatestNote}</p>
+        {hidden > 0 || showAll ? (
+          <button type="button" className="nm-button-secondary timeline-view__toggle" aria-pressed={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? t.timelineShowLatest : t.timelineShowAll(sorted.length)}
+          </button>
+        ) : null}
+      </div>
+      <TimelineList entries={filtered} full={sorted} canMove={!filterOn} emptyText={filterOn ? t.emptyFilter : t.emptyTimeline} />
       <WindowEditor />
     </GameShell>
   );

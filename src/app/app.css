@@ -889,6 +889,29 @@ button:disabled {
   background: var(--nm-bg);
 }
 
+.timeline-view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.timeline-view__note {
+  margin: 0;
+}
+
+.timeline-view__toggle {
+  min-height: var(--nm-tap);
+  padding: 0 16px;
+  cursor: pointer;
+}
+
+.timeline-view__toggle[aria-pressed='true'] {
+  background: var(--nm-accent);
+  color: var(--nm-on-accent);
+}
+
 .filter,
 .window-editor__row {
   display: grid;

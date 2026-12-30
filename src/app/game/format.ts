@@ -110,16 +110,6 @@ export function windowIsRight(window: { from: number; to: number } | null, murde
   return window.from <= murderMinute && murderMinute <= window.to;
 }
 
-/** Flyttar en rad ett steg upp (-1) eller ner (+1) i den gemensamma ordningen. Ny lista, originalet orört. */
-export function moveEntry(ids: readonly string[], id: string, delta: -1 | 1): string[] {
-  const i = ids.indexOf(id);
-  const j = i + delta;
-  if (i < 0 || j < 0 || j >= ids.length) return [...ids];
-  const out = [...ids];
-  [out[i], out[j]] = [out[j] as string, out[i] as string];
-  return out;
-}
-
 /** Vilka val som visas för röstningens sort (stilguiden 8.4). */
 export function actionsFor(kind: VoteKind): BallotAction[] {
   if (kind === 'detain-only') return ['detain'];
