@@ -70,7 +70,7 @@ export function VoteScreen() {
           : t.nowVoteChoice;
 
   const cast: Action | null = !closed && !iAmDetained && ballot && !voted
-    ? { label: t.vote, onClick: () => void act(() => transport.vote(session, ballot)), disabled: busy }
+    ? { label: t.vote, onClick: () => void act(() => transport.vote(session, ballot)), disabled: busy || Boolean(game.pausedAt) }
     : null;
   const close: Action | null = isHost ? { label: t.hostCloseVote, onClick: () => void act(() => transport.closeVote(session)), disabled: busy } : null;
   const pending = !closed && !iAmDetained && !mine;

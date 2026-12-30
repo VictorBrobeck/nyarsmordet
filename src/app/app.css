@@ -1251,3 +1251,31 @@ select.field {
 .reveal-target {
   scroll-margin-top: 104px;
 }
+
+/* Paus (B22): klockorna står still. */
+.game-meta--paused .game-meta__value {
+  color: var(--nm-text-muted);
+}
+
+/* Återanslutning (B21): den som får släppa in ser frågan överst. */
+.rejoin-prompt {
+  display: grid;
+  gap: var(--nm-gap);
+}
+
+.rejoin-prompt__item {
+  display: grid;
+  gap: var(--nm-gap);
+  border: 1px solid var(--nm-accent);
+}
+
+.rejoin-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nm-gap);
+}
+
+.rejoin-prompt__accept {
+  color: var(--nm-accent);
+  font-weight: 700;
+}

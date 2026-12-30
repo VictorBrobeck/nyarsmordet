@@ -1,12 +1,14 @@
 // Ramen runt varje spelskärm: raden "Nu", omgång, fasens nedräkning (stannar på 0:00, låser inget),
 // totalklockan, en fast knapp Min profil (alla vyer) och en handlingsrad längst ner med högst en guldfylld
-// primärhandling.
+// primärhandling. Värden kan pausa (B22): då står klockorna still och alla ser "Pausat". Väntande
+// återanslutningar (B21) visas för den som får släppa in.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NowRow } from '../ui/NowRow';
 import { formatDuration, phaseRemaining, totalElapsed } from './format';
 import { useGame } from './GameContext';
 import { GuestsSheet } from './GuestsSheet';
 import { ProfileSheet } from './ProfileSheet';
+import { RejoinPrompt } from './RejoinPrompt';
 import { useNow } from './useNow';
 
 export interface Action {
@@ -28,7 +30,7 @@ interface GameShellProps {
 }
 
 export function GameShell({ now, title, primary, secondary = [], barNote, children }: GameShellProps) {
-  const { t, snap, notice, clockOffset } = useGame();
+  const { t, snap, notice, clockOffset, isHost, transport, session, act, busy } = useGame();
   const clock = useNow() + clockOffset;
   const [profileOpen, setProfileOpen] = useState(false);
   const [guestsOpen, setGuestsOpen] = useState(false);
@@ -36,6 +38,7 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
   const remaining = phaseRemaining(g, clock);
   const total = totalElapsed(g, clock);
   const showMeta = g.phase !== 'lobby' && g.phase !== 'reveal';
+  const paused = Boolean(g.pausedAt);
   const extra = secondary.filter((a): a is Action => a !== null);
   const hasBar = Boolean(primary || extra.length > 0 || barNote);
   const barRef = useRef<HTMLElement>(null);
@@ -56,13 +59,14 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
   return (
     <div className="screen">
       <div className="screen__top">
-        <NowRow label={t.nowLabel} text={notice ?? now} isError={Boolean(notice)} />
+        <NowRow label={t.nowLabel} text={notice ?? (paused ? t.paused : now)} isError={Boolean(notice)} />
         <button type="button" className="nm-button-secondary profile-button" onClick={() => setProfileOpen(true)}>
           {t.myRole}
         </button>
       </div>
+      <RejoinPrompt />
       {showMeta ? (
-        <div className="game-meta">
+        <div className={`game-meta${paused ? ' game-meta--paused' : ''}`}>
           <span className="game-meta__round">
             {g.round > 0 ? t.round(g.round, g.maxRounds) : t.phaseName[g.phase]}
           </span>
@@ -81,6 +85,17 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
           <button type="button" className="nm-button-secondary game-meta__role" onClick={() => setGuestsOpen(true)}>
             {t.guests}
           </button>
+          {isHost ? (
+            <button
+              type="button"
+              className="nm-button-secondary game-meta__role"
+              aria-pressed={paused}
+              disabled={busy}
+              onClick={() => void act(() => transport.setPaused(session, !paused))}
+            >
+              {paused ? t.resume : t.pause}
+            </button>
+          ) : null}
         </div>
       ) : null}
 

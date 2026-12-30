@@ -1,11 +1,14 @@
 // Startsidan: titel, språkval, raden "Nu" och anslutningen med kod + namn. Koden fylls i från länken.
-import { useEffect, useId, useState, type FormEvent } from 'react';
+// Finns namnet redan i spelet (sessionen borta: annan webbläsare, privat läge, lånad mobil) ber appen om
+// att få komma tillbaka och väntar tills värden släppt in spelaren igen (B21).
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { loadProfile, saveProfile } from './game/profile';
 import { useNavigate } from 'react-router-dom';
 import type { Localized } from '../engine/world';
+import type { RejoinTicket } from '../game/types';
 import { useLang } from '../i18n/lang';
 import { getTransport } from '../net/select';
-import { CODE_RE, cleanName, NAME_MAX, validName } from '../net/transport';
+import { CODE_RE, cleanName, GameError, NAME_MAX, validName, type GameTransport } from '../net/transport';
 import { TRAIT_STICKERS } from '../theme/stickers';
 import { loadWorld } from '../worlds';
 import { errorText } from './game/GameContext';
@@ -15,6 +18,9 @@ import { DecoFan } from './ui/DecoFan';
 import { LangSwitch } from './ui/LangSwitch';
 import { NowRow } from './ui/NowRow';
 import { StickerMark } from './ui/StickerMark';
+
+/** Så ofta den som väntar på att släppas in frågar servern. */
+const REJOIN_POLL_MS = 2000;
 
 function codeFromLink(): string {
   const query = window.location.hash.split('?')[1] ?? '';
@@ -43,6 +49,37 @@ export function StartPage() {
       alive = false;
     };
   }, []);
+  // Väntande återanslutning: frågar servern tills värden svarat.
+  const [ticket, setTicket] = useState<RejoinTicket | null>(null);
+  const ticketTransport = useRef<GameTransport | null>(null);
+  useEffect(() => {
+    const tr = ticketTransport.current;
+    if (!ticket || !tr) return;
+    let alive = true;
+    const check = async () => {
+      try {
+        if ((await tr.rejoinStatus(ticket)) !== 'approved' || !alive) return;
+        alive = false;
+        const { requestId: _r, ...s } = ticket;
+        rememberSession(s, tr.kind === 'supabase');
+        saveProfile({ name: cleanName(name) });
+        navigate(gamePath(s.code));
+      } catch (err) {
+        if (!alive) return;
+        alive = false;
+        setTicket(null);
+        setBusy(false);
+        setError(err instanceof GameError && err.code === 'forbidden' ? t.rejoinDenied : errorText(t, err));
+      }
+    };
+    const timer = window.setInterval(() => void check(), REJOIN_POLL_MS);
+    void check();
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [ticket, name, navigate, t]);
+
   const formId = useId();
   const codeId = useId();
   const nameId = useId();
@@ -60,14 +97,33 @@ export function StartPage() {
       saveProfile({ name: cleanName(name) });
       navigate(gamePath(s.code));
     } catch (err) {
+      if (err instanceof GameError && (err.code === 'name-taken' || err.code === 'started')) return askToRejoin();
       setError(errorText(t, err));
       setBusy(false);
     }
   };
 
+  const askToRejoin = async () => {
+    try {
+      const transport = await getTransport();
+      ticketTransport.current = transport;
+      setTicket(await transport.requestRejoin(code, name, lang));
+    } catch (err) {
+      setError(errorText(t, err));
+      setBusy(false);
+    }
+  };
+
+  const cancelRejoin = () => {
+    setTicket(null);
+    setBusy(false);
+  };
+
+  const nowText = error ?? (ticket ? (ticket.hostToken ? t.rejoinWaitingForGuests : t.rejoinWaiting) : busy ? t.joining : t.nowJoin);
+
   return (
     <div className="screen">
-      <NowRow label={t.nowLabel} text={error ?? (busy ? t.joining : t.nowJoin)} isError={Boolean(error)} />
+      <NowRow label={t.nowLabel} text={nowText} isError={Boolean(error)} />
 
       <main className="screen__body">
         <header className="hero">
@@ -117,9 +173,15 @@ export function StartPage() {
       </main>
 
       <footer className="action-bar">
-        <button type="button" className="nm-button-secondary action-bar__secondary" onClick={() => navigate('/new')}>
-          {t.host}
-        </button>
+        {ticket ? (
+          <button type="button" className="nm-button-secondary action-bar__secondary" onClick={cancelRejoin}>
+            {t.rejoinCancel}
+          </button>
+        ) : (
+          <button type="button" className="nm-button-secondary action-bar__secondary" onClick={() => navigate('/new')}>
+            {t.host}
+          </button>
+        )}
         <button type="submit" form={formId} className="nm-button-primary action-bar__primary" disabled={busy}>
           {busy ? t.joining : t.join}
         </button>

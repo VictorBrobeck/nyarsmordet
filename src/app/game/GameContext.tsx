@@ -5,7 +5,7 @@ import type { Lang, WorldIndex } from '../../engine/world';
 import type { GameSnapshot, PublicPlayer, Reveal, RoleCard, Session } from '../../game/types';
 import { useLang } from '../../i18n/lang';
 import type { Strings } from '../../i18n/strings';
-import { GameError, type GameTransport } from '../../net/transport';
+import { GameError, HEARTBEAT_MS, type GameTransport } from '../../net/transport';
 import { forgetSession, isGameEnded } from './session';
 import { worldIndex } from './world-cache';
 
@@ -134,7 +134,14 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
       (ids) => setOnline(new Set(ids)),
     );
     if (!stoppedRef.current) pollRef.current = window.setInterval(() => void refresh(), REFRESH_MS);
+    // Hjärtslag till servern: en ansluten spelare kan inte tas över av någon som återansluter med samma namn (B21).
+    const beat = () => {
+      if (!stoppedRef.current) void transport.heartbeat(session).catch(() => undefined);
+    };
+    beat();
+    const heart = window.setInterval(beat, HEARTBEAT_MS);
     return () => {
+      window.clearInterval(heart);
       off();
       if (pollRef.current !== null) window.clearInterval(pollRef.current);
       pollRef.current = null;
