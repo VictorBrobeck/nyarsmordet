@@ -17,14 +17,14 @@ När vi tror att vi vet vem mördaren är dömer vi den personen. Dömer vi rät
 - **Tillfälle:** Nyårsfesten 31 december 2026, och sedan igen kommande år
 - **Spelare:** 4–16 spelare, cirka 14 i år
 - **Medhjälpare:** Finns från 9 spelare och uppåt. Med 4–8 spelare finns bara en mördare. Gränsen kan justeras till 8
-- **Iakttagelser:** Exakt 10 per spelare
-- **Röstning:** Anonym i appen, både vid häktning och dom. Dom kräver mer än hälften av rösterna från de spelare som inte sitter häktade
+- **Iakttagelser:** Exakt 5 per spelare (7 vid exakt 4 spelare) *(ändrat 30 dec efter Victors testspel 1, se OPEN-QUESTIONS B10–B17)*
+- **Röstning:** Anonym i appen, både vid häktning och dom. Dom kräver mer än hälften av rösterna från de spelare som inte sitter häktade. Röstningen är tidsbegränsad: vid 0:00 låses rösterna och röstningen stängs automatiskt; den som missar röstar inte *(ändrat 30 dec efter Victors testspel 1, se OPEN-QUESTIONS B10–B17)*
 - **Resultat:** Bara vinst eller förlust, inga poäng
 - **Språk:** Svenska och engelska. Varje spelare väljer språk (svenska/English) i sin egen mobil när hen går med, så en grupp med blandade språk spelar samma spel. Den gemensamma tidslinjen visar varje rad på läsarens valda språk
 - **Plattform:** Webbapp i varje spelares mobil. Värden skapar spelet, spelarna går med kod och namn
 - **Komplement:** Utskrivbara karaktärskort, valfritt
 - **Speltid:** Mål på cirka 35 minuter totalt. Det gör inget om tiden går över när spänningen är hög. En klocka visar den totala tiden
-- **Omgångar:** Varje fas (lägg rad, diskutera, rösta) har en ungefärlig längd med en synlig nedräkning. När den når noll stannar klockan på 0:00. Inget tvingas fram och inget låses, gruppen går vidare när den är redo
+- **Omgångar:** Varje fas (lägg rad, diskutera, rösta) har en ungefärlig längd med en synlig nedräkning. När den når noll stannar klockan på 0:00. Inget tvingas fram och inget låses, gruppen går vidare när den är redo. Undantag: röstningen låses och stängs vid 0:00 *(ändrat 30 dec efter Victors testspel 1, se OPEN-QUESTIONS B10–B17)*
 - **Vägledning:** Ingen provomgång. Appen visar alltid en rad med vad du ska göra nu
 - **Berättelsen:** Ett fiktivt mord på en fiktiv nyårsfest i ett hus. Alla har ett starkt motiv
 - **Gruppens uppgift:** Lista ut när mordet skedde, med vilket vapen och vem som gjorde det. Den exakta mordtiden ges aldrig
@@ -52,9 +52,9 @@ Varje spelare får en hemlig roll i appen. Rollen innehåller:
 - Motiv: varför karaktären kanske ville döda offret
 - Kännetecken: klädsel, accessoar, röst, doft och liknande
 - En personlig hemlighet
-- Exakt 10 iakttagelser från kvällen
+- Exakt 5 iakttagelser från kvällen (7 vid 4 spelare)
 
-Karaktärsselfie: varje spelare tar en selfie och drar rollens kännetecken som klistermärken på bilden, till exempel mustasch, hatt, glasögon eller röd näsduk, gärna humoristiskt. Selfien blir spelarens avatar i appen, så att ett kännetecken som nämns på tidslinjen syns kopplat till en riktig person. Klistermärkena dras enkelt på plats, utan ansiktsspårning.
+Karaktärsselfie: varje spelare tar en selfie och drar rollens kännetecken som klistermärken på bilden, till exempel mustasch, hatt, glasögon eller röd näsduk, gärna humoristiskt. Selfien blir spelarens avatar i appen, så att ett kännetecken som nämns på tidslinjen syns kopplat till en riktig person. Kännetecknet väljs i lobbyn innan spelet startar (först till kvarn, ett per spelare) och bestämmer karaktären; spelaren heter sitt eget förnamn plus karaktärens efternamn. Selfien är det riktiga fotot i stort format; kännetecknet placeras automatiskt på ansiktet och kan sedan dras och nypas till rätt storlek. *(ändrat 30 dec efter Victors testspel 1, se OPEN-QUESTIONS B10–B17)*
 
 Det finns ingen provomgång. I stället visar appen alltid en rad med vad du ska göra nu, till exempel ”Välj en rad om tiden runt fyrverkerierna”.
 
@@ -92,7 +92,7 @@ Alla iakttagelser har samma form, så att appen kan visa tidslinjen tydligt och 
 - Redundans: varje avgörande pusselbit finns hos 2–3 spelare, så spelet inte blir olösbart om någon sitter häktad eller aldrig väljer rätt rad. Redundansen ska hålla även när ett nyckelvittne sitter häktat.
 - Startmisstankar: varje spelares iakttagelser gör att hen från början misstänker 1–2 andra.
 - Varje omgång väljer spelaren den iakttagelse som hen tror bidrar bäst till rätt tidslinje just då.
-- Varje spelare har exakt 10 iakttagelser.
+- Varje spelare har exakt 5 iakttagelser (7 vid 4 spelare).
 - Vissa iakttagelser hjälper till att ringa in mordtiden, till exempel när offret sågs senast i livet, ljud eller när offret hittades död. Se avsnittet om osäker mordtid.
 
 ### De oskyldigas hemligheter
@@ -111,7 +111,7 @@ Osäkerheten om när mordet skedde är en kärnmekanik. Den exakta mordtiden ges
 
 - Iakttagelser nära mordet har ungefärliga tider eller relativa hållpunkter, till exempel ”strax efter fyrverkerierna”, ”när låten byttes” eller ”innan tolvslaget”.
 - Vissa karaktärers klockor kan gå fel.
-- Appen sorterar inte tidslinjen automatiskt till en löst ordning. Gruppen placerar och ordnar själv raderna.
+- Appen sorterar tidslinjen efter radernas tidsspann, men aldrig till en löst ordning: rader vars spann överlappar ordnar gruppen själv (de kan flyttas upp och ned inom överlappet). Den delade vyn visar senaste raden per spelare; hela tidslinjen går att öppna. *(ändrat 30 dec efter Victors testspel 1, se OPEN-QUESTIONS B10–B17)*
 - Gruppen sätter ett gemensamt tidsfönster för mordet i appen.
 - Vid dom och avslöjande visar appen om gruppens tidsfönster var rätt.
 
@@ -175,7 +175,7 @@ Victor och Linn valde genererade fall framför handskrivna, så att spelet blir 
 1. **En fast värld, skriven för hand:** Huset med sina rum, en pool på cirka 20 karaktärer med motiv, kännetecken och hemlighet, samt ett antal möjliga vapen. Allt handskrivet innehåll finns på både svenska och engelska.
 2. **Appen slumpar fallet:** Vilka karaktärer som är med utifrån antalet spelare (4–16), samt mördare, vapen, rum och mordtid. Medhjälpare slumpas bara från 9 spelare och uppåt.
 3. **Appen simulerar kvällen:** Minut för minut: allas rörelser mellan rummen, varje persons hemliga ärende och själva mordet.
-4. **Iakttagelserna härleds:** Ur simuleringen: vem som var i samma rum eller såg genom en dörr, ibland med bara kännetecken i stället för namn. Varje spelare får exakt 10 iakttagelser. De byggs som strukturerad data ur mallar som finns på båda språken, så att de kan visas på svenska eller engelska. Nära mordet anges tiden ungefärligt eller med relativa hållpunkter, och vissa klockor kan gå fel.
+4. **Iakttagelserna härleds:** Ur simuleringen: vem som var i samma rum eller såg genom en dörr, ibland med bara kännetecken i stället för namn. Varje spelare får exakt 5 iakttagelser (7 vid 4 spelare). De byggs som strukturerad data ur mallar som finns på båda språken, så att de kan visas på svenska eller engelska. Nära mordet anges tiden ungefärligt eller med relativa hållpunkter, och vissa klockor kan gå fel.
 5. **Falska kort skapas:** Genom att byta person eller tid i en sann iakttagelse, så att varje falsk rad motsägs av minst två oberoende sanna rader hos olika spelare.
 6. **Häktningskort skapas:** Mördarens särskilda häktningskort genereras för exakt det rum och tidsfönster som frågan gäller, i samma form, längd, stil och detaljnivå som de oskyldigas tvingade kort. Oskyldiga kan också få ”inga iakttagelser där” eller tvetydiga kort.
 7. **Lösaren kontrollerar fallet:** Innan start körs en lösare på fallet. Håller det inte slumpar appen om.
@@ -190,13 +190,13 @@ Victor och Linn valde genererade fall framför handskrivna, så att spelet blir 
 ### Kontroll före start
 
 - Lösaren hittar exakt en mördare och exakt ett tidsfönster för mordet som stämmer med de sanna raderna.
-- Fallet går fortfarande att lösa om varje spelare bara visar 6 slumpmässiga av sina 10 rader och 2 spelare har suttit häktade.
+- Fallet går fortfarande att lösa om varje spelare bara visar 60 % av sina rader (3 av 5) och 2 spelare har suttit häktade. (Mäts och redovisas, beslut B1.)
 - Inte trivialt: ingen enskild rad och inget enskilt par av rader räcker för att lösa fallet.
 - Minst 3–4 personer var nära mordplatsen vid mordtiden.
 - Ingen enskild häktning gör fallet olösbart. Redundansen för avgörande pusselbitar håller även när ett nyckelvittne sitter häktat, också om mördaren medvetet får vittnet häktat.
 - Varje falsk rad, hos mördaren och medhjälparen, motsägs av minst två oberoende sanna rader hos olika spelare.
 - Minst 2–3 oskyldiga saknar alibi för mordfönstret eller har ett alibi de inte vill avslöja på grund av sin hemlighet.
-- Varje spelare har exakt 10 iakttagelser.
+- Varje spelare har exakt 5 iakttagelser (7 vid 4 spelare).
 - Medhjälpare finns bara vid 9 spelare eller fler.
 - Mordtiden kan bara snävas in rätt genom att flera spelares iakttagelser läggs i rätt ordning. Ingen enskild iakttagelse ger den exakta tiden.
 - Rimliga felaktiga ordningar av iakttagelserna pekar mot andra misstänkta.

@@ -33,7 +33,7 @@ Plan för en färdig, polerad app till nyårsfesten 31 december 2026. Spelregler
 ### Värden genererar fallet
 
 1. Värden trycker *Starta spelet*. Klienten kör `generateCase(world, {players, seed})` i en Worker. Seeden är slumpad och sparas, så fallet går att återskapa vid felsökning.
-2. Klienten bygger per spelare: rollkort, egna 10 rader (strukturerade), förberäknade tvingade kort (se 4.4). Lösning, falska markeringar och offrets tidslinje läggs i ett separat paket.
+2. Klienten bygger per spelare: rollkort, egna 5 rader (7 vid 4 spelare, strukturerade), förberäknade tvingade kort (se 4.4). Lösning, falska markeringar och offrets tidslinje läggs i ett separat paket.
 3. `host_seed_case()` laddar upp allt i en transaktion. Därefter släpper klienten fallet ur minnet och behåller bara värdens egen roll, precis som alla andra spelare.
 4. Kvarvarande risk: en värd med utvecklarverktyg kan se fallet under de sekunder det genereras. Det är accepterat för ett sällskapsspel och står i OPEN-QUESTIONS. Om det blir viktigt flyttas genereringen till en Supabase Edge Function med samma motor.
 
@@ -85,7 +85,7 @@ Hård regel: alla valda karaktärer i ett spel har olika prop-sticker. Världen 
 | Del | Innehåll | Vem ser det |
 |---|---|---|
 | `cast[]` | karaktär, roll, klockfel | karaktären: alla. Rollen: bara spelaren själv |
-| `observations[]` | 10 rader per spelare: mall-id + parametrar (tid som tidsfras + klockslag/ankare, rum, person som namn eller kännetecken, föremål, ljud) | egna rader: ägaren. Lagda rader: alla |
+| `observations[]` | 5 rader per spelare (7 vid 4 spelare): mall-id + parametrar (tid som tidsfras + klockslag/ankare, rum, person som namn eller kännetecken, föremål, ljud) | egna rader: ägaren. Lagda rader: alla |
 | `meta{}` | per rad: syfte, falsk/sann, vilken pusselbit | ingen före avslöjandet |
 | `solution` | mördare, medhjälpare, vapen, mordrum, mordminut, härlett fönster | ingen före avslöjandet |
 | `positions{}` | rum per minut per person | används för tvingade kort och avslöjandet |
@@ -125,7 +125,7 @@ Gemensamt för alla skärmar (stilguiden):
 | Skärm | Värd | Spelare | Nu-raden (exempel) |
 |---|---|---|---|
 | Start/anslutning (klar) | Skapa ett spel | Kod (ifylld från länk), namn, språk, *Gå med* | "Skriv spelkoden och ditt namn." |
-| Lobby | Stor spelkod, anslutna med det namn de skrev, *Starta spelet* (aktiv från 4 spelare), maxRounds-väljare | Väntar, kan byta språk | "Vänta på värden. Mördaren har inte bråttom." |
+| Lobby | Stor spelkod, anslutna med kännetecken och namn, *Starta spelet* (aktiv från 4 spelare; fråga om någon inte valt kännetecken) | Väljer kännetecken (först till kvarn, tagna visar vem), kan byta språk | "Välj ditt kännetecken. Först till kvarn." |
 | Roll och selfie | Ser vilka som är klara, inte roller | Rollkort (namn, motiv, kännetecken, hemlighet). Kamera, märkesrad med *Ditt kännetecken* först (rubrik + fyllning), ett tryck lägger märket på ankarpunkten, sedan dra/skala/rotera med två fingrar. *Klar med selfien*; tonad *Hoppa över* om kameran krånglar | "Ta en selfie och sätt på ditt kännetecken." |
 | Tidslinje | Samma som spelarna + *Nästa fas* | *Mina iakttagelser* (ark), välj rad (fyllning), *Lägg på tidslinjen*, *Ångra* tills omgången går vidare. Tidslinjen: tid, rum, text, avsändarens klistermärke och namn. Filter på rum och tid. Gruppen drar rader i egen ordning. Häktads rader grånar med ordet *Häktad* | "Välj en rad om tiden runt fyrverkerierna." |
 | Tidsfönster | Ser fönstret | Två reglage (från/till) på en tidsaxel med ankare (gongen, tangon, fyrverkerierna, tolvslaget); alla kan justera, senaste vinner | "Sätt gruppens fönster för mordet." |
@@ -133,7 +133,7 @@ Gemensamt för alla skärmar (stilguiden):
 | Dom | Startar domröstningen | Samma röstvy. Dom kräver mer än hälften av de icke-häktade; lika eller ingen majoritet = frikänd, spelet fortsätter. Sista omgången kräver dom | "Rösta: ska vi döma någon nu?" |
 | Avslöjande | *Spela igen* (tonad) | Utfallet i en mening, mördare och ev. medhjälpare, om gruppens fönster stämde, offrets tidslinje med *Mordet* utmärkt med ord, falska rader markerade med ord, hemligheter och falska spår förklarade | "Fallet är avslöjat." |
 
-Rollkortet nås hela spelet via *Min roll* (ett tryck).
+Profilen (namn, intro, kännetecken, selfie, hemlig roll) nås i alla vyer via den fasta knappen *Min profil*.
 
 ## 7. i18n
 
@@ -170,7 +170,7 @@ Inget av detta byggs i fas 2; Supabase är vägen för flera mobiler.
 3. **Rader:** avgörande pusselbitar hos 2–3 spelare var (senast sedd, ljud, hittad död, mördaren ut ur mordrummet, vapnet saknas), lockbete, falska rader (byt person i en sann iakttagelse) med 2–3 motsägande vittnen, startmisstankar, vardagsrader. Nära mordet bara ungefärliga eller relativa tider; 1–2 klockor går fel.
 4. **Lösaren** tolkar raderna som påståenden ("X var i rum R under hela intervallet I"), stryker minsta mängd rader som gör resten motsägelsefri och kräver att alla tolkningar ger samma mördare, rum, vapen och fönster.
 5. **Kontroller före start** (`checks.ts`), slumpa om tills de håller: se tabellen i `README.md`.
-6. **Simulator:** `npm run simulate` → `docs/SIMULATION.md`. Rekommenderat standardvärde `maxRounds = 7`.
+6. **Simulator:** `npm run simulate` → `docs/SIMULATION.md`. Rekommenderat standardvärde `maxRounds = 5` (7 vid 4 spelare).
 
 ## 10. Testning
 
