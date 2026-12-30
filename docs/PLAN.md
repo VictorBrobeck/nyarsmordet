@@ -22,7 +22,7 @@ Plan för en färdig, polerad app till nyårsfesten 31 december 2026. Spelregler
  └───────────────────┘ Realtime  └──────────────────────┘
 ```
 
-- **Klient:** Vite + React + TypeScript som PWA (vite-plugin-pwa). Statisk, utan server-only beroenden, så den kan paketeras med Capacitor. `base: './'` och `HashRouter` gör att samma bygge fungerar på GitHub Pages, lokalt och i Capacitor.
+- **Klient:** Vite + React + TypeScript som PWA (vite-plugin-pwa). Statisk, utan server-only beroenden, så den kan paketeras med Capacitor. `base: '/'` (egen domän newyear.brobeck.it, `public/CNAME`) och `HashRouter` gör att samma bygge fungerar på domänen, lokalt och i Capacitor.
 - **Motor (`src/engine/`):** ren TypeScript utan DOM/React, seedad PRNG. Världsoberoende: allt innehåll kommer ur världsfilen. Körs i värdens klient (i en Web Worker i fas 2 så att UI:t inte hackar; ett fall tar normalt 20–200 ms).
 - **Nätverk:** allt går via gränssnittet `GameTransport` (`src/net/transport.ts`). Två implementationer:
   - `SupabaseTransport` (klar): alla läsningar och skrivningar via RPC:er `nm_*`; Realtime Broadcast + Presence på kanalen `nm:<KOD>` signalerar bara "ändrat", klienten hämtar sedan via RPC.

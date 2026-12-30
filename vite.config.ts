@@ -2,7 +2,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Relativ base så att samma bygge fungerar på GitHub Pages (/repo/), lokalt och i Capacitor.
+// Spelet ligger på egen domän, https://newyear.brobeck.it/ (public/CNAME), så base är roten '/'. Det fungerar
+// också lokalt (vite, vite preview, e2e) och i Capacitor, som serverar appen från roten. Bygget fungerar
+// däremot inte längre under en undermapp som github.io/nyarsmordet/.
 // Manifestets färger måste vara literala värden (CSS-variabler fungerar inte där): kvällsbakgrunden ur tokens.css.
 /**
  * CSP i bygget (PLAN 8): bara egna filer, Supabase-projektets domän för RPC och Realtime, wasm för den lokala
@@ -32,7 +34,7 @@ function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  base: './',
+  base: '/',
   plugins: [
     react(),
     contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
@@ -44,8 +46,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Nyårsmordet',
         description: 'Ett mordmysterium för nyårsfesten.',
         lang: 'sv',
-        start_url: './',
-        scope: './',
+        start_url: '/',
+        scope: '/',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#100E0C',

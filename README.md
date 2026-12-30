@@ -94,7 +94,7 @@ En gång i GitHub:
 1. *Settings → Pages → Source*: **GitHub Actions**.
 2. *Settings → Secrets and variables → Actions → Variables*: lägg till `VITE_SUPABASE_URL` och `VITE_SUPABASE_PUBLISHABLE_KEY`. De läses som `vars.*` i bygget och ligger aldrig i repot. Utan dem byggs appen med lokal transport.
 
-Bygget har relativ `base: './'` och `HashRouter`, så samma `dist/` fungerar under `/<repo>/` på Pages, lokalt och i Capacitor. Produktionsbygget får en CSP i `index.html` (bara egna filer, Supabase-projektets domän, wasm för ansiktsigenkänningen; se `vite.config.ts`). PWA-manifestet har ikoner i 192, 512 och maskable 512 plus `apple-touch-icon`; de ritas ur `public/icon.svg` med `npm run icons` och checkas in.
+Spelet ligger på **https://newyear.brobeck.it/** (egen domän via `public/CNAME`, som följer med i `dist/`). Bygget har `base: '/'` och `HashRouter`, så `dist/` fungerar från roten: på domänen, lokalt (`vite`, `vite preview`, e2e) och i Capacitor. Under en undermapp (`github.io/<repo>/`) fungerar det inte längre. Inbjudningslänken byggs av aktuell origin: `https://newyear.brobeck.it/#/?code=ABCD`. I Pages-inställningarna: *Custom domain* `newyear.brobeck.it` och *Enforce HTTPS*; i DNS en CNAME-post `newyear` → `<användare>.github.io`. Produktionsbygget får en CSP i `index.html` (bara egna filer, Supabase-projektets domän, wasm för ansiktsigenkänningen; se `vite.config.ts`). PWA-manifestet har ikoner i 192, 512 och maskable 512 plus `apple-touch-icon`; de ritas ur `public/icon.svg` med `npm run icons` och checkas in.
 
 ## Kontroller före start
 

@@ -45,7 +45,7 @@ export function isTraitSticker(id: string): boolean {
   return TRAIT_STICKERS.some((s) => s.id === id);
 }
 
-/** URL under appens base. Frisyrlagret ("hair/<characterId>") har egna filer, se hair.ts. */
+/** URL under appens base (roten på newyear.brobeck.it). Frisyrlagret ("hair/<characterId>") har egna filer, se hair.ts. */
 export function stickerUrl(id: string): string {
   if (isHairId(id)) return `${import.meta.env.BASE_URL}${hairFile(id)}`;
   return `${import.meta.env.BASE_URL}${byId.get(id)?.file ?? `stickers/${id}.png`}`;
