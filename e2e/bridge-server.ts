@@ -3,13 +3,21 @@
 // 'nm-bridge' (src/net/bridge.ts). Samma regler som i appen (src/net/local-server.ts), bara en delad server.
 import type { BrowserContext, Page } from '@playwright/test';
 import type { BridgeEvent, BridgeReply } from '../src/net/bridge';
-import { LocalTransport } from '../src/net/local';
+import { LocalTransport, memorySignals } from '../src/net/local';
+import { memoryStore } from '../src/net/local-server';
 import { GameError, type GameTransport, type Unsubscribe } from '../src/net/transport';
 
 type Method = Exclude<keyof GameTransport, 'kind' | 'subscribe'>;
 
 export class BridgeServer {
-  private readonly transport = new LocalTransport();
+  private readonly transport: LocalTransport;
+  /** Testet kan hålla igen den automatiska stängningen vid 0:00 för att fotografera det låsta läget. */
+  holdVoteClose = false;
+
+  /** `now`: serverns klocka, så att ett test kan spola fram till 0:00 (sidorna följer via serverNow). */
+  constructor(now: () => number = Date.now) {
+    this.transport = new LocalTransport(memoryStore(), memorySignals(), now);
+  }
   private readonly subs = new Map<string, Unsubscribe>();
   private next = 0;
 
@@ -47,6 +55,7 @@ export class BridgeServer {
       return id;
     }
     if (method === 'unsubscribe') return this.unsubscribe(args[0] as string);
+    if (method === 'closeVoteIfDue' && this.holdVoteClose) return false;
     const fn = this.transport[method as Method] as ((...a: unknown[]) => Promise<unknown>) | undefined;
     if (typeof fn !== 'function') throw new Error(`Okänd metod: ${method}`);
     return fn.apply(this.transport, args);

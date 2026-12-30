@@ -114,6 +114,11 @@ select {
   display: flex;
   gap: 8px;
   align-items: stretch;
+  padding-bottom: 8px;
+  margin-bottom: -8px;
+  /* Täcker det som scrollar under, även skärmens övre marginal ovanför raden. */
+  background: var(--nm-bg);
+  box-shadow: 0 calc(-1 * (var(--nm-margin) + env(safe-area-inset-top))) 0 var(--nm-bg);
 }
 
 .screen__top .now-row {
