@@ -12,6 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { defringePng } from './hair-defringe.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const designDir = join(root, 'design');
@@ -160,13 +161,20 @@ const hairIds = list(hairDir, '.png').map((f) => basename(f, '.png'));
 const hairAnchorsPath = join(hairDir, 'anchors.json');
 const hairAnchors = existsSync(hairAnchorsPath) ? JSON.parse(readFileSync(hairAnchorsPath, 'utf8')) : {};
 const tryRun = (cmd, args) => spawnSync(cmd, args, { stdio: 'ignore' }).status === 0;
-function shrinkPng(src, dst) {
-  if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) return;
+function resizePng(src, dst) {
   if (tryRun('sips', ['-Z', String(HAIR_PX), src, '--out', dst])) return;
   if (tryRun('magick', [src, '-resize', `${HAIR_PX}x${HAIR_PX}`, '-strip', dst])) return;
   if (tryRun('convert', [src, '-resize', `${HAIR_PX}x${HAIR_PX}`, '-strip', dst])) return;
   warnings.push(`hair/${basename(src)}: inget verktyg för nedskalning (sips/ImageMagick), kopierad i full storlek`);
   copyFileSync(src, dst);
+}
+/** Nedskalning och grönkantsrensning (hair-defringe.mjs), bara när källan är nyare än public/hair/. */
+function shrinkPng(src, dst) {
+  if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) return;
+  resizePng(src, dst);
+  const clean = defringePng(readFileSync(dst));
+  if (clean) writeFileSync(dst, clean.png);
+  else warnings.push(`hair/${basename(src)}: inte 8 bitar RGBA, grönkanten rensades inte`);
 }
 for (const stale of readdirSync(hairOut).filter((f) => f.endsWith('.png') && !hairIds.includes(basename(f, '.png')))) {
   rmSync(join(hairOut, stale));

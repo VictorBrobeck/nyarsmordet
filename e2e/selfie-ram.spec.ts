@@ -1,5 +1,5 @@
 // Selfien med huvudram: kännetecknet sitter i ramen redan i kameravyn och hamnar på samma ställe i bilden.
-// Låtsaskamera med ett riktigt ansikte (e2e/fake-camera.ts). Skärmdumpar 390 × 844 i test-results/selfie-ram/.
+// Låtsaskamera med ett riktigt ansikte (e2e/fake-camera.ts). Skärmdumpar 390 × 844 i test-results/selfie-ram/ (och baronen med frisyr och hög hatt i test-results/hair/).
 import { expect, test, type Page } from '@playwright/test';
 import { pickTrait, startFromLobby } from './lobby';
 import { useFaceCamera } from './fake-camera';
@@ -76,7 +76,15 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await expect(hair).toHaveAttribute('data-key', /^hair\//);
   const order = await page.locator('.selfie-stage__sticker').evaluateAll((els) => els.map((e) => e.classList.contains('selfie-stage__sticker--hair')));
   expect(order[0]).toBe(true);
+  // Första kännetecknet i lobbyn är den höga hatten, alltså baronen: Vizors riktiga frisyr, inte platshållaren.
+  await expect(hair).toHaveAttribute('data-key', 'hair/baron-fredrik');
+  await expect(hair).toHaveAttribute('src', /hair\/baron-fredrik\.png$/);
+  // Hatten vilar i frisyren (underkanten under frisyrens överkant), svävar inte ovanför den.
+  const hairBox = await hair.boundingBox();
+  const hatBox = await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').boundingBox();
+  expect((hatBox?.y ?? 0) + (hatBox?.height ?? 0)).toBeGreaterThan((hairBox?.y ?? 0) + 0.1 * (hairBox?.height ?? 0));
   await shot(page, '05-frisyr-och-hog-hatt');
+  await page.screenshot({ path: 'test-results/hair/baron-frisyr-hog-hatt.png' });
   // Det riktiga fotot (V1): ca 400 px högt, och fotot, märkesraden med Justera, Ta om och Klar syns utan scroll
   // i 390 × 844.
   await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
