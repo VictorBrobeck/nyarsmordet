@@ -122,6 +122,8 @@ export interface GameSnapshot {
   /** I gruppens gemensamma ordning. */
   timeline: TimelineEntry[];
   vote: VoteStatus | null;
+  /** Serverns klocka (ms) när tillståndet hämtades, så att alla mobiler räknar ned mot samma 0:00. */
+  serverNow?: number;
 }
 
 export interface Reveal {

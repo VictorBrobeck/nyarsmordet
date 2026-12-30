@@ -69,6 +69,9 @@ export class BridgeTransport implements GameTransport {
   vote(s: Session, ballot: Ballot): Promise<void> {
     return this.call('vote', s, ballot);
   }
+  closeVoteIfDue(s: Session): Promise<boolean> {
+    return this.call('closeVoteIfDue', s);
+  }
   reveal(s: Session): Promise<Reveal> {
     return this.call('reveal', s);
   }

@@ -14,8 +14,10 @@ done
 sleep 1
 psql() { docker exec -i "$name" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 psql -c "create role anon nologin; create role authenticated nologin;"
-psql < supabase/migrations/20261229120000_init.sql
+for f in supabase/migrations/*.sql; do psql < "$f"; done
 psql < supabase/tests/rls-smoke.sql
 psql < supabase/tests/flow.sql
 npx tsx supabase/tests/vote-parity.ts | psql
+psql < supabase/tests/vote-deadline.sql
+bash supabase/tests/concurrent-votes.sh "$name"
 echo "SQL-testerna gick igenom."

@@ -27,6 +27,7 @@ export type GameErrorCode =
   | 'invalid'
   | 'not-found'
   | 'name-taken'
+  | 'vote-closed'
   | 'network';
 
 /** Namn jämförs utan skillnad på stora/små bokstäver och extra mellanslag (samma som SQL: lower(clean_name)). */
@@ -65,7 +66,10 @@ export interface GameTransport {
   /** Gruppens gemensamma ordning: alla rader i den nya ordningen. */
   reorder(s: Session, entryIds: readonly string[]): Promise<void>;
   setWindow(s: Session, from: number, to: number): Promise<void>;
+  /** Röstningen låses av servern när röstfasens tid är ute (vote-closed). */
   vote(s: Session, ballot: Ballot): Promise<void>;
+  /** Vilken spelare som helst: stänger röstningen om tiden är ute. true om den stängdes nu. */
+  closeVoteIfDue(s: Session): Promise<boolean>;
   /** Lösningen; bara i fasen 'reveal'. */
   reveal(s: Session): Promise<Reveal>;
 

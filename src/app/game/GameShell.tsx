@@ -29,8 +29,8 @@ interface GameShellProps {
 }
 
 export function GameShell({ now, title, primary, secondary = [], barNote, hideRoleButton = false, children }: GameShellProps) {
-  const { t, snap, notice, role } = useGame();
-  const clock = useNow();
+  const { t, snap, notice, role, clockOffset } = useGame();
+  const clock = useNow() + clockOffset;
   const [roleOpen, setRoleOpen] = useState(false);
   const [guestsOpen, setGuestsOpen] = useState(false);
   const g = snap.game;

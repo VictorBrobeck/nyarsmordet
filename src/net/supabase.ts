@@ -7,7 +7,7 @@ import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPaylo
 import { DEFAULT_DURATIONS } from '../game/types';
 import { GameError, type ChangeKind, type GameErrorCode, type GameTransport, type Unsubscribe } from './transport';
 
-const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken'];
+const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken', 'vote-closed'];
 /** Säkerhetsnät om en broadcast tappas: hämta om tillståndet ändå med jämna mellanrum. */
 const POLL_MS = 15000;
 
@@ -119,6 +119,11 @@ export class SupabaseTransport implements GameTransport {
   }
   vote(s: Session, ballot: Ballot): Promise<void> {
     return this.write(s, 'nm_vote', { p_token: s.playerToken, p_ballot: ballot });
+  }
+  async closeVoteIfDue(s: Session): Promise<boolean> {
+    const closed = await this.call<boolean>('nm_close_vote_if_due', { p_token: s.playerToken });
+    if (closed) await this.signal(s.code, 'state');
+    return closed;
   }
   reveal(s: Session): Promise<Reveal> {
     return this.call<Reveal>('nm_reveal', { p_token: s.playerToken });

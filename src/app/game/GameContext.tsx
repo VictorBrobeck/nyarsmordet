@@ -33,6 +33,8 @@ export interface GameContextValue {
   /** Kör ett anrop, visar fel i klarspråk och hämtar om tillståndet efteråt. */
   act: (fn: () => Promise<void>) => Promise<boolean>;
   refresh: () => Promise<void>;
+  /** Serverns klocka minus mobilens (ms); nedräkningar använder Date.now() + clockOffset. */
+  clockOffset: number;
 }
 
 const Ctx = createContext<GameContextValue | null>(null);
@@ -67,6 +69,11 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
   const [notice, setNotice] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const phaseRef = useRef<string | null>(null);
+  const [clockOffset, setClockOffset] = useState(0);
+  // Svar på omhämtningar kan komma i fel ordning (många signaler samtidigt, t.ex. 12 röster): ett äldre svar
+  // får aldrig skriva över ett nyare. Det var därför värdens räknare kunde fastna på "6 av 12".
+  const askedRef = useRef(0);
+  const appliedRef = useRef(0);
   // Avslutat/raderat spel eller ogiltig session: sluta fråga servern (Lekas L3: 400 i konsolen efter avslut).
   const stoppedRef = useRef(false);
   const pollRef = useRef<number | null>(null);
@@ -78,8 +85,16 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
 
   const refresh = useCallback(async () => {
     if (stoppedRef.current) return;
+    const ticket = ++askedRef.current;
     try {
+      const sentAt = Date.now();
       const next = await transport.snapshot(session);
+      if (ticket < appliedRef.current) return;
+      appliedRef.current = ticket;
+      if (typeof next.serverNow === 'number') {
+        const offset = Math.round(next.serverNow - (sentAt + Date.now()) / 2);
+        setClockOffset((prev) => (Math.abs(prev - offset) > 250 ? offset : prev));
+      }
       setSnap(next);
       const phase = next.game.phase;
       if (phase !== phaseRef.current) {
@@ -188,9 +203,10 @@ export function GameProvider({ transport, session, fallback, children }: Props) 
             clearNotice: () => setNotice(null),
             act,
             refresh,
+            clockOffset,
           }
         : null,
-    [t, lang, setLang, transport, session, snap, idx, me, role, selfies, online, reveal, busy, notice, act, refresh],
+    [t, lang, setLang, transport, session, snap, idx, me, role, selfies, online, reveal, busy, notice, act, refresh, clockOffset],
   );
 
   if (fatal) return <>{fallback(fatal)}</>;

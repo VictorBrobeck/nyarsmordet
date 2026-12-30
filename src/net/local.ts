@@ -58,8 +58,9 @@ export class LocalTransport implements GameTransport {
   constructor(
     store: KeyValueStore = memoryStore(),
     private readonly signals: SignalBus = memorySignals(),
+    now: () => number = Date.now,
   ) {
-    this.server = new LocalServer(store);
+    this.server = new LocalServer(store, now);
   }
 
   static forBrowser(): LocalTransport {
@@ -105,6 +106,9 @@ export class LocalTransport implements GameTransport {
   }
   async vote(s: Session, ballot: Ballot): Promise<void> {
     return this.write(s.code, 'state', () => this.server.vote(s, ballot));
+  }
+  async closeVoteIfDue(s: Session): Promise<boolean> {
+    return this.write(s.code, 'state', () => this.server.closeVoteIfDue(s));
   }
   async reveal(s: Session): Promise<Reveal> {
     return this.server.reveal(s);

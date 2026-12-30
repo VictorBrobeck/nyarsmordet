@@ -183,6 +183,7 @@ export class LocalServer {
       })),
       timeline: g.timeline.map(({ lineId: _l, ...e }) => e),
       vote: g.phase === 'vote' ? this.voteStatus(g, me.id) : null,
+      serverNow: this.now(),
     };
   }
 
@@ -261,6 +262,7 @@ export class LocalServer {
   vote(s: Session, ballot: Ballot): void {
     this.mutate(s, (g, me) => {
       if (g.phase !== 'vote') throw new GameError('bad-phase');
+      if (this.now() >= voteDeadline(g)) throw new GameError('vote-closed');
       const ids = g.players.map((p) => p.id);
       if (!eligibleVoters(ids, g.detainedId).includes(me.id)) throw new GameError('forbidden');
       const kind = voteKind(g.round, g.maxRounds);
@@ -317,29 +319,45 @@ export class LocalServer {
   closeVote(s: Session): void {
     this.mutateHost(s, (g) => {
       if (g.phase !== 'vote' || !g.murdererId) throw new GameError('bad-phase');
-      const kind = voteKind(g.round, g.maxRounds);
-      const eligible = eligibleVoters(g.players.map((p) => p.id), g.detainedId);
-      const ballots = g.ballots.filter((b) => b.round === g.round && eligible.includes(b.voter)).map((b) => b.ballot);
-      const result = resolveVote(kind, ballots, eligible.length);
-      const next = afterVote(result, { round: g.round, maxRounds: g.maxRounds, detainedId: g.detainedId, murdererId: g.murdererId });
-      const detention: ServerDetention[] =
-        next.phase === 'detention' && next.detainedId
-          ? [...g.detentions, { round: g.round, playerId: next.detainedId, question: null, card: null, templateId: null }]
-          : g.detentions;
-      // Röster sparas inte efter räkningen: bara resultatet.
-      return {
-        ...g,
-        ballots: g.ballots.filter((b) => b.round !== g.round),
-        lastResult: result,
-        phase: next.phase,
-        round: next.round,
-        detainedId: next.detainedId,
-        convictedId: next.convictedId,
-        outcome: next.outcome,
-        detentions: detention,
-        phaseStartedAt: this.now(),
-      };
+      return this.closedVote(g, g.murdererId);
     });
+  }
+
+  /** Vilken spelare som helst: stänger röstningen om tiden är ute (samma som nm_close_vote_if_due). */
+  closeVoteIfDue(s: Session): boolean {
+    let closed = false;
+    this.mutate(s, (g) => {
+      if (g.phase !== 'vote' || !g.murdererId || this.now() < voteDeadline(g)) return g;
+      closed = true;
+      return this.closedVote(g, g.murdererId);
+    });
+    return closed;
+  }
+
+  /** Räknar och tillämpar röstningen (samma som nm_private.close_vote). */
+  private closedVote(g: ServerGame, murdererId: string): ServerGame {
+    const kind = voteKind(g.round, g.maxRounds);
+    const eligible = eligibleVoters(g.players.map((p) => p.id), g.detainedId);
+    const ballots = g.ballots.filter((b) => b.round === g.round && eligible.includes(b.voter)).map((b) => b.ballot);
+    const result = resolveVote(kind, ballots, eligible.length);
+    const next = afterVote(result, { round: g.round, maxRounds: g.maxRounds, detainedId: g.detainedId, murdererId });
+    const detention: ServerDetention[] =
+      next.phase === 'detention' && next.detainedId
+        ? [...g.detentions, { round: g.round, playerId: next.detainedId, question: null, card: null, templateId: null }]
+        : g.detentions;
+    // Röster sparas inte efter räkningen: bara resultatet.
+    return {
+      ...g,
+      ballots: g.ballots.filter((b) => b.round !== g.round),
+      lastResult: result,
+      phase: next.phase,
+      round: next.round,
+      detainedId: next.detainedId,
+      convictedId: next.convictedId,
+      outcome: next.outcome,
+      detentions: detention,
+      phaseStartedAt: this.now(),
+    };
   }
 
   askDetention(s: Session, room: string, from: number, to: number): void {
@@ -411,6 +429,11 @@ export class LocalServer {
       mine: ballots.find((b) => b.voter === me)?.ballot ?? null,
     };
   }
+}
+
+/** Röstfasens slut (ms); efter det låser servern rösterna. */
+function voteDeadline(g: ServerGame): number {
+  return (g.phaseStartedAt ?? 0) + g.durations.vote * 1000;
 }
 
 function publicGame(g: ServerGame): PublicGame {

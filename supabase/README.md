@@ -8,8 +8,11 @@ Ingen service-nyckel används någonstans i appen.
 | # | Fil | Vad |
 |---|---|---|
 | 1 | `migrations/20261229120000_init.sql` | Tabeller, RLS (deny-all på allt), hjälpschemat `nm_private`, alla RPC:er `nm_*`, rättigheter, pg_cron-städning om tillägget finns |
+| 2 | `migrations/20261229180000_unique_player_names.sql` | Samma namn får inte gå med två gånger (`nm:name-taken`) |
+| 3 | `migrations/20261230100000_vote_deadline.sql` | Tidsbegränsad röstning: `nm_vote` vägrar efter 0:00 (`nm:vote-closed`), `nm_close_vote_if_due` (vilken spelare som helst stänger när tiden är ute), `serverNow` i `nm_get_state` |
 
-Det finns bara en migrering. Det tidigare utkastet `0001_init.sql` kördes aldrig och är borttaget.
+Filerna efter den första använder `create or replace`. Kör dem i ordning; redan körda behöver inte köras igen.
+Det tidigare utkastet `0001_init.sql` kördes aldrig och är borttaget.
 
 Kör så här (en av):
 
