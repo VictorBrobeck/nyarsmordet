@@ -8,7 +8,7 @@ import type { Landmark } from './face-fit';
 export const FACE_TIMEOUT_MS = 1500;
 
 /** Uppladdad bild: sökningen i utsnitt får ta längre tid (allt sker lokalt). */
-export const FACE_SEARCH_TIMEOUT_MS = 4000;
+export const FACE_SEARCH_TIMEOUT_MS = 6000;
 
 /** Ett utsnitt av bilden i andelar av bredd/höjd (samma bildformat som hela bilden). */
 export interface Crop {
