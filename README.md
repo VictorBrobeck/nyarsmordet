@@ -26,7 +26,7 @@ Den publicerbara nyckeln är offentlig per design; säkerheten ligger i RLS och 
 
 ```bash
 npm run typecheck
-npm test             # Vitest: hela kravmatrisen, världarna, tvingade kort, transporten (cirka 10 min på 4 kärnor)
+npm test             # Vitest: hela kravmatrisen, världarna, tvingade kort, transporten (40–60 min på 4 kärnor; kravmatrisen är det tunga)
 npm run test:e2e     # Playwright (Chromium); startar Vite själv
 npm run build        # PWA i dist/
 ```
