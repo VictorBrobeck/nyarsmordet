@@ -702,14 +702,15 @@ button:disabled {
   overscroll-behavior: contain;
 }
 
-/* Kameravyn får plats ovanför foten på 390 × 844; den tagna bilden är högst 300 px hög. */
+/* Kameravyn får plats ovanför foten på 390 × 844. Den tagna bilden visas stort: hela bredden, men aldrig så
+   hög att foten täcker den. */
 .selfie-stage--camera {
   width: min(100%, 38dvh);
   margin-inline: auto;
 }
 
 .selfie-stage--photo {
-  width: 225px;
+  width: min(100%, 52dvh);
   margin-inline: auto;
 }
 
@@ -786,13 +787,11 @@ button:disabled {
   }
 }
 
-/* Efter bilden: bilden till vänster och verktygen i en smal kolumn bredvid, så att märkesraden
-   (DITT KÄNNETECKEN) syns ovanför foten utan scroll på 390 × 844. */
+/* Efter bilden: det riktiga fotot i stort format över hela bredden (Victors testspel 1), verktygen i en rad
+   under. Märket justeras främst med fingrarna (dra, nyp); knapparna är för den som inte vill nypa. */
 .selfie-edit {
   display: grid;
-  grid-template-columns: 225px 1fr;
   gap: var(--nm-gap);
-  align-items: start;
 }
 
 .selfie-edit .selfie-stage--photo {
@@ -801,28 +800,11 @@ button:disabled {
 
 .selfie-tools {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 0.6fr 0.6fr 1fr;
   gap: 8px;
 }
 
-.selfie-tools > button:not(:nth-child(3)):not(:nth-child(4)) {
-  grid-column: 1 / -1;
-}
-
-/* Foto / Karikatyr: valt läge med guldfyllning, fast höjd så att inget hoppar. */
-.selfie-look {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.selfie-look .nm-choice {
-  height: var(--nm-tap);
-  min-height: var(--nm-tap);
-  padding: 0 4px;
-}
-
+/* Verktygen: fast höjd så att inget hoppar. */
 .selfie-tools > button {
   height: var(--nm-tap);
   padding: 0 4px;

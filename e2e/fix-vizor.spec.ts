@@ -1,5 +1,6 @@
 // Vizors fynd för 79079df: uppladdad överkroppsbild (kännetecknet på ansiktet, inte på bröstet), svart hög
-// hatt, mustasch, cigarr och karikatyren. Skärmdumpar 390 × 844 i test-results/fix-vizor/.
+// hatt, mustasch och cigarr. Karikatyren är borttagen (Victors testspel 1). Skärmdumpar 390 × 844 i
+// test-results/fix-vizor/.
 // Tidslinjens sista rad tas i smoke.spec.ts (kräver en hel omgång).
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
@@ -30,7 +31,7 @@ async function startGame(page: Page): Promise<void> {
     await p.waitForURL(/#\/game\//);
   }
   await page.bringToFront();
-  await pickTrait(page, 0);
+  await pickTrait(page, 2); // Glasögon med ögonbryn: sitter mitt i ansiktet
   await startFromLobby(page, false);
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible({ timeout: 30_000 });
 }
@@ -105,21 +106,16 @@ test('uppladdad överkroppsbild: kännetecknet hamnar på ansiktet', async ({ pa
   await expect(page.getByText('Dra märket till ansiktet', { exact: true })).toHaveCount(0);
   expect((await stickerCenter(page)).y).toBeLessThan(0.4);
   await page.locator('.selfie-stage').scrollIntoViewIfNeeded();
-  await shot(page, '01-uppladdad-overkropp-karikatyr');
-  await page.getByRole('radio', { name: 'Foto' }).click();
-  await page.waitForTimeout(400);
-  expect((await stickerCenter(page)).y).toBeLessThan(0.4);
   await shot(page, '01-uppladdad-overkropp');
 });
 
-test('kamerabild: svart hög hatt, mustasch, cigarr och karikatyr', async ({ page }) => {
+test('kamerabild: svart hög hatt, mustasch och cigarr', async ({ page }) => {
   test.setTimeout(120_000);
   await openSelfie(page);
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'Ta bilden' }).click();
   await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
   await page.waitForTimeout(1500);
-  await page.getByRole('radio', { name: 'Foto' }).click();
 
   await only(page, /hög hatt/i);
   await shot(page, '02-svart-hog-hatt');
@@ -128,7 +124,4 @@ test('kamerabild: svart hög hatt, mustasch, cigarr och karikatyr', async ({ pag
   await only(page, /^Cigarr$/);
   await shot(page, '04-cigarr');
 
-  await page.getByRole('radio', { name: 'Karikatyr' }).click();
-  await only(page, /^Mustasch$/);
-  await shot(page, '05-karikatyr');
 });

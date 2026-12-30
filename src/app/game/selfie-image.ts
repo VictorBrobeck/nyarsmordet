@@ -1,15 +1,15 @@
 // Bildhantering för selfien i webbläsaren: foto från kameran eller en fil, beskuret till stående 3:4, och den
-// färdiga bilden med märken som komprimerad JPEG (384 × 512 px, cirka 60 kB) för uppladdning.
+// färdiga bilden med märken som komprimerad JPEG (480 × 640 px, högst 120 000 tecken) för uppladdning.
+// Det riktiga fotot används rakt av (karikatyren är borttagen efter Victors testspel 1).
 import { SELFIE_MAX_CHARS } from '../../net/transport';
 import { stickerFallbackUrl, stickerUrl } from '../../theme/stickers';
-import { caricature } from './caricature';
-import type { Landmark } from './face-fit';
 import { centerCrop, SELFIE_ASPECT, type Placed } from './selfie-geometry';
 
-export const SELFIE_W = 384;
+/** Stort format: skarpt i profilen och gästgalleriet, men ryms fortfarande i SELFIE_MAX_CHARS. */
+export const SELFIE_W = 480;
 export const SELFIE_H = Math.round(SELFIE_W * SELFIE_ASPECT);
-/** Cirka 60 kB JPEG som base64-data-URL. */
-export const SELFIE_TARGET_CHARS = 82_000;
+/** Cirka 70 kB JPEG som base64-data-URL; kvaliteten sänks tills bilden ryms. */
+export const SELFIE_TARGET_CHARS = 96_000;
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
 
 function canvas(): { c: HTMLCanvasElement; ctx: CanvasRenderingContext2D } {
@@ -85,14 +85,4 @@ export async function composeSelfie(photo: string, placed: readonly Placed[]): P
   }
   if (out.length <= SELFIE_MAX_CHARS) return out;
   throw new Error('Selfien blev för stor');
-}
-
-/** Karikatyren av fotot som JPEG-data-URL, och landmärkena efter förvrängningen (null utan ansikte). */
-export async function caricatureFromPhoto(photo: string, lms: readonly Landmark[] | null): Promise<{ url: string; landmarks: Landmark[] | null }> {
-  const { c, ctx } = canvas();
-  ctx.drawImage(await loadImage(photo), 0, 0, SELFIE_W, SELFIE_H);
-  const img = ctx.getImageData(0, 0, SELFIE_W, SELFIE_H);
-  const { pixels, landmarks } = caricature({ width: img.width, height: img.height, data: img.data }, lms);
-  ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height), 0, 0);
-  return { url: c.toDataURL('image/jpeg', 0.9), landmarks };
 }

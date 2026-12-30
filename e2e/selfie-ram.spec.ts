@@ -56,7 +56,7 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await page.waitForTimeout(800);
   await shot(page, '01-kameravy');
 
-  // Autojusteringen (MediaPipe, lokalt) flyttar kännetecknet till ansiktet inom ~1,5 s efter bilden.
+  // Autojusteringen (MediaPipe, lokalt) flyttar kännetecknet till ansiktet strax efter bilden.
   const anchorStyle = await page.locator('.selfie-stage__sticker').getAttribute('style');
   await page.getByRole('button', { name: 'Ta bilden' }).click();
   await expect(page.locator('.face-frame')).toHaveCount(0);
@@ -64,21 +64,11 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await expect.poll(() => page.locator('.selfie-stage__sticker').getAttribute('style'), { timeout: 5_000 }).not.toBe(anchorStyle);
   await page.waitForTimeout(400);
   await shot(page, '02b-autojusterad');
-  // Karikatyren är förvald (guldfyllning); ett tryck byter till fotot utan att layouten hoppar.
-  await expect(page.getByRole('radio', { name: 'Karikatyr' })).toHaveAttribute('aria-checked', 'true');
+  // Det riktiga fotot i stort format (karikatyren är borttagen, Victors testspel 1): hela bredden.
   await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
-  const before = await page.locator('.tray__group--own').boundingBox();
-  await shot(page, '04-karikatyr');
-  await page.getByRole('radio', { name: 'Foto' }).click();
-  await expect(page.getByRole('radio', { name: 'Foto' })).toHaveAttribute('aria-checked', 'true');
-  await page.waitForTimeout(400);
-  expect(await page.locator('.tray__group--own').boundingBox()).toEqual(before);
-  await shot(page, '05-foto');
-  await page.getByRole('radio', { name: 'Karikatyr' }).click();
-  // Ditt kännetecken syns utan scroll (Vizor MÅSTE 1).
-  const own = await page.locator('.tray__group--own').boundingBox();
-  const bar = await page.locator('.action-bar').boundingBox();
-  expect(own && bar ? own.y + own.height : 9999).toBeLessThanOrEqual(bar?.y ?? 0);
+  const stage = await page.locator('.selfie-stage').boundingBox();
+  expect(stage?.width ?? 0).toBeGreaterThan(330);
+  await expect(page.getByRole('radio', { name: 'Karikatyr' })).toHaveCount(0);
   await shot(page, '02a-efter-bilden');
 
   await only(page, /Djävulsglasögon/);

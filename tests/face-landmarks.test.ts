@@ -1,6 +1,6 @@
 // Sökningen i utsnitt (uppladdad bild): landmärken i utsnittet räknas tillbaka till hela bilden.
 import { describe, expect, it } from 'vitest';
-import { fromCrop, SEARCH_CROPS } from '../src/app/game/face-landmarks';
+import { fromCrop, SEARCH_CROPS, wasmSimdSupported } from '../src/app/game/face-landmarks';
 
 describe('ansiktssökning i utsnitt', () => {
   it('utsnittets hörn och mitt hamnar rätt i hela bilden', () => {
@@ -20,5 +20,14 @@ describe('ansiktssökning i utsnitt', () => {
     const first = SEARCH_CROPS[0];
     expect(first ? first.x0 + first.size / 2 : 0).toBeCloseTo(0.5);
     expect(first?.y0).toBe(0);
+  });
+});
+
+describe('WebAssembly SIMD (iOS Safari-reserv)', () => {
+  it('provmodulen validerar där SIMD finns (Node) och avvisas annars', () => {
+    expect(wasmSimdSupported()).toBe(true);
+    expect(wasmSimdSupported({ validate: () => false })).toBe(false);
+    expect(wasmSimdSupported(null)).toBe(false);
+    expect(wasmSimdSupported({ validate: () => { throw new Error('gammal motor'); } })).toBe(false);
   });
 });

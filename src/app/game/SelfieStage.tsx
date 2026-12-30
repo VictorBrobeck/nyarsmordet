@@ -1,4 +1,4 @@
-// Scenen där märkena ligger på fotot. Ett finger drar det valda märket, två fingrar skalar och vrider.
+// Scenen där märkena ligger på fotot. Ett finger drar det valda märket, två fingrar (nyp) skalar och vrider.
 // Pekarna fångas på scenen så att det andra fingret får landa utanför märket. Scenen är stående 3:4; i
 // kameraläget ligger videon och huvudramen under märkena (`children`), annars det tagna fotot.
 import { useRef, type PointerEvent, type ReactNode } from 'react';
@@ -37,9 +37,10 @@ export function SelfieStage({ photo, children, placed, selected, fresh, gliding 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-key]')?.dataset.key ?? null;
     const first = pointers.current.size === 0;
-    if (first) onSelect(hit);
-    // Första fingret väljer märket; nästa finger fortsätter samma gest med märkets nuvarande läge.
-    const key = first ? hit : (gesture.current?.start.key ?? null);
+    if (first && hit) onSelect(hit);
+    // Första fingret väljer märket; nästa finger fortsätter samma gest med märkets nuvarande läge. Landar
+    // fingrarna bredvid märket gäller gesten det valda märket, så att ett litet märke går att nypa större.
+    const key = first ? (hit ?? selected) : (gesture.current?.start.key ?? null);
     const target = key ? placed.find((p) => p.key === key) : undefined;
     if (!target) return;
     e.currentTarget.setPointerCapture(e.pointerId);

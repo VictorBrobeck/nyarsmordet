@@ -1,11 +1,17 @@
 // Lokal ansiktsigenkänning för selfien: MediaPipe Face Landmarker (wasm + modell under public/mediapipe/,
 // ingen uppladdning, ingen CDN). Modulen laddas lazy (egen chunk) när kameran startar och körs EN gång på
 // den tagna bilden. Allt som går fel ger null, så att märket ligger kvar på sitt ankare.
+// iOS Safari: MediaPipe 1.5 har bara ett wasm-bygge och det kräver WebAssembly SIMD (Safari 16.4+). Utan SIMD
+// laddas ingenting alls (snabb reserv till ankaret). CPU-delegat (ingen WebGL-delegat på iOS), och CSP:n
+// tillåter 'wasm-unsafe-eval' (vite.config.ts).
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import type { Landmark } from './face-fit';
 
-/** Tar igenkänningen längre än så från bilden togs används ankarläget. */
-export const FACE_TIMEOUT_MS = 1500;
+/**
+ * Tar igenkänningen längre än så från bilden togs används ankarläget. Generöst för långsamma mobiler (första
+ * laddningen av 14 MB wasm på iPhone): ett sent svar flyttar bara märket om spelaren inte redan rört det.
+ */
+export const FACE_TIMEOUT_MS = 8000;
 
 /** Uppladdad bild: sökningen i utsnitt får ta längre tid (allt sker lokalt). */
 export const FACE_SEARCH_TIMEOUT_MS = 6000;
@@ -44,8 +50,23 @@ export interface DetectOptions {
 
 let loading: Promise<FaceLandmarker | null> | null = null;
 
+/** Minsta wasm-modul med en SIMD-instruktion (v128.const); validerar bara där SIMD stöds. */
+const SIMD_PROBE = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 22, 1, 20, 0, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11,
+]);
+
+/** Kan webbläsaren köra MediaPipes wasm-bygge (WebAssembly med SIMD)? */
+export function wasmSimdSupported(wasm: Pick<typeof WebAssembly, 'validate'> | null = globalThis.WebAssembly ?? null): boolean {
+  try {
+    return Boolean(wasm?.validate(SIMD_PROBE));
+  } catch {
+    return false;
+  }
+}
+
 /** Börjar ladda modulen, wasm och modellen (anropas när kameran startar). */
 export function preloadFaceLandmarker(): Promise<FaceLandmarker | null> {
+  if (!loading && !wasmSimdSupported()) loading = Promise.resolve(null);
   if (!loading) {
     const base = `${import.meta.env.BASE_URL}mediapipe`;
     loading = import('@mediapipe/tasks-vision')
