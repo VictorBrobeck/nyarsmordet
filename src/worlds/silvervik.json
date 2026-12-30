@@ -416,12 +416,12 @@
         "en": "he"
       },
       "title": {
-        "sv": "självutnämnd baron",
-        "en": "self-styled baron"
+        "sv": "baron av egen nåd",
+        "en": "baron by his own decree"
       },
       "bio": {
-        "sv": "Kysser varje hand i rummet och nämner sina anfäder var femte minut.",
-        "en": "Kisses every hand in the room and mentions his ancestors every five minutes."
+        "sv": "Bär den höga hatten som en krona, kysser varje hand i salongen och har en ny anfader att skryta med var femte minut.",
+        "en": "Wears his top hat like a crown, kisses every hand in the salon and has a fresh ancestor to boast about every five minutes."
       },
       "traits": [
         {
@@ -532,8 +532,8 @@
         "en": "retired major"
       },
       "bio": {
-        "sv": "Berättar krigshistorier som ingen kan kontrollera och marscherar till och med till buffén.",
-        "en": "Tells war stories nobody can check and even marches to the buffet."
+        "sv": "Strör omkring sig krigshistorier som ingen kan kontrollera, stryker den yviga mustaschen före varje anfall och marscherar i takt till buffén.",
+        "en": "Scatters war stories nobody can check, strokes his bushy moustache before every charge and marches to the buffet in step."
       },
       "traits": [
         {
@@ -644,8 +644,8 @@
         "en": "absent-minded chemistry professor"
       },
       "bio": {
-        "sv": "Har glömt sin frus namn två gånger ikväll men kan alla gifters kokpunkter utantill.",
-        "en": "Has forgotten his wife's name twice tonight but knows the boiling point of every poison by heart."
+        "sv": "Har glömt sin frus namn två gånger ikväll men kan varje gifts kokpunkt utantill. Ögonbrynen spretar över glasögonen som om de också funderade.",
+        "en": "Has forgotten his wife's name twice tonight but knows the boiling point of every poison by heart. His eyebrows bristle above his spectacles as if they were thinking too."
       },
       "traits": [
         {
@@ -751,8 +751,8 @@
         "en": "fortune teller ‘from Budapest’"
       },
       "bio": {
-        "sv": "Ser framtiden i kristallkulor, teblad och andras handväskor.",
-        "en": "Sees the future in crystal balls, tea leaves and other people's handbags."
+        "sv": "Läser framtiden i kristallkulor, teblad och andras handväskor, och spanar på allt genom ett par djävulsglasögon med fjädrar. Hennes spådomar slår alltid in – i efterhand.",
+        "en": "Reads the future in crystal balls, tea leaves and other people's handbags, peering at it all through feathered devil glasses. Her prophecies always come true – afterwards."
       },
       "traits": [
         {
@@ -856,8 +856,8 @@
         "en": "jazz saxophonist in debt"
       },
       "bio": {
-        "sv": "Spelar saxofon som en gud och poker som en åsna.",
-        "en": "Plays the saxophone like a god and poker like a donkey."
+        "sv": "Spelar saxofon som en ängel och poker som en åsna. Bär randiga partyglasögon så att ingen ska se när han bluffar – vilket alla ser ändå.",
+        "en": "Plays the saxophone like an angel and poker like a donkey. Wears striped party glasses so nobody can see him bluff – which everybody can anyway."
       },
       "traits": [
         {
@@ -964,12 +964,12 @@
         "en": "she"
       },
       "title": {
-        "sv": "outtröttlig festfixare",
-        "en": "tireless party planner"
+        "sv": "festfixare med visselpipa",
+        "en": "party planner with a whistle"
       },
       "bio": {
-        "sv": "Har planerat kvällen in i minsta serpentin och blåser i visselpipa när något går fel.",
-        "en": "Has planned the evening down to the last streamer and blows a whistle whenever anything goes wrong."
+        "sv": "Har planerat kvällen ned till sista serpentinen, bär partyhatten som en general bär mössan och blåser i visselpipan så fort något hamnar på sned.",
+        "en": "Has planned the evening down to the last streamer, wears her party hat like a general's cap and blows her whistle the moment anything goes askew."
       },
       "traits": [
         {
@@ -1081,8 +1081,8 @@
         "en": "countess with expensive taste"
       },
       "bio": {
-        "sv": "Har aldrig burit samma klänning två gånger och aldrig betalat en räkning i tid.",
-        "en": "Has never worn the same gown twice and never paid a bill on time."
+        "sv": "Har aldrig burit samma klänning två gånger och aldrig betalat en räkning i tid. Bakom fjädermasken himlar hon med ögonen åt allt som kostar under hundra kronor.",
+        "en": "Has never worn the same gown twice nor paid a bill on time. Behind her feather mask she rolls her eyes at anything costing under a hundred kronor."
       },
       "traits": [
         {
@@ -1183,8 +1183,8 @@
         "en": "butler for thirty years"
       },
       "bio": {
-        "sv": "Har inte lett sedan 1912 och hör allt genom stängda dörrar.",
-        "en": "Hasn't smiled since 1912 and hears everything through closed doors."
+        "sv": "Har inte dragit på munnen sedan 1912, rättar den prickiga flugan före varje bricka och hör allt som sägs bakom stängda dörrar.",
+        "en": "Hasn't cracked a smile since 1912, straightens his polka-dot bow tie before every tray and hears everything said behind closed doors."
       },
       "traits": [
         {
@@ -1293,8 +1293,8 @@
         "en": "ball-bearing tycoon down on his luck"
       },
       "bio": {
-        "sv": "Pratar bara om aktier, även med hunden.",
-        "en": "Talks about nothing but shares, even to the dog."
+        "sv": "Pratar aktiekurser med alla, till och med hunden, och tuggar på en tjock cigarr som han fortfarande låtsas ha råd med.",
+        "en": "Talks share prices with everyone, even the dog, and chews a fat cigar he still pretends he can afford."
       },
       "traits": [
         {
@@ -1405,8 +1405,8 @@
         "en": "pipe-smoking family doctor"
       },
       "bio": {
-        "sv": "Ställer diagnos på alla hon möter, gärna högt.",
-        "en": "Diagnoses everyone she meets, preferably out loud."
+        "sv": "Ställer diagnos på alla hon möter, helst högt och gärna över soppan, och pekar med pipan medan hon förklarar vad som är fel på dig.",
+        "en": "Diagnoses everyone she meets, preferably out loud and ideally over the soup, and points with her pipe while explaining what is wrong with you."
       },
       "traits": [
         {
@@ -1506,12 +1506,12 @@
         "en": "he"
       },
       "title": {
-        "sv": "försäkringsagent som aldrig slutar le",
-        "en": "insurance agent who never stops smiling"
+        "sv": "försäkringsagent med evigt flin",
+        "en": "insurance agent with an everlasting grin"
       },
       "bio": {
-        "sv": "Ler vid begravningar, skattebesked och översvämningar. Ingen har sett honom utan flin.",
-        "en": "Smiles at funerals, tax demands and floods. Nobody has ever seen him without a grin."
+        "sv": "Ler vid begravningar, skattebesked och översvämningar. Flinet sitter som fastskruvat, och ingen har någonsin sett honom utan det.",
+        "en": "Smiles at funerals, tax demands and floods. The grin looks screwed on, and nobody has ever seen him without it."
       },
       "traits": [
         {
@@ -1607,12 +1607,12 @@
         "en": "she"
       },
       "title": {
-        "sv": "nattklubbssångerska",
-        "en": "nightclub singer"
+        "sv": "nattklubbens sångfågel",
+        "en": "nightclub songbird"
       },
       "bio": {
-        "sv": "Sjunger blues som får fönsterrutorna att imma igen och vet precis vem som dansat med vem.",
-        "en": "Sings blues that steam up the windows and knows exactly who has danced with whom."
+        "sv": "Sjunger blues så att fönsterrutorna immar igen, lägger på ett lager glansigt mörkrött läppstift mellan varje nummer och vet precis vem som dansat med vem.",
+        "en": "Sings blues that steam up the windows, adds a coat of glossy dark-red lipstick between numbers and knows exactly who has danced with whom."
       },
       "traits": [
         {
@@ -1720,8 +1720,8 @@
         "en": "tight-lipped private secretary"
       },
       "bio": {
-        "sv": "Har skrivit varenda hemligt brev i huset och säger aldrig ett ord om något av dem.",
-        "en": "Has typed every secret letter in the house and never says a word about any of them."
+        "sv": "Har skrivit varenda hemligt brev i huset på maskin och håller de knallröda läpparna hårt stängda om vartenda ett.",
+        "en": "Has typed every secret letter in the house and keeps her bright red lips firmly sealed about each and every one."
       },
       "traits": [
         {
@@ -1825,8 +1825,8 @@
         "en": "film director"
       },
       "bio": {
-        "sv": "Ser hela livet som en filmscen och ropar ”Tagning!” när någon snubblar.",
-        "en": "Sees all of life as a film scene and shouts ‘Take two!’ whenever someone trips."
+        "sv": "Ser hela livet som en filmscen, slår ihop filmklappan när någon kliver in genom dörren och ropar ”Tagning!” så fort någon snubblar.",
+        "en": "Sees all of life as a film scene, snaps her clapperboard whenever someone walks through the door and shouts ‘Take two!’ the moment anyone trips."
       },
       "traits": [
         {
@@ -1931,8 +1931,8 @@
         "en": "very obviously tipsy uncle"
       },
       "bio": {
-        "sv": "Vinglar, sjunger och försäkrar alla att han är spiknykter.",
-        "en": "Wobbles, sings and assures everyone that he is stone-cold sober."
+        "sv": "Vinglar, sjunger och viftar med en skylt som försäkrar att han är spiknykter. Skylten är på engelska, för säkerhets skull.",
+        "en": "Wobbles, sings and waves a sign assuring everyone that he is stone-cold sober. He is convinced it sounds more sober in English."
       },
       "traits": [
         {
@@ -2036,12 +2036,12 @@
         "en": "she"
       },
       "title": {
-        "sv": "operadiva",
-        "en": "opera diva"
+        "sv": "operadiva med svimningsschema",
+        "en": "opera diva with a fainting schedule"
       },
       "bio": {
-        "sv": "Svimmar minst tre gånger per kväll, alltid i närheten av en soffa.",
-        "en": "Faints at least three times a night, always conveniently near a sofa."
+        "sv": "Svimmar minst tre gånger per kväll, alltid elegant och alltid nära en soffa. Hon kallar sig själv Drama Queen och har en skylt som bevis.",
+        "en": "Faints at least three times a night, always gracefully and always near a sofa. She calls herself a drama queen and carries a sign to prove it."
       },
       "traits": [
         {
@@ -2147,12 +2147,12 @@
         "en": "he"
       },
       "title": {
-        "sv": "trollkarl",
-        "en": "stage magician"
+        "sv": "trollkarl av den gamla skolan",
+        "en": "old-school stage magician"
       },
       "bio": {
-        "sv": "Drar mynt ur allas öron och plånböcker ur deras fickor – för att lämna tillbaka dem, för det mesta.",
-        "en": "Pulls coins from people's ears and wallets from their pockets – to give back, mostly."
+        "sv": "Drar mynt ur öron och plånböcker ur fickor – och lämnar tillbaka dem, för det mesta. Ur den höga hatten har han redan trollat fram tre kaniner och en förvånad kypare.",
+        "en": "Pulls coins from ears and wallets from pockets – and gives them back, mostly. His top hat has already produced three rabbits and one very surprised waiter."
       },
       "traits": [
         {
@@ -2264,8 +2264,8 @@
         "en": "‘French’ master chef"
       },
       "bio": {
-        "sv": "Säger ”oh là là” var tionde sekund och svär på gävlemål när han bränner sig.",
-        "en": "Says ‘ooh là là’ every ten seconds and swears in broad Swedish dialect when he burns himself."
+        "sv": "Säger ”oh là là” var tionde sekund, snurrar på den vaxade mustaschen och svär på bred gävledialekt när han bränner sig.",
+        "en": "Says ‘ooh là là’ every ten seconds, twirls his waxed moustache and swears in broad Swedish dialect whenever he burns himself."
       },
       "traits": [
         {
@@ -2372,12 +2372,12 @@
         "en": "she"
       },
       "title": {
-        "sv": "flygare och äventyrare",
-        "en": "aviator and adventurer"
+        "sv": "flygarinna och dödsföraktare",
+        "en": "aviatrix and daredevil"
       },
       "bio": {
-        "sv": "Har flugit över Nordsjön två gånger och kört i diket fler gånger än så.",
-        "en": "Has flown across the North Sea twice and driven into a ditch more often than that."
+        "sv": "Har flugit över Nordsjön två gånger och kört i diket fler gånger än så. Tuggar på en cigarr som hon aldrig tänder, för säkerhets skull.",
+        "en": "Has flown across the North Sea twice and driven into a ditch more often than that. Chews a cigar she never lights, just to be on the safe side."
       },
       "traits": [
         {
@@ -2481,8 +2481,8 @@
         "en": "debutante with a suitcase"
       },
       "bio": {
-        "sv": "Dansar charleston på bordet och har en plan för allt – utom för vad som händer efter planen.",
-        "en": "Dances the Charleston on the table and has a plan for everything – except what happens after the plan."
+        "sv": "Dansar charleston på bordet med partyhatten på sned och har en plan för allt – utom för vad som händer efter planen.",
+        "en": "Dances the Charleston on the table with her party hat askew and has a plan for everything – except what happens after the plan."
       },
       "traits": [
         {
