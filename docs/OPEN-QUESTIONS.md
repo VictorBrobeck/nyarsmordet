@@ -30,6 +30,12 @@ Allt som är oklart eller ej beslutat i `docs/SPEC-v5.md`, med det antagande app
 | B17 | **Profilen sparas lokalt på enheten** (förnamn, kännetecken, selfie) och förifylls nästa spel; kännetecknet väljs automatiskt i lobbyn om det är ledigt, och förra selfien kan återanvändas om den togs med samma kännetecken. Allt går att ändra. Inget sparas på servern utöver det som redan laddas upp i spelet. | `src/app/game/profile.ts`, `tests/profile.test.ts`. |
 | B18 | **Selfien: karikatyren slopad helt** (växeln och koden borttagna). Det riktiga fotot visas i stort format över hela bredden (480 × 640 i uppladdningen). Kännetecknet placeras automatiskt på ansiktet med MediaPipe Face Landmarker (lokalt paketerad wasm och modell), sedan dra och nyp. iOS Safari: MediaPipe 1.5 har bara ett wasm-bygge som kräver WebAssembly SIMD (Safari 16.4+); utan SIMD laddas ingenting och märket ligger kvar på ankaret i ramen. CPU-delegat, CSP med `'wasm-unsafe-eval'`. Ramen och ankar-reserven finns kvar. Vizors tidigare krav att märkesraden ska synas utan scroll (MÅSTE 1, 29 dec) släpps för det stora fotot; märkesraden ligger under fotot. | `SelfieEditor`, `face-landmarks.ts` (`wasmSimdSupported`), `selfie-image.ts`. *Ej provat på en riktig iPhone i den här passningen.* |
 
+## Beslutat efter Lekas omtest v4 och Victor 13:50 (30 dec 2026)
+
+| # | Beslut | Hur appen följer det |
+|---|---|---|
+| B19 | **Könsneutrala karaktärstexter.** Spelarna bär sina riktiga förnamn, så ingen karaktärstext (titel, beskrivning, kännetecken, motiv, hemlighet, ärende, avslöjande) har han/hon/honom/henne/hans/hennes (en: he/she/him/her/his/hers). Texterna använder namnet, titeln, du-form eller en omskrivning; motiven i platshållarvärlden är nu i du-form som i Silvervik. Fältet `pronoun` finns kvar i världsformatet men visas inte. Pronomen för offer och bipersoner (trädgårdsmästaren) står kvar. | `src/worlds/*.json`, `docs/world/world.json`; `tests/neutral-pronouns.test.ts` skannar världsdatan, rollkortets texter med offret ifyllt och genererade rader över flera seeds och spelarantal. |
+
 ## Regler och flöde
 
 | # | Fråga | Antagande | Konfigurerbart |
