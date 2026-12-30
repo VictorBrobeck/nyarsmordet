@@ -37,7 +37,7 @@ begin
         'lines', (select jsonb_agg(jsonb_build_object('id', 'L' || i || '-' || n, 'room', 'hall', 'from', 100, 'to', 110,
                                                       'text', jsonb_build_object('sv', 'rad ' || n, 'en', 'line ' || n))
                                    || case when i = 4 and n = 1 then '{"isFalse":true}'::jsonb else '{}'::jsonb end)
-                  from generate_series(1, 10) n)),
+                  from generate_series(1, 5) n)),
       jsonb_build_object('hall|100|115', jsonb_build_array(
         jsonb_build_object('t', 'amb-1', 'text', jsonb_build_object('sv', 'kort A', 'en', 'card A')),
         jsonb_build_object('t', 'amb-2', 'text', jsonb_build_object('sv', 'kort B', 'en', 'card B')))));

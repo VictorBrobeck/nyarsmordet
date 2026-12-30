@@ -159,7 +159,7 @@ export function recommendRounds(stats: RoundStats, minRounds = 3): number {
   return stats.winRate.length - 1;
 }
 
-/** Specens kontroll: löses fallet om alla visar 6 slumpade av 10 rader och 2 spelare är häktade? */
+/** Specens kontroll, skalad: löses fallet om alla visar 60 % av sina rader (3 av 5) och 2 spelare är häktade? */
 export function sixOfTenRate(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfig, samples: number, rng: Rng): number {
   const lc = contextFor(idx, c);
   let ok = 0;
@@ -168,7 +168,8 @@ export function sixOfTenRate(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfi
     const lines: Observation[] = [];
     for (const m of c.cast) {
       if (detained.includes(m.charId)) continue;
-      lines.push(...rng.shuffle(c.observations.filter((o) => o.ownerId === m.charId)).slice(0, 6));
+      const own = c.observations.filter((o) => o.ownerId === m.charId);
+      lines.push(...rng.shuffle(own).slice(0, Math.ceil(own.length * 0.6)));
     }
     const res = solve(lines, lc, { windowMax: cfg.windowMax });
     if (res.solved && res.outcome?.murdererId === c.solution.murdererId) ok++;

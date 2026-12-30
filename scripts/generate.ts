@@ -1,6 +1,6 @@
 // Kör generatorn mot en världsfil och skriver ut fallet: roller, alla rader renderade, lösarens resultat.
 //   npm run generate -- --world src/worlds/silvervik.json --players 14 --seed 7 [--lang en] [--difficulty easy|medium] [--player-view]
-// --player-view skriver bara det varje spelare ser (roll och egna 10 rader), ingen lösning.
+// --player-view skriver bara det varje spelare ser (roll och egna rader), ingen lösning.
 // OBS: utskriften innehåller lösningen och vilka rader som är falska. Visa den inte för spelarna.
 import { readFileSync } from 'node:fs';
 import { checkCase, contextFor, solveVisible } from '../src/engine/checks';

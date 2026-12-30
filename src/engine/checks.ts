@@ -215,6 +215,11 @@ export interface CheckReport {
   failures: string[];
 }
 
+/** Antal iakttagelser per spelare för ett spelarantal (OPEN-QUESTIONS B10). */
+export function observationsFor(cfg: EngineConfig, players: number): number {
+  return players <= 4 ? cfg.observationsAtFourPlayers : cfg.observationsPerPlayer;
+}
+
 /** Alla kontroller före start. Snabba kontroller först, lösarkörningar sist. */
 export function checkCase(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfig): CheckReport {
   const failures: string[] = [];
@@ -223,7 +228,7 @@ export function checkCase(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfig):
 
   for (const id of players) {
     const n = c.observations.filter((o) => o.ownerId === id).length;
-    if (n !== cfg.observationsPerPlayer) failures.push(`${id} har ${n} rader`);
+    if (n !== observationsFor(cfg, players.length)) failures.push(`${id} har ${n} rader`);
   }
   const stickers = players.map((id) => propSticker(idx.characters.get(id) as Character));
   if (new Set(stickers).size !== stickers.length) failures.push('två karaktärer har samma prop-sticker');

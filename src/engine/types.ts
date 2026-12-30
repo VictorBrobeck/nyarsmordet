@@ -138,7 +138,10 @@ export interface GenerateOptions {
 
 /** Allt som är justerbart. Standardvärden i DEFAULT_CONFIG (generator.ts). */
 export interface EngineConfig {
+  /** Iakttagelser per spelare (Victors testspel 1: 5). */
   observationsPerPlayer: number;
+  /** Vid exakt 4 spelare räcker inte 5 rader till alla pusselbitar (2 innehavare var + falska rader med vittnen). */
+  observationsAtFourPlayers: number;
   /** Medhjälpare finns från detta antal spelare (spec: 9, kan sänkas till 8). */
   accompliceMinPlayers: number;
   falseLinesMurderer: [number, number];

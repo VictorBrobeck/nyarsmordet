@@ -1,6 +1,6 @@
 // Hela spelflödet mot LocalTransport (samma semantik som Supabase-RPC:erna), med ett riktigt fall.
 import { describe, expect, it } from 'vitest';
-import { generateCase } from '../src/engine/generator';
+import { DEFAULT_CONFIG, generateCase, observationsFor } from '../src/engine/generator';
 import { buildWorldIndex, type World } from '../src/engine/world';
 import { queryWindows } from '../src/game/queries';
 import { buildSeed } from '../src/game/seed';
@@ -46,7 +46,7 @@ describe('LocalTransport', () => {
     const roles = await Promise.all(all.map((s) => t.myRole(s)));
     expect(new Set(roles.map((r) => r?.charId)).size).toBe(4);
     expect(roles.filter((r) => r?.role === 'murderer')).toHaveLength(1);
-    for (const r of roles) expect(r?.lines).toHaveLength(10);
+    for (const r of roles) expect(r?.lines).toHaveLength(observationsFor(DEFAULT_CONFIG, 4));
     // Fel token = ingen roll.
     await expect(t.myRole({ ...(all[1] as Session), playerToken: 'fel' })).rejects.toMatchObject({ code: 'forbidden' });
     const snap = JSON.stringify(await t.snapshot(all[1] as Session));

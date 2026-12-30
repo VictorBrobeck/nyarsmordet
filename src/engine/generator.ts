@@ -1,7 +1,9 @@
-// Fallgeneratorn: väljer roller och mord, simulerar kvällen, härleder 10 rader per spelare
+// Fallgeneratorn: väljer roller och mord, simulerar kvällen, härleder 5 rader per spelare (7 vid 4 spelare)
 // och slumpar om tills alla kontroller före start (checks.ts) håller.
 import { overlaps, Rng, type Interval } from './core';
-import { checkCase, clueOf, noAlibiTarget, suspiciousSubject } from './checks';
+import { checkCase, clueOf, noAlibiTarget, observationsFor, suspiciousSubject } from './checks';
+
+export { observationsFor };
 import { difficultyProfile, herringTarget, lureTarget, type DifficultyProfile } from './difficulty';
 import {
   coRuns,
@@ -45,7 +47,8 @@ import type {
 import { isExtraSticker, MIN_PLAYERS, propSticker, resolveTimeRef, shortestPath, type Character, type WorldIndex } from './world';
 
 export const DEFAULT_CONFIG: EngineConfig = {
-  observationsPerPlayer: 10,
+  observationsPerPlayer: 5,
+  observationsAtFourPlayers: 7,
   accompliceMinPlayers: 9,
   falseLinesMurderer: [2, 3],
   falseLinesAccomplice: 2,
@@ -342,7 +345,7 @@ export function buildAttempt(
     window: { from: p.M, to: p.M },
   };
   const book: LineBook = { drafts: new Map(p.cast.map((c) => [c, []])), suspects: new Map(p.cast.map((c) => [c, new Set()])) };
-  const max = cfg.observationsPerPlayer;
+  const max = observationsFor(cfg, p.cast.length);
   const lr = rng.fork('lines');
   const M = p.M;
 
@@ -589,7 +592,7 @@ export function buildAttempt(
     }
   }
 
-  // 7. Fyll upp tills alla har exakt 10: helst runt mordet (alibin), med tak för tidig utfyllnad.
+  // 7. Fyll upp tills alla har exakt max rader: helst runt mordet (alibin), med tak för tidig utfyllnad.
   for (const owner of p.cast) fillGeneric(b, p, book, owner, max, lr, herrings, avoidGeneric, solution, put);
 
   return assemble(idx, p, book, pos, solution, skew, herrings, seed, attempts, n, lc, difficulty);

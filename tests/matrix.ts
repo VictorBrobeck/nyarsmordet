@@ -15,7 +15,7 @@ import {
   suspicionsFromLines,
   wrongOrderSuspects,
 } from '../src/engine/checks';
-import { DEFAULT_CONFIG } from '../src/engine/generator';
+import { DEFAULT_CONFIG, observationsFor } from '../src/engine/generator';
 import { parseLine, renderObservation } from '../src/engine/lines';
 import { evaluate } from '../src/engine/solver';
 import type { GeneratedCase } from '../src/engine/types';
@@ -32,10 +32,11 @@ export function verifyCase(w: TestWorld, c: GeneratedCase, checkPairs: boolean):
   const ids = c.cast.map((m) => m.charId);
   const M = c.solution.murderMinute;
 
-  // Exakt 10 iakttagelser per spelare.
+  // Exakt 5 iakttagelser per spelare (7 vid 4 spelare).
+  const want = observationsFor(DEFAULT_CONFIG, ids.length);
   for (const id of ids) {
     const n = c.observations.filter((o) => o.ownerId === id).length;
-    if (n !== 10) f.push(`${id}: ${n} rader`);
+    if (n !== want) f.push(`${id}: ${n} rader`);
   }
   // Hård regel: olika prop-stickers.
   const stickers = ids.map((id) => propSticker(idx.characters.get(id) as Character));

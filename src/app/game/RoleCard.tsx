@@ -1,4 +1,4 @@
-// Den hemliga rollen: namn, roll och mål, motiv, kännetecken, hemlighet och de 10 iakttagelserna.
+// Den hemliga rollen: namn, roll och mål, motiv, kännetecken, hemlighet och de egna iakttagelserna.
 // Bara spelarens egen RoleCard (från transporten) visas; falska rader märks bara för mördare/medhjälpare.
 import { propSticker } from '../../engine/world';
 import { StickerMark } from '../ui/StickerMark';

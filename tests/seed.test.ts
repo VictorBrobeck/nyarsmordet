@@ -1,7 +1,7 @@
 // Uppladdningspaketet: allt är färdigrenderat på båda språken, id:n är slumpade och inget som spelarna ser
 // avslöjar roller eller falska rader.
 import { describe, expect, it } from 'vitest';
-import { generateCase } from '../src/engine/generator';
+import { DEFAULT_CONFIG, generateCase, observationsFor } from '../src/engine/generator';
 import { queryWindows } from '../src/game/queries';
 import { buildSeed } from '../src/game/seed';
 import { WORLDS } from './helpers';
@@ -22,7 +22,7 @@ describe.each(WORLDS)('buildSeed i $name', (w) => {
       if (n >= 9) expect(murderer?.role.partnerId).toBe(p.reveal.accompliceId);
 
       const allLines = p.secrets.flatMap((s) => s.role.lines);
-      expect(allLines).toHaveLength(n * 10);
+      expect(allLines).toHaveLength(n * observationsFor(DEFAULT_CONFIG, n));
       for (const l of allLines) {
         expect(l.id).toMatch(/^[0-9a-f]{24}$/);
         expect(l.text.sv).not.toMatch(/[{}]/);
