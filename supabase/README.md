@@ -12,6 +12,8 @@ Ingen service-nyckel används någonstans i appen.
 | 3 | `migrations/20261230100000_vote_deadline.sql` | Tidsbegränsad röstning: `nm_vote` vägrar efter 0:00 (`nm:vote-closed`), `nm_close_vote_if_due` (vilken spelare som helst stänger när tiden är ute), `serverNow` i `nm_get_state` |
 | 4 | `migrations/20261230110000_five_lines.sql` | `nm_host_upload_role` tar 5–7 rader (5 per spelare, 7 vid 4 spelare) |
 | 5 | `migrations/20261230120000_pick_sticker.sql` | Kännetecken väljs i lobbyn: `nm_pick_sticker` (först till kvarn, `nm:sticker-taken`), unikt index per spel, `nm_host_seed` får inte ändra ett val |
+| 6 | `migrations/20261230140000_rejoin_pause.sql` | Återanslutning (B21): `nm_heartbeat`, `nm_request_rejoin` (`nm:connected`, `nm:no-player`), `nm_rejoin_status`, `nm_answer_rejoin`, tabellen `rejoin_requests`, `players.last_seen_at`. Paus (B22): `nm_host_set_paused`, `games.paused_at`, `nm_vote` vägrar under paus (`nm:paused`), deadline flyttas fram med pausen. `pausedAt` och `rejoins` i `nm_get_state` |
+| 7 | `migrations/20261230150000_selfies_gone_at_reveal.sql` | Selfies raderas när spelet når avslöjandet (B23), trigger på `games` |
 
 Filerna efter den första använder `create or replace`. Kör dem i ordning; redan körda behöver inte köras igen.
 Det tidigare utkastet `0001_init.sql` kördes aldrig och är borttaget.
@@ -43,7 +45,8 @@ Efteråt:
 | `timeline_lines` | lagda rader (renderade sv/en, utan metadata) + gemensam ordning | `nm_get_state` |
 | `votes` | saltad hash av väljaren + röst, per omgång; raderas när omgången räknats | `nm_vote`, räknas av `nm_host_close_vote` |
 | `detentions` | fråga (rum + fönster) och tvingat kort | `nm_get_state` |
-| `selfies` | JPEG som data-URL (max 120 000 tecken) | `nm_upload_selfie`, `nm_get_selfies` |
+| `selfies` | JPEG som data-URL (max 120 000 tecken); raderas när spelet når avslöjandet | `nm_upload_selfie`, `nm_get_selfies` |
+| `rejoin_requests` | väntande återanslutning: spelare, hash av nya tokens, språk; gäller 10 min | `nm_request_rejoin`, `nm_rejoin_status`, `nm_answer_rejoin` |
 
 Alla RPC:er är `security definer` med `set search_path = ''` och kräver spelarens token (`p_token`) eller
 värdens token (`p_host_token`). Tokens är 32 slumpade byte; bara sha256-hashen lagras. Fel returneras som
@@ -54,4 +57,4 @@ värdens token (`p_host_token`). Tokens är 32 slumpade byte; bara sha256-hashen
 `bash supabase/tests/run-local.sh` startar en tillfällig Postgres 16 i Docker, skapar rollerna `anon` och
 `authenticated`, kör migreringen, `rls-smoke.sql`, `flow.sql` (ett helt spel via RPC:erna) och en jämförelse
 av röstreglerna i SQL och TypeScript (`vote-parity.ts`), tidsbegränsad röstning (`vote-deadline.sql`), lobbyval
-(`pick-sticker.sql`) och 12 samtidiga röster från 12 anslutningar (`concurrent-votes.sh`). Rör inte Supabase-projektet.
+(`pick-sticker.sql`), återanslutning och paus (`rejoin-pause.sql`), selfies vid avslöjandet (`selfies-reveal.sql`) och 12 samtidiga röster från 12 anslutningar (`concurrent-votes.sh`). Rör inte Supabase-projektet.
