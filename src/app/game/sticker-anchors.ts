@@ -96,6 +96,22 @@ export function solveContent(a: ContentTarget, box: ContentBox): { cx: number; c
   return { cx, cy, side, bounds: { x0: x0 + b.x0 * side, x1: x0 + b.x1 * side, y0: y0 + b.y0 * side, y1: y0 + b.y1 * side } };
 }
 
+/** Minsta luft mellan en hatts topp och bildens överkant, i andelar av bildens bredd. */
+const TOP_MARGIN = 0.01;
+
+/** Krymper ett märke med underkanten fast (hattar) tills toppen ryms i bilden, i stället för att det klipps. */
+export function fitTopInView(t: ContentTarget, box: ContentBox): { t: ContentTarget; r: ReturnType<typeof solveContent> } {
+  let target = t;
+  let r = solveContent(target, box);
+  // Två varv räcker även med lätt vridning (skalningen är linjär runt underkanten).
+  for (let i = 0; i < 2 && t.ref === 'bottom' && r.bounds.y0 < TOP_MARGIN; i++) {
+    const room = Math.max(0.05, target.ty - TOP_MARGIN);
+    target = { ...target, width: target.width * (room / (target.ty - r.bounds.y0)) };
+    r = solveContent(target, box);
+  }
+  return { t: target, r };
+}
+
 /** Ankaret (andelar av ovalens ruta) som mål i vyn. */
 function anchorTarget(a: Omit<StickerAnchor, 'fallback'>, aspect: number): ContentTarget {
   const W = FACE_OVAL.widthPct;
@@ -116,7 +132,8 @@ export function placeOnFace(id: string, key: string, box: ContentBox = FULL_BOX,
   const anchor = stickerAnchors[id];
   if (!anchor) return null;
   let a: Omit<StickerAnchor, 'fallback'> = anchor;
-  let r = solveContent(anchorTarget(a, aspect), box);
+  // Hattar (underkant som referens) krymps hellre än klipps i överkanten.
+  let r = fitTopInView(anchorTarget(a, aspect), box).r;
   const fits = r.bounds.x0 >= 0 && r.bounds.x1 <= 1 && r.bounds.y0 >= 0 && r.bounds.y1 <= aspect;
   if (!fits && anchor.fallback) {
     a = anchor.fallback;

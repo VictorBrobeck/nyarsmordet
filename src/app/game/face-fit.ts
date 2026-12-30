@@ -2,7 +2,7 @@
 // face-landmarks.ts). Rena funktioner: landmärken in, nytt läge ut (tests/face-fit.test.ts).
 // Kamerabild: flyttar märket mer än 25 % av ramens bredd, eller saknas ansiktet, ligger det kvar på ankaret.
 // Uppladdad bild (`unbounded`): ansiktet kan ligga var som helst, så märket följer landmärkena utan gräns.
-import { FACE_OVAL, solveContent, stickerAnchors, toPlaced, type ContentBox, type ContentTarget } from './sticker-anchors';
+import { FACE_OVAL, fitTopInView, solveContent, stickerAnchors, toPlaced, type ContentBox, type ContentTarget } from './sticker-anchors';
 import { SELFIE_ASPECT, type Placed } from './selfie-geometry';
 
 /** Normaliserade landmärken (0–1 av bildens bredd/höjd), samma spegelvända bild som förhandsvisningen. */
@@ -61,26 +61,11 @@ interface P {
 /** Minsta antal landmärken (irisen börjar på 468). */
 const MIN_LANDMARKS = 474;
 
-/** Minsta luft mellan hattens topp och bildens överkant, i andelar av bildens bredd. */
-const HAT_TOP_MARGIN = 0.01;
-
 export interface FitOptions {
   /** Ingen gräns för flytten (uppladdad bild, där ansiktet inte ligger i ramen). */
   unbounded?: boolean;
 }
 
-/** Krymper en hatt (underkanten fast) tills toppen ryms i bilden, i stället för att den klipps. */
-function fitHatInView(t: ContentTarget, box: ContentBox): { t: ContentTarget; r: ReturnType<typeof solveContent> } {
-  let target = t;
-  let r = solveContent(target, box);
-  // Två varv räcker även med lätt vridning (skalningen är linjär runt underkanten).
-  for (let i = 0; i < 2 && r.bounds.y0 < HAT_TOP_MARGIN; i++) {
-    const room = Math.max(0.05, target.ty - HAT_TOP_MARGIN);
-    target = { ...target, width: target.width * (room / (target.ty - r.bounds.y0)) };
-    r = solveContent(target, box);
-  }
-  return { t: target, r };
-}
 
 /**
  * Nytt läge för märket `current` (som ligger på sitt ankare) efter ansiktet, eller null om det ska ligga kvar.
@@ -158,7 +143,7 @@ export function fitToFace(current: Placed, lms: readonly Landmark[] | null, box:
       return toPlaced(current.id, current.key, keep, { cx, cy, side: current.w * scale }, aspect);
     }
   }
-  const solved = fit.kind === 'hat' ? fitHatInView(t, box) : { t, r: solveContent(t, box) };
+  const solved = fit.kind === 'hat' ? fitTopInView(t, box) : { t, r: solveContent(t, box) };
   const shift = Math.hypot(solved.r.cx - current.x, solved.r.cy - current.y * aspect);
   if (!opts.unbounded && shift > MAX_SHIFT * FACE_OVAL.widthPct) return null;
   return toPlaced(current.id, current.key, solved.t, solved.r, aspect);

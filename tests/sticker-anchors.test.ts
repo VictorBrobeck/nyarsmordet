@@ -33,11 +33,13 @@ describe('huvudram och ankare', () => {
   });
 
   it('hög hatt: innehållets underkant vid 0,22 H och synlig bredd 0,95 W', () => {
-    const p = placeOnFace('hog-hatt', 'k', BOX);
+    // En låg hatt som ryms: exakt ankarbredd (högre hattar krymps, se nedan).
+    const flat: ContentBox = { x0: 0.1, y0: 0.4, x1: 0.9, y1: 0.8 };
+    const p = placeOnFace('hog-hatt', 'k', flat);
     if (!p) throw new Error('saknas');
-    const bottom = p.y * SELFIE_ASPECT - p.w / 2 + BOX.y1 * p.w;
+    const bottom = p.y * SELFIE_ASPECT - p.w / 2 + flat.y1 * p.w;
     expect(bottom).toBeCloseTo(TOP + 0.22 * H);
-    expect(p.w * (BOX.x1 - BOX.x0)).toBeCloseTo(0.95 * W);
+    expect(p.w * (flat.x1 - flat.x0)).toBeCloseTo(0.95 * W);
     expect(p.rot).toBe(0);
   });
 
@@ -55,5 +57,16 @@ describe('huvudram och ankare', () => {
     if (!p) throw new Error('saknas');
     expect(p.x).toBeCloseTo(LEFT + 0.5 * W);
     expect(p.y * SELFIE_ASPECT).toBeCloseTo(TOP + 1.15 * H);
+  });
+
+  it('hög hatt med hög PNG krymps i stället för att klippas i överkanten', () => {
+    const tall: ContentBox = { x0: 0.2, y0: 0, x1: 0.8, y1: 1 };
+    const p = placeOnFace('hog-hatt', 'k', tall);
+    if (!p) throw new Error('saknas');
+    const top = p.y * SELFIE_ASPECT - p.w / 2;
+    const bottom = top + p.w;
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(bottom).toBeCloseTo(TOP + 0.22 * H);
+    expect(p.w * (tall.x1 - tall.x0)).toBeLessThan(0.95 * W);
   });
 });
