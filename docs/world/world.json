@@ -421,7 +421,7 @@
       },
       "bio": {
         "sv": "Kysser varje hand i rummet och nämner sina anfäder var femte minut.",
-        "en": "Kisses every hand in the room and mentions his ancestors every five minutes."
+        "en": "Kisses every hand in the room and brings up the family ancestors every five minutes."
       },
       "traits": [
         {
@@ -508,8 +508,8 @@
           "en": "tore a page out of a thick book"
         },
         "revealText": {
-          "sv": "Fredrik rev ut sin falska släktsida ur adelskalendern. Han är dammsugarförsäljare, inte baron.",
-          "en": "Fredrik tore his fake family page out of the peerage book. He sells vacuum cleaners; he is no baron."
+          "sv": "Fredrik rev ut den falska släktsidan ur adelskalendern. En dammsugarförsäljare, ingen baron.",
+          "en": "Fredrik tore the fake family page out of the peerage book. A vacuum-cleaner salesman, no baron at all."
         }
       }
     },
@@ -620,8 +620,8 @@
           "en": "was scraping at something small and shiny"
         },
         "revealText": {
-          "sv": "Majoren skrapade bort en prislapp från en loppmarknadsmedalj. Hans enda slag har stått vid buffén.",
-          "en": "The Major was scraping a price tag off a flea-market medal. His only battles have been at the buffet."
+          "sv": "Majoren skrapade bort en prislapp från en loppmarknadsmedalj. Majorens enda slag har stått vid buffén.",
+          "en": "The Major was scraping a price tag off a flea-market medal. The Major's only battles have been fought at the buffet."
         }
       }
     },
@@ -644,8 +644,8 @@
         "en": "absent-minded chemistry professor"
       },
       "bio": {
-        "sv": "Har glömt sin frus namn två gånger ikväll men kan alla gifters kokpunkter utantill.",
-        "en": "Has forgotten his wife's name twice tonight but knows the boiling point of every poison by heart."
+        "sv": "Har glömt namnet på sin äkta hälft två gånger ikväll men kan alla gifters kokpunkter utantill.",
+        "en": "Has twice forgotten the name of the better half tonight but knows the boiling point of every poison by heart."
       },
       "traits": [
         {
@@ -726,8 +726,8 @@
         },
         "object": "notebook",
         "revealText": {
-          "sv": "Professorns mordplaner är kapitel i en deckare. Han är författarinnan Lady Nattskatta.",
-          "en": "The Professor's murder plans are chapters of a detective novel. He is the authoress Lady Nightshade."
+          "sv": "Professorns mordplaner är kapitel i en deckare. Bakom pseudonymen Lady Nattskatta står professorn själv.",
+          "en": "The Professor's murder plans are chapters of a detective novel. Behind the pen name Lady Nightshade stands the Professor."
         }
       }
     },
@@ -836,8 +836,8 @@
           "en": "was leafing through letters at the desk"
         },
         "revealText": {
-          "sv": "Madame Zelda läste brev för att kunna ”se framtiden”. Hon är Selma från Borås.",
-          "en": "Madame Zelda was reading letters so she could ‘see the future’. She is Selma from Borås."
+          "sv": "Madame Zelda läste brev för att kunna ”se framtiden”. Siaren heter egentligen Selma och kommer från Borås.",
+          "en": "Madame Zelda was reading letters to be able to ‘see the future’. The clairvoyant is really Selma from Borås."
         }
       }
     },
@@ -928,8 +928,8 @@
       },
       "secret": {
         "text": {
-          "sv": "Du är skyldig en bookmaker en förmögenhet. Strax före fyrverkerierna smög du ut på terrassen och gav din guldklocka till hans springpojke som avbetalning. Sedan dess vet du inte riktigt vad klockan är.",
-          "en": "You owe a bookmaker a fortune. Just before the fireworks you slipped out onto the terrace and handed your gold watch to his errand boy as a down payment. Since then you haven't really known what time it is."
+          "sv": "Du är skyldig en bookmaker en förmögenhet. Strax före fyrverkerierna smög du ut på terrassen och gav din guldklocka till bookmakerns springpojke som avbetalning. Sedan dess vet du inte riktigt vad klockan är.",
+          "en": "You owe a bookmaker a fortune. Just before the fireworks you slipped out onto the terrace and handed your gold watch to the bookmaker's errand boy as a down payment. Since then you haven't really known what time it is."
         },
         "room": "terrace",
         "window": {
@@ -941,8 +941,8 @@
           "en": "handed something glittering to a stranger by the railing"
         },
         "revealText": {
-          "sv": "Teddy betalade av sin spelskuld med sin guldklocka. Därför har han inte haft koll på tiden.",
-          "en": "Teddy paid off his gambling debt with his gold watch. That's why he has lost track of time."
+          "sv": "Teddy betalade av spelskulden med guldklockan. Därav den usla tidskänslan.",
+          "en": "Teddy paid off the gambling debt with the gold watch. Hence the hopeless sense of time."
         }
       },
       "tags": [
@@ -1057,8 +1057,8 @@
         },
         "object": "rat-poison",
         "revealText": {
-          "sv": "Lillys gift var råttgift till sommarstugan. Hon gömde det i köket av ren panik.",
-          "en": "Lilly's poison was rat poison for the summer cottage. She hid it in the kitchen in a blind panic."
+          "sv": "Lillys gift var råttgift till sommarstugan. Flaskan gömdes i köket av ren panik.",
+          "en": "Lilly's poison was rat poison for the summer cottage, hidden in the kitchen in a blind panic."
         }
       }
     },
@@ -1164,7 +1164,7 @@
         "object": "hatbox",
         "revealText": {
           "sv": "Grevinnan sprättade upp väskfodret för att ta fram tullsmugglade smycken – sina egna.",
-          "en": "The Countess was unpicking her bag lining to get at smuggled jewels – her own."
+          "en": "The Countess was unpicking the bag lining to get at smuggled jewels – the Countess's own."
         }
       }
     },
@@ -1269,8 +1269,8 @@
         },
         "object": "cognac",
         "revealText": {
-          "sv": "Hovmästaren fyllde konjaksflaskorna med te. Konjaken har han druckit själv.",
-          "en": "The butler was refilling the cognac bottles with tea. He drank the cognac himself."
+          "sv": "Hovmästaren fyllde konjaksflaskorna med te. Konjaken har hovmästaren druckit själv.",
+          "en": "The butler was refilling the cognac bottles with tea. The cognac went down the butler's own throat."
         }
       }
     },
@@ -1290,7 +1290,7 @@
       },
       "title": {
         "sv": "kullagerkung på dekis",
-        "en": "ball-bearing tycoon down on his luck"
+        "en": "ball-bearing tycoon fallen on hard times"
       },
       "bio": {
         "sv": "Pratar bara om aktier, även med hunden.",
@@ -1381,8 +1381,8 @@
           "en": "was feeding papers into the fire"
         },
         "revealText": {
-          "sv": "Direktören brände obetalda räkningar, inga testamenten. Han är pank.",
-          "en": "The industrialist was burning unpaid bills, not wills. He is broke."
+          "sv": "Direktören brände obetalda räkningar, inga testamenten. Förmögenheten är borta.",
+          "en": "The industrialist was burning unpaid bills, not wills. The fortune is long gone."
         }
       }
     },
@@ -1405,8 +1405,8 @@
         "en": "pipe-smoking family doctor"
       },
       "bio": {
-        "sv": "Ställer diagnos på alla hon möter, gärna högt.",
-        "en": "Diagnoses everyone she meets, preferably out loud."
+        "sv": "Ställer diagnos på alla i sin väg, gärna högt.",
+        "en": "Diagnoses everyone in sight, preferably out loud."
       },
       "traits": [
         {
@@ -1490,8 +1490,8 @@
           "en": "was lying perfectly still on the bed"
         },
         "revealText": {
-          "sv": "Doktorn sov – på sina egna sömntabletter. Hon har inte sovit ordentligt sedan i mars.",
-          "en": "The doctor was asleep – on her own sleeping pills. She hasn't slept properly since March."
+          "sv": "Doktorn sov – på sina egna sömntabletter. Någon ordentlig natts sömn har det inte blivit sedan i mars.",
+          "en": "The doctor was asleep – on the doctor's own sleeping pills. Not a proper night's sleep since March."
         }
       }
     },
@@ -1510,8 +1510,8 @@
         "en": "insurance agent who never stops smiling"
       },
       "bio": {
-        "sv": "Ler vid begravningar, skattebesked och översvämningar. Ingen har sett honom utan flin.",
-        "en": "Smiles at funerals, tax demands and floods. Nobody has ever seen him without a grin."
+        "sv": "Ler vid begravningar, skattebesked och översvämningar. Flinet sitter alltid kvar.",
+        "en": "Smiles at funerals, tax demands and floods. The grin never leaves."
       },
       "traits": [
         {
@@ -1588,11 +1588,11 @@
         },
         "errand": {
           "sv": "satt ihopkrupen med bomull i öronen",
-          "en": "was huddled up with cotton wool in his ears"
+          "en": "was huddled up with cotton wool in both ears"
         },
         "revealText": {
-          "sv": "Sune gömde sig i vinkällaren av skräck för fyrverkerierna. Han log ändå.",
-          "en": "Sune was hiding in the wine cellar, terrified of the fireworks. He smiled anyway."
+          "sv": "Sune gömde sig i vinkällaren av skräck för fyrverkerierna – och log ändå.",
+          "en": "Sune was hiding in the wine cellar, terrified of the fireworks – and smiling anyway."
         }
       }
     },
@@ -1696,8 +1696,8 @@
           "en": "was listening from behind a potted palm"
         },
         "revealText": {
-          "sv": "Vera är skvallerskribenten ”Fru Viskning”. Hon tjuvlyssnade till morgondagens spalt.",
-          "en": "Vera is the gossip columnist ‘Mrs Whisper’. She was eavesdropping for tomorrow's column."
+          "sv": "Vera är skvallerskribenten ”Fru Viskning” och tjuvlyssnade till morgondagens spalt.",
+          "en": "Vera is the gossip columnist ‘Mrs Whisper’, eavesdropping for tomorrow's column."
         }
       }
     },
@@ -1806,7 +1806,7 @@
         },
         "revealText": {
           "sv": "Signe förfalskade bara sin egen löneförhöjning och lade tillbaka namnstämpeln.",
-          "en": "Signe only forged her own pay rise, and was putting the signature stamp back."
+          "en": "Signe only forged a personal pay rise, and was putting the signature stamp back."
         }
       }
     },
@@ -1906,8 +1906,8 @@
           "en": "was fiddling with a black box behind the curtain"
         },
         "revealText": {
-          "sv": "Sigrid bytte filmrulle i sin dolda kamera. Hon filmar festen till en ny film.",
-          "en": "Sigrid was changing the reel in her hidden camera. She is filming the party for a new picture."
+          "sv": "Sigrid bytte filmrulle i den dolda kameran. Festen ska bli en ny film.",
+          "en": "Sigrid was changing the reel in a hidden camera. The party is being filmed for a new picture."
         }
       }
     },
@@ -1931,8 +1931,8 @@
         "en": "very obviously tipsy uncle"
       },
       "bio": {
-        "sv": "Vinglar, sjunger och försäkrar alla att han är spiknykter.",
-        "en": "Wobbles, sings and assures everyone that he is stone-cold sober."
+        "sv": "Vinglar, sjunger och svär dyrt och heligt på att vara spiknykter.",
+        "en": "Wobbles, sings and swears blind to being stone-cold sober."
       },
       "traits": [
         {
@@ -2016,8 +2016,8 @@
           "en": "was pouring a drink into a potted palm"
         },
         "revealText": {
-          "sv": "Farbror Oskar är nykterist. Han hällde ut sina drinkar i palmerna för att verka full.",
-          "en": "Uncle Oskar is teetotal. He was pouring his drinks into the palms to seem drunk."
+          "sv": "Farbror Oskar är nykterist och hällde ut drinkarna i palmerna för att verka full.",
+          "en": "Uncle Oskar is teetotal and was pouring the drinks into the palms to seem drunk."
         }
       }
     },
@@ -2126,8 +2126,8 @@
         },
         "object": "gramophone-record",
         "revealText": {
-          "sv": "Desirée gömde grammofonskivan hon skulle mima till. Rösten är borta sedan i höstas.",
-          "en": "Desirée was hiding the record she meant to mime to. Her voice has been gone since autumn."
+          "sv": "Desirée gömde grammofonskivan som skulle mimas till. Rösten är borta sedan i höstas.",
+          "en": "Desirée was hiding the record meant for the miming. The voice has been gone since autumn."
         }
       }
     },
@@ -2226,8 +2226,8 @@
       },
       "secret": {
         "text": {
-          "sv": "I din cape bär du en dolk – men det är en trickdolk med indragbart blad. Värre: din kanin Harry har rymt, och före fyrverkerierna kröp du runt i köket och letade efter honom.",
-          "en": "In your cape you carry a dagger – but it is a trick dagger with a retractable blade. Worse: your rabbit Harry has escaped, and before the fireworks you crawled around the kitchen looking for him."
+          "sv": "I din cape bär du en dolk – men det är en trickdolk med indragbart blad. Värre: din kanin Harry har rymt, och före fyrverkerierna kröp du runt i köket och letade efter den lilla rackaren.",
+          "en": "In your cape you carry a dagger – but it is a trick dagger with a retractable blade. Worse: your rabbit Harry has escaped, and before the fireworks you crawled around the kitchen looking for the little rascal."
         },
         "room": "kitchen",
         "window": {
@@ -2240,7 +2240,7 @@
         },
         "revealText": {
           "sv": "Mysto letade efter sin rymda kanin Harry. Dolken är en trickdolk.",
-          "en": "Mysto was hunting for his runaway rabbit Harry. The dagger is a trick one."
+          "en": "Mysto was hunting for Harry, the runaway rabbit. The dagger is a trick one."
         }
       }
     },
@@ -2264,8 +2264,8 @@
         "en": "‘French’ master chef"
       },
       "bio": {
-        "sv": "Säger ”oh là là” var tionde sekund och svär på gävlemål när han bränner sig.",
-        "en": "Says ‘ooh là là’ every ten seconds and swears in broad Swedish dialect when he burns himself."
+        "sv": "Säger ”oh là là” var tionde sekund och svär på gävlemål vid varje brännblåsa.",
+        "en": "Says ‘ooh là là’ every ten seconds and swears in broad Swedish dialect at every burnt finger."
       },
       "traits": [
         {
@@ -2570,7 +2570,7 @@
         },
         "revealText": {
           "sv": "Kiki packade för att rymma med chauffören. Det dramatiska brevet var ett avskedsbrev till familjen.",
-          "en": "Kiki was packing to elope with the chauffeur. The dramatic letter was a farewell to her family."
+          "en": "Kiki was packing to elope with the chauffeur. The dramatic letter was a farewell to the family."
         }
       }
     }
