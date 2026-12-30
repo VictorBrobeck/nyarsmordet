@@ -32,10 +32,10 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
     // Språkvalet sparas per webbläsare (delas mellan flikarna), så varje gäst väljer uttryckligen.
     await p.getByRole('radio', { name: i === 2 ? 'English' : 'Svenska' }).click();
     if (i === 1) {
-      // Dubblettnamn nekas (trim och stora/små bokstäver).
+      // Dubblettnamn (trim och stora/små bokstäver) tar inte över en ansluten spelare (B21).
       await p.getByLabel('Ditt namn').fill(' VÄRD ');
       await p.getByRole('button', { name: 'Gå med', exact: true }).click();
-      await expect(p.getByText('Någon i spelet heter redan så. Lägg till till exempel en initial.')).toBeVisible();
+      await expect(p.locator('.now-row')).toContainText('Den spelaren är ansluten just nu');
     }
     await p.getByLabel(i === 2 ? 'Your name' : 'Ditt namn').fill(GUESTS[i - 1] as string);
     await p.getByRole('button', { name: i === 2 ? 'Join' : 'Gå med', exact: true }).click();
