@@ -1,6 +1,6 @@
 // Ramen runt varje spelskärm: raden "Nu", omgång, fasens nedräkning (stannar på 0:00, låser inget),
 // totalklockan, Min roll och en handlingsrad längst ner med högst en guldfylld primärhandling.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NowRow } from '../ui/NowRow';
 import { formatDuration, phaseRemaining, totalElapsed } from './format';
 import { useGame } from './GameContext';
@@ -38,6 +38,21 @@ export function GameShell({ now, title, primary, secondary = [], barNote, hideRo
   const total = totalElapsed(g, clock);
   const showMeta = g.phase !== 'lobby' && g.phase !== 'reveal';
   const extra = secondary.filter((a): a is Action => a !== null);
+  const hasBar = Boolean(primary || extra.length > 0 || barNote);
+  const barRef = useRef<HTMLElement>(null);
+
+  // Fotens höjd som --nm-action-bar-h, så att listor kan lämna plats för den (sista raden under foten).
+  useEffect(() => {
+    const bar = barRef.current;
+    const root = document.documentElement;
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => root.style.setProperty('--nm-action-bar-h', `${Math.ceil(bar.getBoundingClientRect().height)}px`));
+    ro.observe(bar);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--nm-action-bar-h');
+    };
+  }, [hasBar]);
 
   return (
     <div className="screen">
@@ -75,8 +90,8 @@ export function GameShell({ now, title, primary, secondary = [], barNote, hideRo
         {children}
       </main>
 
-      {primary || extra.length > 0 || barNote ? (
-        <footer className="action-bar">
+      {hasBar ? (
+        <footer ref={barRef} className="action-bar">
           {extra.length > 0 ? (
             <div className="action-bar__row">
               {extra.map((a) => (

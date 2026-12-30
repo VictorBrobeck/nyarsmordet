@@ -835,7 +835,8 @@ button:disabled {
   display: grid;
   gap: 8px;
   margin: 0;
-  padding: 0;
+  /* Sista raden ska gå att scrolla fram ovanför den fasta foten (höjden mäts i GameShell). */
+  padding: 0 0 var(--nm-action-bar-h, 136px);
   list-style: none;
 }
 
