@@ -23,14 +23,19 @@ export function formatDuration(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
 }
 
-/** Kvarvarande tid i fasen, minst 0. Null om fasen saknar nedräkning. */
+/** Klockan som spelet räknar med: står still på pausens början medan värden har pausat (B22). */
+export function gameClock(game: PublicGame, now: number): number {
+  return game.pausedAt ?? now;
+}
+
+/** Kvarvarande tid i fasen, minst 0. Null om fasen saknar nedräkning. Fryst under paus. */
 export function phaseRemaining(game: PublicGame, now: number): number | null {
   if (game.phase === 'lobby' || game.phase === 'reveal' || game.phaseStartedAt === null) return null;
-  return Math.max(0, game.phaseStartedAt + game.durations[game.phase] * 1000 - now);
+  return Math.max(0, game.phaseStartedAt + game.durations[game.phase] * 1000 - gameClock(game, now));
 }
 
 export function totalElapsed(game: PublicGame, now: number): number | null {
-  return game.startedAt === null ? null : Math.max(0, now - game.startedAt);
+  return game.startedAt === null ? null : Math.max(0, gameClock(game, now) - game.startedAt);
 }
 
 export function roomName(idx: WorldIndex, id: string, lang: Lang): string {

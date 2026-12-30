@@ -3,7 +3,7 @@
 // browser context och därför varken delar localStorage eller BroadcastChannel; servern är då en
 // LocalTransport i testprocessen (e2e/bridge-server.ts). Samma regler, bara en annan väg dit.
 import type { Lang } from '../engine/world';
-import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
+import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 import { GameError, type ChangeKind, type GameErrorCode, type GameTransport, type Unsubscribe } from './transport';
 
 export type BridgeReply = { ok: true; value: unknown } | { ok: false; code: GameErrorCode | null; message: string };
@@ -35,6 +35,18 @@ export class BridgeTransport implements GameTransport {
   }
   joinGame(code: string, name: string, lang: Lang): Promise<Session> {
     return this.call('joinGame', code, name, lang);
+  }
+  requestRejoin(code: string, name: string, lang: Lang): Promise<RejoinTicket> {
+    return this.call('requestRejoin', code, name, lang);
+  }
+  rejoinStatus(ticket: RejoinTicket): Promise<'pending' | 'approved'> {
+    return this.call('rejoinStatus', ticket);
+  }
+  answerRejoin(s: Session, requestId: string, accept: boolean): Promise<void> {
+    return this.call('answerRejoin', s, requestId, accept);
+  }
+  heartbeat(s: Session): Promise<void> {
+    return this.call('heartbeat', s);
   }
   snapshot(s: Session): Promise<GameSnapshot> {
     return this.call('snapshot', s);
@@ -89,6 +101,9 @@ export class BridgeTransport implements GameTransport {
   }
   askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
     return this.call('askDetention', s, room, from, to);
+  }
+  setPaused(s: Session, paused: boolean): Promise<void> {
+    return this.call('setPaused', s, paused);
   }
   endGame(s: Session): Promise<void> {
     return this.call('endGame', s);

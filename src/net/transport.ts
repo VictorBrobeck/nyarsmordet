@@ -10,7 +10,7 @@
 // falska markeringar lämnas ut först i fasen 'reveal'; röster räknas utan att lagra vem som röstade på vem
 // i läsbar form.
 import type { Lang } from '../engine/world';
-import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
+import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 
 export type Unsubscribe = () => void;
 
@@ -29,7 +29,17 @@ export type GameErrorCode =
   | 'name-taken'
   | 'vote-closed'
   | 'sticker-taken'
+  | 'connected'
+  | 'no-player'
+  | 'paused'
   | 'network';
+
+/** Har servern hört av spelaren inom så här lång tid räknas den som ansluten och kan inte tas över. */
+export const CONNECTED_MS = 30_000;
+/** Mobilerna meddelar servern att de är kvar så här ofta. */
+export const HEARTBEAT_MS = 10_000;
+/** En återanslutning som inte besvarats inom så här lång tid gäller inte längre. */
+export const REJOIN_TTL_MS = 10 * 60_000;
 
 /** Namn jämförs utan skillnad på stora/små bokstäver och extra mellanslag (samma som SQL: lower(clean_name)). */
 export function nameKey(name: string): string {
@@ -51,6 +61,18 @@ export interface GameTransport {
 
   createGame(input: CreateGameInput): Promise<Session>;
   joinGame(code: string, name: string, lang: Lang): Promise<Session>;
+
+  /**
+   * Återanslutning (B21): samma spelkod och namn som en spelare som inte är ansluten. Ger en biljett som
+   * gäller först när värden släppt in spelaren (connected om spelaren är ansluten, no-player om namnet saknas).
+   */
+  requestRejoin(code: string, name: string, lang: Lang): Promise<RejoinTicket>;
+  /** 'approved' när värden släppt in; 'pending' medan den väntar; forbidden om nekad eller för gammal. */
+  rejoinStatus(ticket: RejoinTicket): Promise<'pending' | 'approved'>;
+  /** Värden (eller, när värden själv återansluter, en annan spelare) släpper in igen eller nekar. */
+  answerRejoin(s: Session, requestId: string, accept: boolean): Promise<void>;
+  /** Talar om för servern att spelaren är ansluten (var HEARTBEAT_MS). */
+  heartbeat(s: Session): Promise<void>;
 
   snapshot(s: Session): Promise<GameSnapshot>;
   /** Bara den egna rollen; null före start. */
@@ -83,6 +105,8 @@ export interface GameTransport {
   /** Stänger röstningen och tillämpar resultatet (src/game/rules.ts). */
   closeVote(s: Session): Promise<void>;
   askDetention(s: Session, room: string, from: number, to: number): Promise<void>;
+  /** Pausar eller återupptar; nedräkningen och röstningens deadline flyttas fram med den pausade tiden. */
+  setPaused(s: Session, paused: boolean): Promise<void>;
   /** Avslutar spelet och raderar selfies och hemligheter. */
   endGame(s: Session): Promise<void>;
 

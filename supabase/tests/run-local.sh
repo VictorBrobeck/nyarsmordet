@@ -20,5 +20,6 @@ psql < supabase/tests/flow.sql
 npx tsx supabase/tests/vote-parity.ts | psql
 psql < supabase/tests/vote-deadline.sql
 psql < supabase/tests/pick-sticker.sql
+psql < supabase/tests/rejoin-pause.sql
 bash supabase/tests/concurrent-votes.sh "$name"
 echo "SQL-testerna gick igenom."

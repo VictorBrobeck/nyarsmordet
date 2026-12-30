@@ -17,6 +17,7 @@ import {
   type Phase,
   type PhaseDurations,
   type PublicGame,
+  type RejoinTicket,
   type Reveal,
   type RoleCard,
   type SeedPayload,
@@ -25,7 +26,7 @@ import {
   type VoteResult,
 } from '../game/types';
 import { randomId } from '../game/seed';
-import { CODE_RE, cleanName, GameError, nameKey, randomCode, SELFIE_MAX_CHARS, validName } from './transport';
+import { CODE_RE, cleanName, CONNECTED_MS, GameError, nameKey, randomCode, REJOIN_TTL_MS, SELFIE_MAX_CHARS, validName } from './transport';
 
 export interface KeyValueStore {
   get(key: string): string | null;
@@ -62,6 +63,18 @@ interface ServerPlayer {
   charId: string | null;
   sticker: string | null;
   ready: boolean;
+  /** Senaste hjärtslaget (ms); saknas i spel sparade före B21. */
+  lastSeen?: number;
+}
+
+/** Väntande återanslutning: de nya tokens gäller först när den godkänts (samma som rejoin_requests). */
+interface ServerRejoin {
+  id: string;
+  playerId: string;
+  token: string;
+  hostToken: string | null;
+  lang: Lang;
+  createdAt: number;
 }
 
 interface ServerEntry extends TimelineEntry {
@@ -103,6 +116,8 @@ interface ServerGame {
   murdererId: string | null;
   falseLineIds: string[];
   reveal: Omit<Reveal, 'falseEntryIds'> | null;
+  pausedAt?: number | null;
+  rejoins?: ServerRejoin[];
 }
 
 const PREFIX = 'nm.local.';
@@ -148,6 +163,8 @@ export class LocalServer {
       murdererId: null,
       falseLineIds: [],
       reveal: null,
+      pausedAt: null,
+      rejoins: [],
     };
     this.save(game);
     return { gameId: game.id, code, playerId: host.id, playerToken: host.token, hostToken: game.hostToken };
@@ -166,10 +183,71 @@ export class LocalServer {
     return { gameId: g.id, code: c, playerId: p.id, playerToken: p.token };
   }
 
+  /** Samma regler som nm_request_rejoin: bara en frånkopplad spelare, och tokens gäller först efter godkännande. */
+  requestRejoin(code: string, name: string, lang: Lang): RejoinTicket {
+    const c = code.trim().toUpperCase();
+    if (!CODE_RE.test(c)) throw new GameError('bad-code');
+    if (!validName(name)) throw new GameError('bad-name');
+    const g = this.load(c);
+    const p = g.players.find((x) => nameKey(x.name) === nameKey(name));
+    if (!p) throw new GameError('no-player');
+    if (this.isConnected(p)) throw new GameError('connected');
+    const r: ServerRejoin = {
+      id: randomId(8),
+      playerId: p.id,
+      token: randomId(),
+      hostToken: p.isHost ? randomId() : null,
+      lang: lang === 'en' ? 'en' : 'sv',
+      createdAt: this.now(),
+    };
+    this.save({ ...g, rejoins: [...this.liveRejoins(g).filter((x) => x.playerId !== p.id), r] });
+    return { requestId: r.id, gameId: g.id, code: c, playerId: p.id, playerToken: r.token, ...(r.hostToken ? { hostToken: r.hostToken } : {}) };
+  }
+
+  rejoinStatus(t: RejoinTicket): 'pending' | 'approved' {
+    const g = this.load(t.code);
+    if (g.players.some((p) => p.id === t.playerId && p.token === t.playerToken)) return 'approved';
+    if (this.liveRejoins(g).some((r) => r.id === t.requestId && r.token === t.playerToken)) return 'pending';
+    throw new GameError('forbidden');
+  }
+
+  /** Värden släpper in en gäst; en annan spelare släpper in värden. Aldrig en ansluten spelare. */
+  answerRejoin(s: Session, requestId: string, accept: boolean): void {
+    this.mutate(s, (g, me) => {
+      const r = this.liveRejoins(g).find((x) => x.id === requestId);
+      if (!r) throw new GameError('not-found');
+      const target = g.players.find((p) => p.id === r.playerId);
+      if (!target || target.id === me.id || (target.isHost ? false : !me.isHost)) throw new GameError('forbidden');
+      const rejoins = (g.rejoins ?? []).filter((x) => x.id !== r.id);
+      if (!accept) return { ...g, rejoins };
+      if (this.isConnected(target)) throw new GameError('connected');
+      return {
+        ...g,
+        hostToken: r.hostToken ?? g.hostToken,
+        players: g.players.map((p) => (p.id === target.id ? { ...p, token: r.token, lang: r.lang, lastSeen: this.now() } : p)),
+        rejoins,
+      };
+    });
+  }
+
+  heartbeat(s: Session): void {
+    this.mutate(s, (g, me) => ({ ...g, players: g.players.map((p) => (p.id === me.id ? { ...p, lastSeen: this.now() } : p)) }));
+  }
+
+  /** Samma som nm_host_set_paused: fasens start (och totalklockan) flyttas fram med den pausade tiden. */
+  setPaused(s: Session, paused: boolean): void {
+    this.mutateHost(s, (g) => {
+      if (g.phase === 'lobby' || g.phase === 'reveal') throw new GameError('bad-phase');
+      if (paused) return g.pausedAt ? g : { ...g, pausedAt: this.now() };
+      return this.resumed(g);
+    });
+  }
+
   snapshot(s: Session): GameSnapshot {
     const g = this.load(s.code);
     const me = this.player(g, s);
     return {
+      rejoins: this.liveRejoins(g).map((r) => ({ id: r.id, playerId: r.playerId })),
       game: publicGame(g),
       players: g.players.map((p) => ({
         id: p.id,
@@ -272,6 +350,7 @@ export class LocalServer {
   vote(s: Session, ballot: Ballot): void {
     this.mutate(s, (g, me) => {
       if (g.phase !== 'vote') throw new GameError('bad-phase');
+      if (g.pausedAt) throw new GameError('paused');
       if (this.now() >= voteDeadline(g)) throw new GameError('vote-closed');
       const ids = g.players.map((p) => p.id);
       if (!eligibleVoters(ids, g.detainedId).includes(me.id)) throw new GameError('forbidden');
@@ -325,14 +404,14 @@ export class LocalServer {
       const next = nextPhase(g.phase);
       if (!next) throw new GameError('bad-phase');
       const round = next === 'play' ? g.round + 1 : g.round;
-      return { ...g, phase: next, round, phaseStartedAt: this.now() };
+      return { ...this.resumed(g), phase: next, round, phaseStartedAt: this.now() };
     });
   }
 
   closeVote(s: Session): void {
     this.mutateHost(s, (g) => {
       if (g.phase !== 'vote' || !g.murdererId) throw new GameError('bad-phase');
-      return this.closedVote(g, g.murdererId);
+      return this.closedVote(this.resumed(g), g.murdererId);
     });
   }
 
@@ -340,7 +419,7 @@ export class LocalServer {
   closeVoteIfDue(s: Session): boolean {
     let closed = false;
     this.mutate(s, (g) => {
-      if (g.phase !== 'vote' || !g.murdererId || this.now() < voteDeadline(g)) return g;
+      if (g.phase !== 'vote' || !g.murdererId || g.pausedAt || this.now() < voteDeadline(g)) return g;
       closed = true;
       return this.closedVote(g, g.murdererId);
     });
@@ -396,7 +475,27 @@ export class LocalServer {
   // --- intern ------------------------------------------------------------
 
   private newPlayer(name: string, lang: Lang, isHost: boolean): ServerPlayer {
-    return { id: randomId(8), token: randomId(), name: cleanName(name), lang: lang === 'en' ? 'en' : 'sv', isHost, charId: null, sticker: null, ready: false };
+    return { id: randomId(8), token: randomId(), name: cleanName(name), lang: lang === 'en' ? 'en' : 'sv', isHost, charId: null, sticker: null, ready: false, lastSeen: this.now() };
+  }
+
+  private isConnected(p: ServerPlayer): boolean {
+    return this.now() - (p.lastSeen ?? 0) < CONNECTED_MS;
+  }
+
+  private liveRejoins(g: ServerGame): ServerRejoin[] {
+    return (g.rejoins ?? []).filter((r) => this.now() - r.createdAt < REJOIN_TTL_MS);
+  }
+
+  /** Avslutar en paus: allt som räknar tid flyttas fram lika mycket som pausen varade. */
+  private resumed(g: ServerGame): ServerGame {
+    if (!g.pausedAt) return g;
+    const d = this.now() - g.pausedAt;
+    return {
+      ...g,
+      pausedAt: null,
+      phaseStartedAt: g.phaseStartedAt === null ? null : g.phaseStartedAt + d,
+      startedAt: g.startedAt === null ? null : g.startedAt + d,
+    };
   }
 
   private load(code: string): ServerGame {
@@ -469,5 +568,6 @@ function publicGame(g: ServerGame): PublicGame {
     detention: d ? { round: d.round, playerId: d.playerId, question: d.question, card: d.card } : null,
     outcome: g.phase === 'reveal' ? g.outcome : null,
     convictedId: g.phase === 'reveal' ? g.convictedId : null,
+    pausedAt: g.pausedAt ?? null,
   };
 }

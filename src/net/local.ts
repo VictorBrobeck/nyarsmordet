@@ -3,7 +3,7 @@
 //   - Tester: memoryStore + memorySignals (samma JS-kontext).
 //   - Flera flikar på samma enhet: localStorage + BroadcastChannel (?transport=local).
 import type { Lang } from '../engine/world';
-import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
+import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 import { browserStore, LocalServer, memoryStore, type KeyValueStore } from './local-server';
 import type { ChangeKind, GameTransport, Unsubscribe } from './transport';
 
@@ -73,6 +73,19 @@ export class LocalTransport implements GameTransport {
   async joinGame(code: string, name: string, lang: Lang): Promise<Session> {
     return this.write(code.toUpperCase(), 'state', () => this.server.joinGame(code, name, lang));
   }
+  async requestRejoin(code: string, name: string, lang: Lang): Promise<RejoinTicket> {
+    return this.write(code.trim().toUpperCase(), 'state', () => this.server.requestRejoin(code, name, lang));
+  }
+  async rejoinStatus(ticket: RejoinTicket): Promise<'pending' | 'approved'> {
+    return this.server.rejoinStatus(ticket);
+  }
+  async answerRejoin(s: Session, requestId: string, accept: boolean): Promise<void> {
+    return this.write(s.code, 'state', () => this.server.answerRejoin(s, requestId, accept));
+  }
+  /** Utan signal: ett hjärtslag ändrar inget som någon annan behöver hämta om. */
+  async heartbeat(s: Session): Promise<void> {
+    return this.write(s.code, null, () => this.server.heartbeat(s));
+  }
   async snapshot(s: Session): Promise<GameSnapshot> {
     return this.server.snapshot(s);
   }
@@ -128,6 +141,9 @@ export class LocalTransport implements GameTransport {
   async askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
     return this.write(s.code, 'state', () => this.server.askDetention(s, room, from, to));
   }
+  async setPaused(s: Session, paused: boolean): Promise<void> {
+    return this.write(s.code, 'state', () => this.server.setPaused(s, paused));
+  }
   async endGame(s: Session): Promise<void> {
     return this.write(s.code, 'state', () => this.server.endGame(s));
   }
@@ -165,10 +181,10 @@ export class LocalTransport implements GameTransport {
   }
 
   /** Skrivningar serialiseras mellan flikar med Web Locks när det finns, och följs av en signal. */
-  private async write<T>(code: string, what: ChangeKind, fn: () => T): Promise<T> {
+  private async write<T>(code: string, what: ChangeKind | null, fn: () => T): Promise<T> {
     const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
     const result = locks ? await locks.request(`nm-local-${code}`, async () => fn()) : fn();
-    this.signals.post(code, { type: 'changed', what });
+    if (what) this.signals.post(code, { type: 'changed', what });
     return result;
   }
 }

@@ -3,11 +3,11 @@
 // åtkomst sker via RPC:er som kräver spelarens eller värdens token. Ingen tabell läses direkt.
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
 import type { Lang } from '../engine/world';
-import type { Ballot, CreateGameInput, GameSnapshot, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
+import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 import { DEFAULT_DURATIONS } from '../game/types';
 import { GameError, type ChangeKind, type GameErrorCode, type GameTransport, type Unsubscribe } from './transport';
 
-const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken', 'vote-closed', 'sticker-taken'];
+const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken', 'vote-closed', 'sticker-taken', 'connected', 'no-player', 'paused'];
 /** Säkerhetsnät om en broadcast tappas: hämta om tillståndet ändå med jämna mellanrum. */
 const POLL_MS = 15000;
 
@@ -86,6 +86,21 @@ export class SupabaseTransport implements GameTransport {
     await this.signal(s.code, 'state');
     return s;
   }
+  async requestRejoin(code: string, name: string, lang: Lang): Promise<RejoinTicket> {
+    const t = await this.call<RejoinTicket>('nm_request_rejoin', { p_code: code, p_name: name, p_lang: lang });
+    await this.signal(t.code, 'state');
+    return t;
+  }
+  rejoinStatus(t: RejoinTicket): Promise<'pending' | 'approved'> {
+    return this.call<'pending' | 'approved'>('nm_rejoin_status', { p_token: t.playerToken });
+  }
+  answerRejoin(s: Session, requestId: string, accept: boolean): Promise<void> {
+    return this.write(s, 'nm_answer_rejoin', { p_token: s.playerToken, p_request: requestId, p_accept: accept });
+  }
+  /** Utan signal: ett hjärtslag ändrar inget som någon annan behöver hämta om. */
+  heartbeat(s: Session): Promise<void> {
+    return this.call<void>('nm_heartbeat', { p_token: s.playerToken });
+  }
   snapshot(s: Session): Promise<GameSnapshot> {
     return this.call<GameSnapshot>('nm_get_state', { p_token: s.playerToken });
   }
@@ -149,6 +164,9 @@ export class SupabaseTransport implements GameTransport {
   }
   askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
     return this.write(s, 'nm_host_ask_detention', { p_host_token: this.hostToken(s), p_room: room, p_from: from, p_to: to });
+  }
+  setPaused(s: Session, paused: boolean): Promise<void> {
+    return this.write(s, 'nm_host_set_paused', { p_host_token: this.hostToken(s), p_paused: paused });
   }
   endGame(s: Session): Promise<void> {
     return this.write(s, 'nm_host_end_game', { p_host_token: this.hostToken(s) });

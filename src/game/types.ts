@@ -103,6 +103,14 @@ export interface PublicGame {
   detention: Detention | null;
   outcome: 'group' | 'murderer' | null;
   convictedId: string | null;
+  /** Epok-ms då värden pausade; null när spelet går. Nedräkningar står still under pausen. */
+  pausedAt?: number | null;
+}
+
+/** En väntande återanslutning (B21): någon vill ta tillbaka spelarens plats. */
+export interface RejoinRequest {
+  id: string;
+  playerId: string;
 }
 
 export interface TimelineEntry {
@@ -129,6 +137,8 @@ export interface GameSnapshot {
   vote: VoteStatus | null;
   /** Serverns klocka (ms) när tillståndet hämtades, så att alla mobiler räknar ned mot samma 0:00. */
   serverNow?: number;
+  /** Väntande återanslutningar som värden (eller, för värden själv, en annan spelare) ska släppa in. */
+  rejoins?: RejoinRequest[];
 }
 
 export interface Reveal {
@@ -153,6 +163,14 @@ export interface Session {
   playerId: string;
   playerToken: string;
   hostToken?: string;
+}
+
+/**
+ * En återanslutning som väntar på godkännande: samma form som en session, men tokens gäller först när värden
+ * släppt in spelaren igen (då byts spelarens token på servern och den gamla slutar gälla).
+ */
+export interface RejoinTicket extends Session {
+  requestId: string;
 }
 
 export interface CreateGameInput {
