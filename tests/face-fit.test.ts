@@ -121,4 +121,16 @@ describe('autojustering efter ansiktet', () => {
     const bottom = f.y * SELFIE_ASPECT - f.w / 2 + BOX.y1 * f.w;
     expect(bottom).toBeCloseTo((FACE_OVAL.centerYPct + 0.25 - 0.22) * SELFIE_ASPECT - 0.02 * 0.56);
   });
+
+  it('uppladdad bild: skylten följer med ansiktet och behåller läget mot det', () => {
+    const p = placeOnFace('skylt-not-drunk', 'k', BOX);
+    if (!p) throw new Error('saknas');
+    const f = fitToFace(p, face(-0.1, -0.2), BOX, SELFIE_ASPECT, { unbounded: true });
+    if (!f) throw new Error('ingen justering');
+    const scale = 0.56 / FACE_OVAL.widthPct;
+    // Ansiktets mitt (panna–haka) ligger 0,025 under ovalens mitt i det syntetiska ansiktet.
+    expect(f.x).toBeCloseTo(0.4 + (p.x - 0.5) * scale);
+    expect(f.y).toBeCloseTo(FACE_OVAL.centerYPct - 0.2 + 0.025 + (p.y - FACE_OVAL.centerYPct) * scale);
+    expect(f.w).toBeCloseTo(p.w * scale);
+  });
 });

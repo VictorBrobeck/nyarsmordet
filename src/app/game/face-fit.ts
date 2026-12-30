@@ -147,9 +147,15 @@ export function fitToFace(current: Placed, lms: readonly Landmark[] | null, box:
       break;
     }
     case 'beside': {
-      // Skyltarna ligger kvar bredvid ansiktet; bara storleken följer ansiktets bredd.
+      // Skyltarna ligger kvar bredvid ansiktet; bara storleken följer ansiktets bredd. På en uppladdad bild
+      // flyttas de med ansiktet: samma läge mot ansiktets mitt som mot ovalens mitt, skalat.
       const scale = faceW / FACE_OVAL.widthPct;
-      return toPlaced(current.id, current.key, { rot: current.rot, flip: current.flip }, { cx: current.x, cy: current.y * aspect, side: current.w * scale }, aspect);
+      const keep = { rot: current.rot, flip: current.flip };
+      if (!opts.unbounded) return toPlaced(current.id, current.key, keep, { cx: current.x, cy: current.y * aspect, side: current.w * scale }, aspect);
+      const c = mid(at(LM.forehead), at(LM.chin));
+      const cx = c.x + (current.x - 0.5) * scale;
+      const cy = c.y + (current.y - FACE_OVAL.centerYPct) * aspect * scale;
+      return toPlaced(current.id, current.key, keep, { cx, cy, side: current.w * scale }, aspect);
     }
   }
   const solved = fit.kind === 'hat' ? fitHatInView(t, box) : { t, r: solveContent(t, box) };
