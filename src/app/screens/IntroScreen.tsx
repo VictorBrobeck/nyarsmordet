@@ -9,7 +9,7 @@ import { loadProfile } from '../game/profile';
 import { SelfieEditor } from '../game/SelfieEditor';
 
 export function IntroScreen() {
-  const { t, snap, me, isHost, transport, session, act, busy } = useGame();
+  const { t, snap, me, role, isHost, transport, session, act, busy } = useGame();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   if (editing) return <SelfieEditor onDone={() => setEditing(false)} />;
@@ -18,9 +18,11 @@ export function IntroScreen() {
   const total = snap.players.length;
   const allReady = readyN === total;
   const advance = () => void act(() => transport.advance(session));
-  // Selfien från förra spelet går att återanvända om den togs med samma kännetecken (märket sitter i bilden).
+  // Selfien från förra spelet går att återanvända om den togs med samma kännetecken och karaktär (märket och
+  // frisyren sitter i bilden).
   const saved = loadProfile();
-  const savedSelfie = saved.selfie && saved.selfieSticker === me.sticker && !me.hasSelfie ? saved.selfie : null;
+  const sameLook = saved.selfieSticker === me.sticker && saved.selfieChar === (role?.charId ?? null);
+  const savedSelfie = saved.selfie && sameLook && !me.hasSelfie ? saved.selfie : null;
   const useSaved = savedSelfie
     ? {
         label: t.useSavedSelfie,

@@ -3,6 +3,7 @@
 //
 // Två sorter: `traits` är de 16 karaktärskännetecknen (ett per spelare); `extras` är valfri dekor i selfien
 // och får ALDRIG användas som någons kännetecken (generatorn och valideringen ser bara traits).
+import { HAIR_PLACEHOLDER_FILE, hairFile, isHairId } from './hair';
 import manifest from './stickers.manifest.json';
 
 export interface StickerInfo {
@@ -44,13 +45,14 @@ export function isTraitSticker(id: string): boolean {
   return TRAIT_STICKERS.some((s) => s.id === id);
 }
 
-/** URL som fungerar med relativ base (GitHub Pages, Capacitor). */
+/** URL under appens base. Frisyrlagret ("hair/<characterId>") har egna filer, se hair.ts. */
 export function stickerUrl(id: string): string {
+  if (isHairId(id)) return `${import.meta.env.BASE_URL}${hairFile(id)}`;
   return `${import.meta.env.BASE_URL}${byId.get(id)?.file ?? `stickers/${id}.png`}`;
 }
 
 export function stickerFallbackUrl(id: string): string | null {
-  const f = byId.get(id)?.fallback;
+  const f = isHairId(id) ? HAIR_PLACEHOLDER_FILE : byId.get(id)?.fallback;
   return f ? `${import.meta.env.BASE_URL}${f}` : null;
 }
 

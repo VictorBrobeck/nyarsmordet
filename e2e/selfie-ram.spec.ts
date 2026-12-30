@@ -34,12 +34,15 @@ async function startGame(page: Page): Promise<void> {
 
 /** Tar bort det som ligger och lägger märket via märkesraden (samma ankare som rollens eget kännetecken). */
 async function only(page: Page, label: RegExp): Promise<void> {
-  while ((await page.locator('.selfie-stage__sticker').count()) > 0) {
-    if (await page.getByRole('button', { name: 'Ta bort' }).isDisabled()) await page.locator('.selfie-stage__sticker').first().click({ force: true });
+  // Ta bort ligger under Justera i märkesraden (V1).
+  const adjust = page.getByRole('button', { name: 'Justera' });
+  if ((await adjust.getAttribute('aria-expanded')) !== 'true') await adjust.click();
+  while ((await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').count()) > 0) {
+    if (await page.getByRole('button', { name: 'Ta bort' }).isDisabled()) await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').first().click({ force: true });
     await page.getByRole('button', { name: 'Ta bort' }).click();
   }
   await page.getByRole('button', { name: label }).first().click();
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
 }
 
 test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
@@ -51,26 +54,44 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   await expect(page.getByText('Passa in ansiktet i ramen', { exact: true })).toBeVisible();
   await expect(page.locator('.face-frame')).toBeVisible();
   // Kännetecknet ligger redan i ramen innan bilden tas.
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Ta bilden' })).toBeEnabled();
   await page.waitForTimeout(800);
   await shot(page, '01-kameravy');
 
   // Autojusteringen (MediaPipe, lokalt) flyttar kännetecknet till ansiktet strax efter bilden.
-  const anchorStyle = await page.locator('.selfie-stage__sticker').getAttribute('style');
+  const anchorStyle = await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').getAttribute('style');
   await page.getByRole('button', { name: 'Ta bilden' }).click();
   await expect(page.locator('.face-frame')).toHaveCount(0);
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
-  await expect.poll(() => page.locator('.selfie-stage__sticker').getAttribute('style'), { timeout: 5_000 }).not.toBe(anchorStyle);
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
+  await expect.poll(() => page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').getAttribute('style'), { timeout: 5_000 }).not.toBe(anchorStyle);
   // Ansiktet hittades: NU-raden säger att märket sitter på ansiktet.
   await expect(page.getByText(/^Märket sitter på ansiktet/)).toBeVisible();
   await expect(page.getByText('Hittade inget ansikte – dra märket på plats', { exact: true })).toHaveCount(0);
   await page.waitForTimeout(400);
   await shot(page, '02b-autojusterad');
-  // Det riktiga fotot i stort format (karikatyren är borttagen, Victors testspel 1): hela bredden.
+  // Frisyrlagret (1c): ritas under kännetecknet (hatten vilar på frisyren) och klipps inte i överkanten.
+  const hair = page.locator('.selfie-stage__sticker--hair');
+  await expect(hair).toHaveCount(1);
+  await expect(hair).toHaveAttribute('data-key', /^hair\//);
+  const order = await page.locator('.selfie-stage__sticker').evaluateAll((els) => els.map((e) => e.classList.contains('selfie-stage__sticker--hair')));
+  expect(order[0]).toBe(true);
+  await shot(page, '05-frisyr-och-hog-hatt');
+  // Det riktiga fotot (V1): ca 400 px högt, och fotot, märkesraden med Justera, Ta om och Klar syns utan scroll
+  // i 390 × 844.
   await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
   const stage = await page.locator('.selfie-stage').boundingBox();
-  expect(stage?.width ?? 0).toBeGreaterThan(330);
+  expect(stage?.height ?? 0).toBeGreaterThan(380);
+  const vh = page.viewportSize()?.height ?? 0;
+  const tray = await page.locator('.tray').boundingBox();
+  const bar = await page.locator('.action-bar').boundingBox();
+  expect((stage?.y ?? -1)).toBeGreaterThanOrEqual(0);
+  expect((tray?.y ?? 0) + (tray?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+  expect((stage?.y ?? 0) + (stage?.height ?? 0)).toBeLessThanOrEqual(tray?.y ?? 0);
+  expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(vh + 1);
+  await expect(page.getByRole('button', { name: 'Ta om' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Hoppa över' })).toHaveCount(0);
+  await expect(page.locator('.selfie-tools')).toHaveCount(0);
   await expect(page.getByRole('radio', { name: 'Karikatyr' })).toHaveCount(0);
   await shot(page, '02a-efter-bilden');
 
@@ -94,11 +115,11 @@ test('ingen ansiktsigenkänning (modellen laddas inte): NU-raden ber spelaren dr
   await startGame(page);
   await page.getByRole('button', { name: 'Gör selfien' }).click();
   await expect(page.getByRole('button', { name: 'Ta bilden' })).toBeEnabled();
-  const anchorStyle = await page.locator('.selfie-stage__sticker').getAttribute('style');
+  const anchorStyle = await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').getAttribute('style');
   await page.getByRole('button', { name: 'Ta bilden' }).click();
   await expect(page.getByText('Hittade inget ansikte – dra märket på plats', { exact: true })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText(/^Märket sitter på ansiktet/)).toHaveCount(0);
   // Märket ligger kvar på ankaret i ramen.
-  expect(await page.locator('.selfie-stage__sticker').getAttribute('style')).toBe(anchorStyle);
+  expect(await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').getAttribute('style')).toBe(anchorStyle);
   await shot(page, '04-inget-ansikte');
 });

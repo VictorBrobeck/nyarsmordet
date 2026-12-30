@@ -9,10 +9,12 @@ export interface SavedProfile {
   /** Selfien som JPEG-data-URL, och kännetecknet den togs med (märket sitter i bilden). */
   selfie: string | null;
   selfieSticker: string | null;
+  /** Karaktären (och därmed frisyren, 1c) som selfien togs med. */
+  selfieChar: string | null;
 }
 
 const KEY = 'nm.profile';
-const EMPTY: SavedProfile = { name: '', sticker: null, selfie: null, selfieSticker: null };
+const EMPTY: SavedProfile = { name: '', sticker: null, selfie: null, selfieSticker: null, selfieChar: null };
 const STICKER_RE = /^[a-z0-9-]{1,40}$/;
 const SELFIE_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 
@@ -37,6 +39,7 @@ export function parseProfile(raw: string | null): SavedProfile {
       sticker: str(v.sticker, (s) => STICKER_RE.test(s)),
       selfie,
       selfieSticker: selfie ? str(v.selfieSticker, (s) => STICKER_RE.test(s)) : null,
+      selfieChar: selfie ? str(v.selfieChar, (s) => STICKER_RE.test(s)) : null,
     };
   } catch {
     return EMPTY;

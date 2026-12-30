@@ -88,6 +88,15 @@ export function centerCrop(w: number, h: number, aspect: number): { sx: number; 
   return { sx: (w - sw) / 2, sy: (h - sh) / 2, sw, sh };
 }
 
+/**
+ * Beskärning till stående `aspect` för selfien (V2): en högre källa (t.ex. 9:16 från mobilkameran) tappar bara
+ * nederkanten (sy = 0), så att hjässan och luften ovanför huvudet blir kvar; en bredare källa mittbeskärs i sidled.
+ */
+export function portraitCrop(w: number, h: number, aspect: number): { sx: number; sy: number; sw: number; sh: number } {
+  const sw = Math.min(w, h / aspect);
+  return { sx: (w - sw) / 2, sy: 0, sw, sh: sw * aspect };
+}
+
 /** Kvadratisk mittbeskärning av en bild med måtten w×h: källrektangeln. */
 export function centerSquare(w: number, h: number): { sx: number; sy: number; side: number } {
   const side = Math.min(w, h);

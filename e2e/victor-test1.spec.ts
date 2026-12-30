@@ -97,9 +97,9 @@ test('Victors testspel 1: lobby, rollkort, profil, selfie, röstning vid 0:00 oc
   await hp.getByRole('button', { name: 'Gör selfien' }).click();
   await expect(hp.getByRole('button', { name: 'Ta bilden' })).toBeEnabled();
   await hp.waitForTimeout(800);
-  const anchor = await hp.locator('.selfie-stage__sticker').getAttribute('style');
+  const anchor = await hp.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').getAttribute('style');
   await hp.getByRole('button', { name: 'Ta bilden' }).click();
-  await expect.poll(() => hp.locator('.selfie-stage__sticker').getAttribute('style'), { timeout: 10_000 }).not.toBe(anchor);
+  await expect.poll(() => hp.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').getAttribute('style'), { timeout: 10_000 }).not.toBe(anchor);
   await hp.waitForTimeout(400);
   await shot(hp, '06-selfie-auto-placerat-mark');
   await hp.getByRole('button', { name: 'Klar med selfien' }).click();

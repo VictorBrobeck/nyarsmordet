@@ -2,7 +2,7 @@
 // face-landmarks.ts). Rena funktioner: landmärken in, nytt läge ut (tests/face-fit.test.ts).
 // Kamerabild: flyttar märket mer än 25 % av ramens bredd, eller saknas ansiktet, ligger det kvar på ankaret.
 // Uppladdad bild (`unbounded`): ansiktet kan ligga var som helst, så märket följer landmärkena utan gräns.
-import { FACE_OVAL, fitTopInView, solveContent, stickerAnchors, toPlaced, type ContentBox, type ContentTarget } from './sticker-anchors';
+import { FACE_OVAL, fitTopInView, restOnCrown, solveContent, stickerAnchors, toPlaced, type ContentBox, type ContentTarget } from './sticker-anchors';
 import { SELFIE_ASPECT, type Placed } from './selfie-geometry';
 
 /** Normaliserade landmärken (0–1 av bildens bredd/höjd), samma spegelvända bild som förhandsvisningen. */
@@ -64,6 +64,8 @@ const MIN_LANDMARKS = 474;
 export interface FitOptions {
   /** Ingen gräns för flytten (uppladdad bild, där ansiktet inte ligger i ramen). */
   unbounded?: boolean;
+  /** Frisyrens hjässa i vybredder (hair-fit.ts crownOf): hattar vilar där i stället för på pannan. */
+  crown?: { x: number; y: number };
 }
 
 
@@ -124,6 +126,7 @@ export function fitToFace(current: Placed, lms: readonly Landmark[] | null, box:
       const f = at(LM.forehead);
       // Underkanten strax ovanför pannan; krymps om toppen annars hamnar ovanför bilden.
       t = { ...base, ref: 'bottom', tx: f.x, ty: f.y - 0.02 * faceW, width: 1.0 * faceW, rot };
+      if (opts.crown) t = restOnCrown(t, box, opts.crown);
       break;
     }
     case 'chin': {

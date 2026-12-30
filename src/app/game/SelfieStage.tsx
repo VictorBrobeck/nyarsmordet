@@ -2,6 +2,7 @@
 // Pekarna fångas på scenen så att det andra fingret får landa utanför märket. Scenen är stående 3:4; i
 // kameraläget ligger videon och huvudramen under märkena (`children`), annars det tagna fotot.
 import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { hairFirst, isHairId } from '../../theme/hair';
 import { stickerFallbackUrl, stickerUrl } from '../../theme/stickers';
 import { drag, pinch, replacePlaced, type Placed, type Point } from './selfie-geometry';
 
@@ -17,15 +18,15 @@ interface SelfieStageProps {
   placed: readonly Placed[];
   selected: string | null;
   fresh: string | null;
-  /** Märket som glider till sitt autojusterade läge (~250 ms). */
-  gliding?: string | null;
+  /** Märken som glider till sitt autojusterade läge (~250 ms). */
+  gliding?: readonly string[];
   onSelect: (key: string | null) => void;
   onChange: (next: Placed[]) => void;
 }
 
 const pointOf = (e: PointerEvent): Point => ({ x: e.clientX, y: e.clientY });
 
-export function SelfieStage({ photo, children, placed, selected, fresh, gliding = null, onSelect, onChange }: SelfieStageProps) {
+export function SelfieStage({ photo, children, placed, selected, fresh, gliding = [], onSelect, onChange }: SelfieStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
@@ -81,11 +82,12 @@ export function SelfieStage({ photo, children, placed, selected, fresh, gliding 
       onPointerCancel={up}
     >
       {photo ? <img className="selfie-stage__photo" src={photo} alt="" draggable={false} /> : children}
-      {placed.map((p) => (
+      {/* Lagerordning: foto → frisyr → kännetecken, så att hattar ligger ovanpå håret. */}
+      {hairFirst(placed).map((p) => (
         <img
           key={p.key}
           data-key={p.key}
-          className={`selfie-stage__sticker${p.key === selected ? ' is-selected' : ''}${p.key === fresh ? ' is-fresh' : ''}${p.key === gliding ? ' is-gliding' : ''}`}
+          className={`selfie-stage__sticker${isHairId(p.id) ? ' selfie-stage__sticker--hair' : ''}${p.key === selected ? ' is-selected' : ''}${p.key === fresh ? ' is-fresh' : ''}${gliding.includes(p.key) ? ' is-gliding' : ''}`}
           src={stickerUrl(p.id)}
           alt=""
           draggable={false}

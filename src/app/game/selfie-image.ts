@@ -2,8 +2,9 @@
 // färdiga bilden med märken som komprimerad JPEG (480 × 640 px, högst 120 000 tecken) för uppladdning.
 // Det riktiga fotot används rakt av (karikatyren är borttagen efter Victors testspel 1).
 import { SELFIE_MAX_CHARS } from '../../net/transport';
+import { hairFirst } from '../../theme/hair';
 import { stickerFallbackUrl, stickerUrl } from '../../theme/stickers';
-import { centerCrop, SELFIE_ASPECT, type Placed } from './selfie-geometry';
+import { portraitCrop, SELFIE_ASPECT, type Placed } from './selfie-geometry';
 
 /** Stort format: skarpt i profilen och gästgalleriet, men ryms fortfarande i SELFIE_MAX_CHARS. */
 export const SELFIE_W = 480;
@@ -40,10 +41,13 @@ async function loadSticker(id: string): Promise<HTMLImageElement> {
   }
 }
 
-/** Selfien spegelvänds som i förhandsvisningen, så att den ser ut som i en spegel. */
+/**
+ * Selfien spegelvänds som i förhandsvisningen, så att den ser ut som i en spegel. Stående källor beskärs från
+ * nederkanten (V2), så att hjässan och luften för frisyren inte kapas; kameravyn visar samma utsnitt.
+ */
 export function photoFromVideo(video: HTMLVideoElement): string {
   const { c, ctx } = canvas();
-  const { sx, sy, sw, sh } = centerCrop(video.videoWidth, video.videoHeight, SELFIE_ASPECT);
+  const { sx, sy, sw, sh } = portraitCrop(video.videoWidth, video.videoHeight, SELFIE_ASPECT);
   ctx.translate(SELFIE_W, 0);
   ctx.scale(-1, 1);
   ctx.drawImage(video, sx, sy, sw, sh, 0, 0, SELFIE_W, SELFIE_H);
@@ -55,7 +59,7 @@ export async function photoFromFile(file: File): Promise<string> {
   try {
     const img = await loadImage(url);
     const { c, ctx } = canvas();
-    const { sx, sy, sw, sh } = centerCrop(img.naturalWidth, img.naturalHeight, SELFIE_ASPECT);
+    const { sx, sy, sw, sh } = portraitCrop(img.naturalWidth, img.naturalHeight, SELFIE_ASPECT);
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, SELFIE_W, SELFIE_H);
     return c.toDataURL('image/jpeg', 0.9);
   } finally {
@@ -68,7 +72,8 @@ export async function composeSelfie(photo: string, placed: readonly Placed[]): P
   const { c, ctx } = canvas();
   ctx.drawImage(await loadImage(photo), 0, 0, SELFIE_W, SELFIE_H);
   // Samma koordinater som förhandsvisningen (andelar av bredd/höjd), så märket hamnar där det syntes.
-  for (const p of placed) {
+  // Lagerordning som på skärmen: foto → frisyr → kännetecken.
+  for (const p of hairFirst(placed)) {
     const img = await loadSticker(p.id);
     const w = p.w * SELFIE_W;
     ctx.save();

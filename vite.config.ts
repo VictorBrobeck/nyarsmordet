@@ -38,7 +38,7 @@ export default defineConfig(({ mode }) => ({
     contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_URL),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'icons/*.png', 'stickers/*.svg', 'stickers/*.png', 'stickers/extra/*.png'],
+      includeAssets: ['icon.svg', 'icons/*.png', 'stickers/*.svg', 'stickers/*.png', 'stickers/extra/*.png', 'hair/*.png', 'hair/*.svg'],
       manifest: {
         name: 'Nyårsmordet',
         short_name: 'Nyårsmordet',

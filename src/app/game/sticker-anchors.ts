@@ -5,8 +5,11 @@
 // andelar av H. Bredden är märkets SYNLIGA bredd (PNG:ns innehåll utan genomskinlig kant) i andelar av W.
 import { SELFIE_ASPECT, type Placed } from './selfie-geometry';
 
-/** Huvudramen: bredd 62 % av vyn, höjd 1,3 × bredden, mitten vid 46 % av vyns höjd. */
-export const FACE_OVAL = { widthPct: 0.62, heightRatio: 1.3, centerYPct: 0.46 } as const;
+/**
+ * Huvudramen: bredd 62 % av vyn, höjd 1,3 × bredden, mitten vid 52 % av vyns höjd (V2: luft ovanför huvudet
+ * för frisyren och hatten).
+ */
+export const FACE_OVAL = { widthPct: 0.62, heightRatio: 1.3, centerYPct: 0.52 } as const;
 
 /** Det synliga innehållet i en PNG, i andelar av bildens sida (märkena är kvadratiska). */
 export interface ContentBox {
@@ -112,6 +115,22 @@ export function fitTopInView(t: ContentTarget, box: ContentBox): { t: ContentTar
   return { t: target, r };
 }
 
+/** Hur djupt en hatt sjunker ner i frisyren, i andelar av hattens höjd (Hack: ca 8 %, utan glipa). */
+export const HAT_SINK = 0.08;
+
+/**
+ * Hatten på frisyrens hjässa (`crown`, vybredder): underkanten HAT_SINK av hattens höjd under hjässan. Ryms
+ * hatten inte i bilden sjunker den djupare ner i håret, högst till `floorTy` (underkanten utan frisyr), och
+ * krymps först därefter (fitTopInView).
+ */
+export function restOnCrown(t: ContentTarget, box: ContentBox, crown: { x: number; y: number }, floorTy = t.ty): ContentTarget {
+  const hatH = (t.width * (box.y1 - box.y0)) / Math.max(0.01, box.x1 - box.x0);
+  let target: ContentTarget = { ...t, ref: 'bottom', tx: crown.x, ty: crown.y + HAT_SINK * hatH };
+  const top = solveContent(target, box).bounds.y0;
+  if (top < TOP_MARGIN) target = { ...target, ty: Math.max(target.ty, Math.min(floorTy, target.ty + (TOP_MARGIN - top))) };
+  return target;
+}
+
 /** Ankaret (andelar av ovalens ruta) som mål i vyn. */
 function anchorTarget(a: Omit<StickerAnchor, 'fallback'>, aspect: number): ContentTarget {
   const W = FACE_OVAL.widthPct;
@@ -128,12 +147,14 @@ export function toPlaced(id: string, key: string, a: Pick<ContentTarget, 'rot' |
  * Lägger kännetecknet i huvudramen. `box` är PNG:ns synliga innehåll (utan den räknas hela bilden).
  * Returnerar null för märken utan ankare (extrana).
  */
-export function placeOnFace(id: string, key: string, box: ContentBox = FULL_BOX, aspect = SELFIE_ASPECT): Placed | null {
+export function placeOnFace(id: string, key: string, box: ContentBox = FULL_BOX, aspect = SELFIE_ASPECT, opts: { crown?: { x: number; y: number } } = {}): Placed | null {
   const anchor = stickerAnchors[id];
   if (!anchor) return null;
   let a: Omit<StickerAnchor, 'fallback'> = anchor;
-  // Hattar (underkant som referens) krymps hellre än klipps i överkanten.
-  let r = fitTopInView(anchorTarget(a, aspect), box).r;
+  // Hattar (underkant som referens) vilar på frisyrens hjässa och krymps hellre än klipps i överkanten.
+  const base = anchorTarget(a, aspect);
+  const solved = fitTopInView(anchor.ref === 'bottom' && opts.crown ? restOnCrown(base, box, opts.crown) : base, box);
+  let r = solved.r;
   const fits = r.bounds.x0 >= 0 && r.bounds.x1 <= 1 && r.bounds.y0 >= 0 && r.bounds.y1 <= aspect;
   if (!fits && anchor.fallback) {
     a = anchor.fallback;

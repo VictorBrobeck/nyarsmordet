@@ -72,25 +72,28 @@ async function openSelfie(page: Page): Promise<void> {
   await useFaceCamera(page);
   await startGame(page);
   await page.getByRole('button', { name: 'Gör selfien' }).click();
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
 }
 
 /** Märkets mitt i andelar av scenens bredd/höjd. */
 async function stickerCenter(page: Page): Promise<{ x: number; y: number }> {
   const stage = await page.locator('.selfie-stage').boundingBox();
-  const s = await page.locator('.selfie-stage__sticker').first().boundingBox();
+  const s = await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').first().boundingBox();
   if (!stage || !s) throw new Error('ingen scen');
   return { x: (s.x + s.width / 2 - stage.x) / stage.width, y: (s.y + s.height / 2 - stage.y) / stage.height };
 }
 
 /** Tar bort det som ligger och lägger märket via märkesraden. */
 async function only(page: Page, label: RegExp): Promise<void> {
-  while ((await page.locator('.selfie-stage__sticker').count()) > 0) {
-    if (await page.getByRole('button', { name: 'Ta bort' }).isDisabled()) await page.locator('.selfie-stage__sticker').first().click({ force: true });
+  // Ta bort ligger under Justera i märkesraden (V1).
+  const adjust = page.getByRole('button', { name: 'Justera' });
+  if ((await adjust.getAttribute('aria-expanded')) !== 'true') await adjust.click();
+  while ((await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').count()) > 0) {
+    if (await page.getByRole('button', { name: 'Ta bort' }).isDisabled()) await page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)').first().click({ force: true });
     await page.getByRole('button', { name: 'Ta bort' }).click();
   }
   await page.getByRole('button', { name: label }).first().click();
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
   await page.locator('.selfie-stage').scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
 }

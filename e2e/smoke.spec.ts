@@ -106,12 +106,12 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
 
   // Selfie, värden: låtsaskamera med ansikte, kännetecknet sitter redan i ramen, plus ett extra märke.
   await hp.getByRole('button', { name: 'Gör selfien' }).click();
-  await expect(hp.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(hp.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
   await expect(hp.getByRole('button', { name: 'Ta bilden' })).toBeEnabled();
   await shot(hp, '05-selfie-kamera');
   await hp.getByRole('button', { name: 'Ta bilden' }).click();
-  await hp.locator('.tray__group').last().locator('.tray__btn').first().click();
-  await expect(hp.locator('.selfie-stage__sticker')).toHaveCount(2);
+  await hp.locator('.tray__btn[data-group="extra"]').first().click();
+  await expect(hp.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(2);
   await shot(hp, '06-selfie-klistermarken');
   await hp.getByRole('button', { name: 'Klar med selfien' }).click();
   await expect(hp.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
@@ -127,8 +127,8 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   const chooser = g1.page.waitForEvent('filechooser');
   await g1.page.getByRole('button', { name: 'Välj en bild' }).click();
   await (await chooser).setFiles(FACE_FILE);
-  await g1.page.locator('.tray__group').nth(1).locator('.tray__btn').first().click();
-  await expect(g1.page.locator('.selfie-stage__sticker')).toHaveCount(2);
+  await g1.page.locator('.tray__btn[data-group="trait"]').first().click();
+  await expect(g1.page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(2);
   await shot(g1.page, '07-selfie-filval');
   await g1.page.getByRole('button', { name: 'Klar med selfien' }).click();
   for (const g of [g2, g3]) {

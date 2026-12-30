@@ -16,11 +16,11 @@ describe('huvudram och ankare', () => {
     for (const s of EXTRA_STICKERS) expect(placeOnFace(s.id, 'k')).toBeNull();
   });
 
-  it('ovalen: 62 % av bredden, höjd 1,3 W, mitt vid 46 % av höjden', () => {
+  it('ovalen: 62 % av bredden, höjd 1,3 W, mitt vid 52 % av höjden (V2)', () => {
     const o = faceOval();
     expect(o.rx * 2).toBeCloseTo(0.62);
     expect(o.ry * 2 * SELFIE_ASPECT).toBeCloseTo(0.62 * 1.3);
-    expect(o.cy).toBeCloseTo(0.46);
+    expect(o.cy).toBeCloseTo(0.52);
   });
 
   it('glasögon: innehållets mitt på ankaret och synlig bredd 0,90 W', () => {

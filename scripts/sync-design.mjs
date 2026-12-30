@@ -5,9 +5,12 @@
 //   design/stickers-png/<id>.png          -> public/stickers/<id>.png   (kännetecken, gäller)
 //   design/stickers/<id>.svg              -> public/stickers/<id>.svg   (reserv)
 //   design/stickers-png/extra/extra-*.png -> public/stickers/extra/     (extra-dekor, aldrig kännetecken)
+//   design/hair/<characterId>.png         -> public/hair/<characterId>.png (frisyrlagret, nedskalat till 512 px)
+//   design/hair/anchors.json              -> src/theme/hair.manifest.json (ankare per karaktärs-id; se hair.ts)
 //   + src/theme/stickers.manifest.json: { traits: [...], extras: [...] }. Id = filnamn, färg = --kt-<id> ur
 //     tokens.css, etikett/kategori/ankare/bredd ur tabellerna i design/stilguide.md. Inget är hårdkodat.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -145,8 +148,52 @@ for (const id of tokenColors.keys()) {
 }
 
 writeFileSync(join(themeDir, 'stickers.manifest.json'), JSON.stringify({ traits, extras }, null, 2) + '\n');
+
+// Frisyrer (1c): Vizors design/hair/<characterId>.png (1024 × 1024, ca 1 MB) skalas ned till HAIR_PX med sips
+// (macOS) eller ImageMagick. Finns inget verktyg kopieras bilden som den är, utom när en nyare nedskalad bild
+// redan ligger i public/hair/ (incheckad). Ankarna är normaliserade och gäller i alla storlekar.
+const HAIR_PX = 512;
+const hairDir = join(designDir, 'hair');
+const hairOut = join(root, 'public', 'hair');
+mkdirSync(hairOut, { recursive: true });
+const hairIds = list(hairDir, '.png').map((f) => basename(f, '.png'));
+const hairAnchorsPath = join(hairDir, 'anchors.json');
+const hairAnchors = existsSync(hairAnchorsPath) ? JSON.parse(readFileSync(hairAnchorsPath, 'utf8')) : {};
+const tryRun = (cmd, args) => spawnSync(cmd, args, { stdio: 'ignore' }).status === 0;
+function shrinkPng(src, dst) {
+  if (existsSync(dst) && statSync(dst).mtimeMs >= statSync(src).mtimeMs) return;
+  if (tryRun('sips', ['-Z', String(HAIR_PX), src, '--out', dst])) return;
+  if (tryRun('magick', [src, '-resize', `${HAIR_PX}x${HAIR_PX}`, '-strip', dst])) return;
+  if (tryRun('convert', [src, '-resize', `${HAIR_PX}x${HAIR_PX}`, '-strip', dst])) return;
+  warnings.push(`hair/${basename(src)}: inget verktyg för nedskalning (sips/ImageMagick), kopierad i full storlek`);
+  copyFileSync(src, dst);
+}
+for (const stale of readdirSync(hairOut).filter((f) => f.endsWith('.png') && !hairIds.includes(basename(f, '.png')))) {
+  rmSync(join(hairOut, stale));
+}
+const point = (v) => (v && Number.isFinite(v.x) && Number.isFinite(v.y) ? { x: v.x, y: v.y } : null);
+const hairManifest = {};
+for (const id of hairIds) {
+  shrinkPng(join(hairDir, `${id}.png`), join(hairOut, `${id}.png`));
+  const a = hairAnchors[id];
+  const forehead = point(a?.forehead);
+  const crown = point(a?.crown);
+  const ok = forehead && crown && Number.isFinite(a?.faceWidth) && a.faceWidth > 0;
+  if (!ok) warnings.push(`hair/${id}.png saknar giltiga ankare i design/hair/anchors.json (standardankare används)`);
+  hairManifest[id] = {
+    file: `hair/${id}.png`,
+    forehead: ok ? forehead : { x: 0.5, y: 0.42 },
+    crown: ok ? crown : { x: 0.5, y: 0.08 },
+    faceWidth: ok ? a.faceWidth : 0.45,
+    style: a?.style_sv && a?.style_en ? { sv: a.style_sv, en: a.style_en } : null,
+    color: a?.hairColor_sv && a?.hairColor_en ? { sv: a.hairColor_sv, en: a.hairColor_en } : null,
+  };
+}
+const hairMissing = Object.keys(hairAnchors).filter((id) => !hairIds.includes(id));
+if (hairMissing.length > 0) warnings.push(`design/hair/: ${hairMissing.length} frisyrer i anchors.json saknar PNG (platshållare används): ${hairMissing.join(', ')}`);
+writeFileSync(join(themeDir, 'hair.manifest.json'), JSON.stringify(hairManifest, null, 2) + '\n');
 console.log(
-  `sync:design: ${traits.length} kännetecken (${pngIds.length} PNG), ${extras.length} extra, ${tokenColors.size} signaturfärger, typsnitt kopierade.`,
+  `sync:design: ${traits.length} kännetecken (${pngIds.length} PNG), ${extras.length} extra, ${hairIds.length} frisyrer, ${tokenColors.size} signaturfärger, typsnitt kopierade.`,
 );
 for (const w of warnings) console.warn(`  varning: ${w}`);
 

@@ -1,15 +1,17 @@
-// Karaktärsselfien: kameran (getUserMedia) med en huvudram där rollens kännetecken redan sitter på plats,
-// eller filval med capture som reserv. Efter bilden: det riktiga fotot i stort format, kännetecknet glider till
+// Karaktärsselfien: kameran (getUserMedia) med en huvudram där rollens frisyr och kännetecken redan sitter på
+// plats, eller filval med capture som reserv. Lager: foto → frisyr → kännetecken (hattar vilar på frisyren). Efter bilden: det riktiga fotot i stort format, kännetecknet glider till
 // ansiktet (lokal igenkänning), sedan dra och nyp för finjustering och extra märken. Hittas inget ansikte ligger
 // märket kvar på ankaret i ramen och NU-raden ber spelaren dra det på plats.
 // Tryck: Gör selfien, Ta bilden, Klar.
 import { useEffect, useRef, useState } from 'react';
 import { propSticker } from '../../engine/world';
+import { hairAnchors, hairId, isHairId } from '../../theme/hair';
 import type { StickerInfo } from '../../theme/stickers';
 import { FaceFrame } from './FaceFrame';
 import { fitToFace, type Landmark } from './face-fit';
 import { detectFace, preloadFaceLandmarker } from './face-landmarks';
 import { GameShell } from './GameShell';
+import { crownOf, hairOnFace, hairOnOval } from './hair-fit';
 import { useGame } from './GameContext';
 import { saveProfile } from './profile';
 import { placeAtAnchor, replacePlaced, rotateBy, ROTATE_STEP, scaleBy, SCALE_STEP, type Placed } from './selfie-geometry';
@@ -28,9 +30,11 @@ interface SelfieEditorProps {
   onDone: () => void;
 }
 
-/** Kännetecken hamnar i huvudramen; extrana (utan ankare) på stilguidens ankarpunkt. */
-async function placeSticker(s: StickerInfo, key: string): Promise<Placed> {
-  return placeOnFace(s.id, key, await stickerBox(s.id)) ?? placeAtAnchor(s, key);
+type Crown = { x: number; y: number } | undefined;
+
+/** Kännetecken hamnar i huvudramen (hattar på frisyrens hjässa); extrana (utan ankare) på stilguidens ankarpunkt. */
+async function placeSticker(s: StickerInfo, key: string, crown: Crown): Promise<Placed> {
+  return placeOnFace(s.id, key, await stickerBox(s.id), undefined, { crown }) ?? placeAtAnchor(s, key);
 }
 
 export function SelfieEditor({ onDone }: SelfieEditorProps) {
@@ -40,7 +44,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [gliding, setGliding] = useState<string | null>(null);
+  const [gliding, setGliding] = useState<readonly string[]>([]);
   const [face, setFace] = useState<FaceState>('pending');
   // Landmärkena i fotot, för märken som läggs till ur brickan på en uppladdad bild.
   const landmarks = useRef<Landmark[] | null>(null);
@@ -53,21 +57,32 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const { videoRef, status } = useCamera(photo === null);
   const c = role ? idx.characters.get(role.charId) : undefined;
   const own = c ? propSticker(c) : undefined;
+  // Frisyren nycklas efter karaktärens id (Vizors hair/<characterId>.png); platshållare när bilden saknas.
+  const charId = c?.id;
+  const anchors = charId ? hairAnchors(charId) : undefined;
+  const hairAt = (lms: readonly Landmark[] | null, unbounded: boolean): Placed | null =>
+    charId && anchors ? (hairOnFace(charId, anchors, lms, undefined, { unbounded }) ?? hairOnOval(charId, anchors)) : null;
+  const crownFor = (hair: Placed | null | undefined): Crown => (hair && anchors ? crownOf(hair, anchors) : undefined);
 
-  // Kännetecknet ligger i ramen redan i kameravyn, så det aldrig behöver läggas på från början.
+  // Frisyren och kännetecknet ligger i ramen redan i kameravyn, så de aldrig behöver läggas på från början.
   useEffect(() => {
-    if (!own) return;
     let alive = true;
-    void stickerBox(own).then((box) => {
-      const p = placeOnFace(own, `${own}-own`, box);
-      if (!alive || !p) return;
-      setPlaced((list) => (list.some((x) => x.key === p.key) ? list : [p, ...list]));
-      setSelected((cur) => cur ?? p.key);
-    });
+    const hair = charId && anchors ? hairOnOval(charId, anchors) : null;
+    const add = (p: Placed) => setPlaced((list) => (list.some((x) => x.key === p.key) ? list : [p, ...list]));
+    if (hair) add(hair);
+    if (own) {
+      void stickerBox(own).then((box) => {
+        const p = placeOnFace(own, `${own}-own`, box, undefined, { crown: crownFor(hair) });
+        if (!alive || !p) return;
+        add(p);
+        setSelected((cur) => cur ?? p.key);
+      });
+    }
     return () => {
       alive = false;
     };
-  }, [own]);
+    // Placeras en gång per roll; hjälparna ovan beror bara på charId.
+  }, [own, charId]);
 
   // Ansiktsigenkänningen förladdas medan kameran startar (egen chunk, lazy).
   useEffect(() => {
@@ -75,11 +90,11 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   }, [photo]);
 
   const glide = (key: string) => {
-    setGliding(key);
-    window.setTimeout(() => setGliding(null), 300);
+    setGliding((keys) => [...keys, key]);
+    window.setTimeout(() => setGliding((keys) => keys.filter((k) => k !== key)), 300);
   };
 
-  /** Flyttar kännetecknet till läget `to` om det fortfarande ligger där det lades automatiskt (`from`). */
+  /** Flyttar märket till läget `to` om det fortfarande ligger där det lades automatiskt (`from`). */
   const moveOwn = (from: Placed | null, to: Placed | null) => {
     if (!to) return;
     let moved = false;
@@ -100,11 +115,14 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const autoFit = async (shot: string, startedAt: number, ticket: number) => {
     const [lms, box] = await Promise.all([detectFace(shot, startedAt, { search: fromFile.current }), own ? stickerBox(own) : Promise.resolve(undefined)]);
     const full = box ?? { x0: 0, y0: 0, x1: 1, y1: 1 };
-    const anchor = own ? placeOnFace(own, `${own}-own`, full) : null;
+    const hairHome = charId && anchors ? hairOnOval(charId, anchors) : null;
+    const hairFit = hairAt(lms, fromFile.current);
+    const anchor = own ? placeOnFace(own, `${own}-own`, full, undefined, { crown: crownFor(hairHome) }) : null;
     if (ticket !== shotTicket.current) return;
     landmarks.current = lms;
     setFace(lms ? 'found' : 'none');
-    if (anchor) moveOwn(anchor, fitToFace(anchor, lms, full, undefined, { unbounded: fromFile.current }) ?? anchor);
+    moveOwn(hairHome, hairFit);
+    if (anchor) moveOwn(anchor, fitToFace(anchor, lms, full, undefined, { unbounded: fromFile.current, crown: crownFor(hairFit) }) ?? anchor);
   };
 
   const takePhoto = (shot: string, file = false) => {
@@ -120,14 +138,24 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const pick = async (s: StickerInfo) => {
     counter.current += 1;
     const key = `${s.id}-${counter.current}`;
-    const atAnchor = await placeSticker(s, key);
+    const crown = crownFor(placed.find((p) => isHairId(p.id)));
+    const atAnchor = await placeSticker(s, key, crown);
     const lms = fromFile.current ? landmarks.current : null;
-    const p = lms ? (fitToFace(atAnchor, lms, (await stickerBox(s.id)) ?? { x0: 0, y0: 0, x1: 1, y1: 1 }, undefined, { unbounded: true }) ?? atAnchor) : atAnchor;
+    const p = lms ? (fitToFace(atAnchor, lms, (await stickerBox(s.id)) ?? { x0: 0, y0: 0, x1: 1, y1: 1 }, undefined, { unbounded: true, crown }) ?? atAnchor) : atAnchor;
     setPlaced((list) => [...list, p]);
     setSelected(p.key);
     setFresh(p.key);
     // Visa scenen med det nya märket; scroll-margin-top i CSS håller den under NU-raden.
     requestAnimationFrame(() => document.querySelector('.selfie-stage')?.scrollIntoView({ block: 'nearest' }));
+  };
+
+  /** Lägger tillbaka en borttagen frisyr: på ansiktet om det hittades, annars i ramen. */
+  const pickHair = () => {
+    const p = hairAt(landmarks.current, fromFile.current);
+    if (!p) return;
+    setPlaced((list) => [p, ...list.filter((x) => x.key !== p.key)]);
+    setSelected(p.key);
+    setFresh(p.key);
   };
 
   const editSelected = (fn: (p: Placed) => Placed) => {
@@ -164,7 +192,7 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
     const ok = await act(async () => {
       await transport.uploadSelfie(session, data);
       await transport.setReady(session, true);
-      saveProfile({ selfie: data, selfieSticker: me.sticker });
+      saveProfile({ selfie: data, selfieSticker: me.sticker, selfieChar: charId ?? null });
     });
     if (ok) onDone();
   };
@@ -185,9 +213,10 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
       now={now}
       title={t.selfieTitle}
       primary={primary}
+      // Hoppa över finns bara i kameravyn (V8), så att ett feltryck bredvid Ta om inte slänger bilden.
       secondary={[
         photo ? { label: t.retake, onClick: () => setPhoto(null) } : status !== 'failed' ? { label: t.choosePhoto, onClick: () => fileRef.current?.click() } : null,
-        { label: t.skipSelfie, onClick: () => void skip(), disabled: busy },
+        photo ? null : { label: t.skipSelfie, onClick: () => void skip(), disabled: busy },
       ]}
     >
       <input ref={fileRef} className="visually-hidden" type="file" accept="image/*" capture="user" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e.target.files?.[0])} />
@@ -200,16 +229,27 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
           {status !== 'live' ? <p className="selfie-stage__status">{status === 'failed' ? t.cameraFailed : t.cameraStarting}</p> : null}
         </SelfieStage>
         {photo ? (
-          <div className="selfie-tools" role="group" aria-label={t.selfieHint}>
-            <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => editSelected((p) => scaleBy(p, 1 / SCALE_STEP))}>{t.smaller}</button>
-            <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => editSelected((p) => scaleBy(p, SCALE_STEP))}>{t.bigger}</button>
-            <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateLeft} onClick={() => editSelected((p) => rotateBy(p, -ROTATE_STEP))}>↺</button>
-            <button type="button" className="nm-button-secondary" disabled={!selected} aria-label={t.rotateRight} onClick={() => editSelected((p) => rotateBy(p, ROTATE_STEP))}>↻</button>
-            <button type="button" className="nm-button-secondary" disabled={!selected} onClick={() => { setPlaced(placed.filter((p) => p.key !== selected)); setSelected(null); }}>{t.removeSticker}</button>
-          </div>
+          <StickerTray
+            t={t}
+            lang={lang}
+            own={own}
+            onPick={(s) => void pick(s)}
+            hair={charId && !placed.some((p) => isHairId(p.id)) ? hairId(charId) : null}
+            onPickHair={pickHair}
+            hasSelection={Boolean(selected && placed.some((p) => p.key === selected))}
+            adjust={{
+              smaller: () => editSelected((p) => scaleBy(p, 1 / SCALE_STEP)),
+              bigger: () => editSelected((p) => scaleBy(p, SCALE_STEP)),
+              rotateLeft: () => editSelected((p) => rotateBy(p, -ROTATE_STEP)),
+              rotateRight: () => editSelected((p) => rotateBy(p, ROTATE_STEP)),
+              remove: () => {
+                setPlaced(placed.filter((p) => p.key !== selected));
+                setSelected(null);
+              },
+            }}
+          />
         ) : null}
       </div>
-      {photo ? <StickerTray t={t} lang={lang} own={own} onPick={(s) => void pick(s)} /> : null}
     </GameShell>
   );
 }

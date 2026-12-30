@@ -68,10 +68,11 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
 
   // Selfie med Chromiums låtsaskamera: kännetecknet sitter redan i huvudramen; ta bilden och spara.
   await page.getByRole('button', { name: 'Gör selfien' }).click();
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
   await page.getByRole('button', { name: 'Ta bilden' }).click();
-  await expect(page.locator('.selfie-stage__sticker')).toHaveCount(1);
-  // Verktygen finns hela tiden (ingen layouthopp) och NU-raden täcker inte fotots överkant.
+  await expect(page.locator('.selfie-stage__sticker:not(.selfie-stage__sticker--hair)')).toHaveCount(1);
+  // Justera fäller upp verktygen (V1) och NU-raden täcker inte fotots överkant.
+  await page.getByRole('button', { name: 'Justera' }).click();
   await expect(page.getByRole('button', { name: 'Mindre' })).toBeEnabled();
   const stageBox = await page.locator('.selfie-stage').boundingBox();
   const nowBox = await page.locator('.now-row').boundingBox();

@@ -715,7 +715,10 @@ button:disabled {
 }
 
 .selfie-stage--photo {
-  width: min(100%, 52dvh);
+  /* V1 (390 × 844): fotot ca 400–430 px högt (3:4), så att NU-raden, fotot, märkesraden och foten ryms utan
+     scroll. 440 px = allt utom fotot (toppmarginal, NU-rad, fasrad, rubrik, märkesrad, fot och mellanrum). */
+  width: min(100%, 324px, calc((100dvh - 440px) * 0.75));
+  min-width: 210px;
   margin-inline: auto;
 }
 
@@ -744,6 +747,8 @@ button:disabled {
 /* Förhandsvisningen speglas som en spegel; den sparade bilden speglas likadant. */
 .selfie-stage__video {
   transform: scaleX(-1);
+  /* Samma utsnitt som den tagna bilden: en stående källa tappar nederkanten, inte hjässan (V2). */
+  object-position: 50% 0;
 }
 
 .selfie-stage__status {
@@ -792,71 +797,38 @@ button:disabled {
   }
 }
 
-/* Efter bilden: det riktiga fotot i stort format över hela bredden (Victors testspel 1), verktygen i en rad
-   under. Märket justeras främst med fingrarna (dra, nyp); knapparna är för den som inte vill nypa. */
+/* Efter bilden (V1): fotot centrerat, under det en horisontell märkesrad på 64 px direkt ovanför foten med
+   Justera sist. Märket justeras främst med fingrarna (dra, nyp); Justera är för den som inte vill nypa. */
 .selfie-edit {
   display: grid;
-  gap: var(--nm-gap);
-}
-
-.selfie-edit .selfie-stage--photo {
-  margin-inline: 0;
-}
-
-.selfie-tools {
-  display: grid;
-  grid-template-columns: 1fr 1fr 0.6fr 0.6fr 1fr;
   gap: 8px;
 }
 
-/* Verktygen: fast höjd så att inget hoppar. */
-.selfie-tools > button {
-  height: var(--nm-tap);
-  padding: 0 4px;
-  cursor: pointer;
-}
-
-.selfie-tools > button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
 .tray {
+  position: relative;
   display: grid;
-  gap: var(--nm-gap);
-}
-
-.tray__group {
-  display: grid;
-  gap: 6px;
-}
-
-.tray__label {
-  font-size: var(--nm-size-small);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--nm-text-muted);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  height: 64px;
 }
 
 .tray__row {
   display: flex;
   gap: 8px;
   align-items: center;
-}
-
-.tray__row--scroll {
+  height: 64px;
   overflow-x: auto;
-  padding-bottom: 4px;
   scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
 
 .tray__btn {
   display: grid;
   flex: none;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border: 0;
   border-radius: var(--nm-radius-button);
@@ -865,17 +837,49 @@ button:disabled {
   scroll-snap-align: start;
 }
 
+/* Det egna kännetecknet och frisyren först, med en tunn elfenbenskant (inte guld: guld är för valt läge). */
+.tray__btn--own,
+.tray__btn--hair {
+  box-shadow: inset 0 0 0 2px var(--nm-text-muted);
+}
+
 .tray__btn:active {
   background: var(--nm-accent);
 }
 
-.tray__group--own .tray__btn {
-  width: 72px;
-  height: 72px;
+.tray__adjust {
+  height: 56px;
+  padding: 0 14px;
+  cursor: pointer;
 }
 
-.tray__own-name {
-  font-weight: 600;
+.tray__adjust[aria-expanded='true'] {
+  background: var(--nm-accent);
+  color: var(--nm-on-accent);
+}
+
+/* Justera fäller upp verktygen över fotots nederkant, så att inget under flyttas. */
+.tray__tools {
+  position: absolute;
+  inset: auto 0 calc(100% + 8px);
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.6fr 0.6fr 1fr;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--nm-radius-card);
+  background: rgb(16 14 12 / 0.92);
+}
+
+.tray__tools > button {
+  height: var(--nm-tap);
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.tray__tools > button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
 
 /* ---------- Tidslinje ---------- */
