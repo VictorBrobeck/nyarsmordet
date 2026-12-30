@@ -1,1 +1,402 @@
-{}
+{
+  "aviatrix-agnes": {
+    "file": "hair/aviatrix-agnes.png",
+    "forehead": {
+      "x": 0.5635,
+      "y": 0.4297
+    },
+    "crown": {
+      "x": 0.3882,
+      "y": 0.1289
+    },
+    "faceWidth": 0.3584,
+    "style": {
+      "sv": "Vindrufsat kort hår med flygarglasögon uppskjuta",
+      "en": "Windswept short hair with goggles pushed up"
+    },
+    "color": {
+      "sv": "askblont",
+      "en": "ash blonde"
+    }
+  },
+  "baron-fredrik": {
+    "file": "hair/baron-fredrik.png",
+    "forehead": {
+      "x": 0.5068,
+      "y": 0.4473
+    },
+    "crown": {
+      "x": 0.4927,
+      "y": 0.0967
+    },
+    "faceWidth": 0.6045,
+    "style": {
+      "sv": "Bakåtslickat med brillantin, sidbena",
+      "en": "Slicked-back brilliantined hair, side part"
+    },
+    "color": {
+      "sv": "svart",
+      "en": "black"
+    }
+  },
+  "bertil-strand": {
+    "file": "hair/bertil-strand.png",
+    "forehead": {
+      "x": 0.5,
+      "y": 0.4336
+    },
+    "crown": {
+      "x": 0.498,
+      "y": 0.1133
+    },
+    "faceWidth": 0.6182,
+    "style": {
+      "sv": "Strikt mittbena, slätt",
+      "en": "Severe centre part, sleek"
+    },
+    "color": {
+      "sv": "grått",
+      "en": "grey"
+    }
+  },
+  "chef-pierre": {
+    "file": "hair/chef-pierre.png",
+    "forehead": {
+      "x": 0.5029,
+      "y": 0.3203
+    },
+    "crown": {
+      "x": 0.4854,
+      "y": 0.0498
+    },
+    "faceWidth": 0.3926,
+    "style": {
+      "sv": "Lockigt hår med stora polisonger",
+      "en": "Curly hair with big sideburns"
+    },
+    "color": {
+      "sv": "kastanj",
+      "en": "chestnut"
+    }
+  },
+  "countess-viveka": {
+    "file": "hair/countess-viveka.png",
+    "forehead": {
+      "x": 0.498,
+      "y": 0.3965
+    },
+    "crown": {
+      "x": 0.498,
+      "y": 0.0488
+    },
+    "faceWidth": 0.3564,
+    "style": {
+      "sv": "Uppsatt knut med diamantnål och guldfjäder",
+      "en": "Updo bun with diamond pin and gold feather"
+    },
+    "color": {
+      "sv": "platinablont",
+      "en": "platinum blonde"
+    }
+  },
+  "desiree-dahl": {
+    "file": "hair/desiree-dahl.png",
+    "forehead": {
+      "x": 0.5254,
+      "y": 0.4932
+    },
+    "crown": {
+      "x": 0.4839,
+      "y": 0.0498
+    },
+    "faceWidth": 0.3037,
+    "style": {
+      "sv": "Stora operalockar med röd ros",
+      "en": "Big opera curls with red rose"
+    },
+    "color": {
+      "sv": "kopparrött",
+      "en": "copper red"
+    }
+  },
+  "doctor-elsa": {
+    "file": "hair/doctor-elsa.png",
+    "forehead": {
+      "x": 0.5088,
+      "y": 0.4277
+    },
+    "crown": {
+      "x": 0.4702,
+      "y": 0.1348
+    },
+    "faceWidth": 0.4727,
+    "style": {
+      "sv": "Kort vågigt hår med hårspänne",
+      "en": "Short wavy hair with hair clip"
+    },
+    "color": {
+      "sv": "svart",
+      "en": "black"
+    }
+  },
+  "great-mysto": {
+    "file": "hair/great-mysto.png",
+    "forehead": {
+      "x": 0.5049,
+      "y": 0.4648
+    },
+    "crown": {
+      "x": 0.4868,
+      "y": 0.084
+    },
+    "faceWidth": 0.6035,
+    "style": {
+      "sv": "Bakåtslickat med änkepuckel",
+      "en": "Slicked-back with widow's peak"
+    },
+    "color": {
+      "sv": "svart",
+      "en": "black"
+    }
+  },
+  "harald-stahlberg": {
+    "file": "hair/harald-stahlberg.png",
+    "forehead": {
+      "x": 0.501,
+      "y": 0.3457
+    },
+    "crown": {
+      "x": 0.4844,
+      "y": 0.1025
+    },
+    "faceWidth": 0.5811,
+    "style": {
+      "sv": "Flint med hårslinga (comb-over)",
+      "en": "Bald crown with comb-over"
+    },
+    "color": {
+      "sv": "mörkbrun",
+      "en": "dark brown"
+    }
+  },
+  "kiki-rosen": {
+    "file": "hair/kiki-rosen.png",
+    "forehead": {
+      "x": 0.5117,
+      "y": 0.4141
+    },
+    "crown": {
+      "x": 0.4639,
+      "y": 0.0498
+    },
+    "faceWidth": 0.3555,
+    "style": {
+      "sv": "Flätkrona med rosa rosett",
+      "en": "Braided crown with pink bow"
+    },
+    "color": {
+      "sv": "jordgubbsblont",
+      "en": "strawberry blonde"
+    }
+  },
+  "lilly-bergh": {
+    "file": "hair/lilly-bergh.png",
+    "forehead": {
+      "x": 0.5508,
+      "y": 0.4863
+    },
+    "crown": {
+      "x": 0.4839,
+      "y": 0.083
+    },
+    "faceWidth": 0.4883,
+    "style": {
+      "sv": "Rak page med lugg och hårspänne",
+      "en": "Straight bob with bangs and hair clip"
+    },
+    "color": {
+      "sv": "blont",
+      "en": "blonde"
+    }
+  },
+  "madame-zelda": {
+    "file": "hair/madame-zelda.png",
+    "forehead": {
+      "x": 0.5273,
+      "y": 0.2324
+    },
+    "crown": {
+      "x": 0.4814,
+      "y": 0.0488
+    },
+    "faceWidth": 0.25,
+    "style": {
+      "sv": "Långa svallande lockar med sjalettband och guldmynt",
+      "en": "Long flowing curls with scarf band and gold coin"
+    },
+    "color": {
+      "sv": "svart",
+      "en": "black"
+    }
+  },
+  "major-gustaf": {
+    "file": "hair/major-gustaf.png",
+    "forehead": {
+      "x": 0.5068,
+      "y": 0.4092
+    },
+    "crown": {
+      "x": 0.498,
+      "y": 0.0791
+    },
+    "faceWidth": 0.4014,
+    "style": {
+      "sv": "Permanentade tantlockar",
+      "en": "Old-lady perm curls"
+    },
+    "color": {
+      "sv": "grått",
+      "en": "grey"
+    }
+  },
+  "professor-ivar": {
+    "file": "hair/professor-ivar.png",
+    "forehead": {
+      "x": 0.5,
+      "y": 0.4141
+    },
+    "crown": {
+      "x": 0.4062,
+      "y": 0.1143
+    },
+    "faceWidth": 0.3623,
+    "style": {
+      "sv": "Vild, spretig kalufs",
+      "en": "Wild, tousled mop"
+    },
+    "color": {
+      "sv": "vitt",
+      "en": "white"
+    }
+  },
+  "signe-ek": {
+    "file": "hair/signe-ek.png",
+    "forehead": {
+      "x": 0.5146,
+      "y": 0.3574
+    },
+    "crown": {
+      "x": 0.5142,
+      "y": 0.0508
+    },
+    "faceWidth": 0.4639,
+    "style": {
+      "sv": "Stram låg knut i nacken",
+      "en": "Tight low bun at the nape"
+    },
+    "color": {
+      "sv": "mörkbrun",
+      "en": "dark brown"
+    }
+  },
+  "sigrid-bloom": {
+    "file": "hair/sigrid-bloom.png",
+    "forehead": {
+      "x": 0.5049,
+      "y": 0.3281
+    },
+    "crown": {
+      "x": 0.4878,
+      "y": 0.0498
+    },
+    "faceWidth": 0.4697,
+    "style": {
+      "sv": "Pagefrisyr med sidbena och spänne",
+      "en": "Pageboy with side part and clip"
+    },
+    "color": {
+      "sv": "svart",
+      "en": "black"
+    }
+  },
+  "sunny-sune": {
+    "file": "hair/sunny-sune.png",
+    "forehead": {
+      "x": 0.5078,
+      "y": 0.4932
+    },
+    "crown": {
+      "x": 0.4971,
+      "y": 0.085
+    },
+    "faceWidth": 0.5146,
+    "style": {
+      "sv": "Stor, glad kalufs",
+      "en": "Big, cheerful quiff"
+    },
+    "color": {
+      "sv": "blont",
+      "en": "blonde"
+    }
+  },
+  "teddy-wallin": {
+    "file": "hair/teddy-wallin.png",
+    "forehead": {
+      "x": 0.502,
+      "y": 0.5049
+    },
+    "crown": {
+      "x": 0.4629,
+      "y": 0.0781
+    },
+    "faceWidth": 0.585,
+    "style": {
+      "sv": "Bakåtsvept, blankt jazzhår",
+      "en": "Swept-back glossy jazz hair"
+    },
+    "color": {
+      "sv": "mörkbrun",
+      "en": "dark brown"
+    }
+  },
+  "uncle-oskar": {
+    "file": "hair/uncle-oskar.png",
+    "forehead": {
+      "x": 0.5039,
+      "y": 0.4961
+    },
+    "crown": {
+      "x": 0.4268,
+      "y": 0.1309
+    },
+    "faceWidth": 0.3262,
+    "style": {
+      "sv": "Rufsig, spretig kalufs med sned bena och spänne",
+      "en": "Messy, tousled hair with crooked part and clip"
+    },
+    "color": {
+      "sv": "grått",
+      "en": "grey"
+    }
+  },
+  "vera-lind": {
+    "file": "hair/vera-lind.png",
+    "forehead": {
+      "x": 0.4756,
+      "y": 0.3145
+    },
+    "crown": {
+      "x": 0.4731,
+      "y": 0.0947
+    },
+    "faceWidth": 0.3184,
+    "style": {
+      "sv": "Djupa marcelvågor med hårspänne",
+      "en": "Deep marcel waves with hair clip"
+    },
+    "color": {
+      "sv": "rött",
+      "en": "red"
+    }
+  }
+}
