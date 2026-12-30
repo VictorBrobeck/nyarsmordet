@@ -86,7 +86,12 @@ export function VoteScreen() {
     <GameShell now={now} title={title} primary={primary} secondary={secondary}>
       <p className="muted">{t.votedCount(vote?.voted ?? 0, eligible)}</p>
       {mine && !closed ? <p className="nm-card strong">{t.voteIn}</p> : null}
-      {closed ? <p className="nm-card strong" role="status">{mine ? t.voteClosedCounted : t.voteClosedMissed}</p> : null}
+      {closed ? (
+        <p className="nm-card strong" role="status">
+          {mine ? t.voteClosedCounted : t.voteClosedMissed}
+          <span className="muted vote-soon">{t.resultSoon}</span>
+        </p>
+      ) : null}
       {kind === 'convict-only' ? <p className="muted">{t.lastRoundNote}</p> : null}
       {actions.includes('convict') ? <p className="muted">{t.convictNeeds(needed)}</p> : null}
 

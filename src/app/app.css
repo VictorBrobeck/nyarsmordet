@@ -86,9 +86,9 @@ select {
   gap: 2px;
   min-width: 0;
   max-width: 100%;
-  /* Långa ord ("Djävulsglasögon") får inte trycka ut sidan i sidled. */
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* Långa ord ("Djävulsglasögon") får inte trycka ut sidan i sidled, men bryts bara där det måste (V7). */
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 .attribute-grid__label {
@@ -287,6 +287,17 @@ select {
 /* Den fasta foten får inte täcka det som scrollas fram (fokus, scrollIntoView). */
 :root:has(.action-bar) {
   scroll-padding-bottom: 80px;
+}
+
+/* V4: den fasta NU-raden (höjden mäts i GameShell som --nm-top-h) får inte täcka det som scrollas fram. */
+:root:has(.screen__top) {
+  scroll-padding-top: calc(var(--nm-top-h, 113px) + 8px);
+}
+
+.screen__body > *,
+.attribute-grid__item,
+.timeline__item {
+  scroll-margin-top: calc(var(--nm-top-h, 113px) + 8px);
 }
 
 :root:has(.action-bar__row) {
@@ -618,6 +629,8 @@ button:disabled {
   display: grid;
   gap: var(--nm-gap);
   padding: var(--nm-margin);
+  /* V5: sista raden får inte hamna under Stäng-raden (72 px) i startläget. */
+  padding-bottom: calc(var(--nm-margin) + 72px);
 }
 
 .sheet__bar {
@@ -703,7 +716,7 @@ button:disabled {
   user-select: none;
   -webkit-user-select: none;
   /* Den fasta NU-raden får inte täcka fotots överkant när scenen scrollas fram. */
-  scroll-margin-top: 104px;
+  scroll-margin-top: calc(var(--nm-top-h, 113px) + 8px);
   overscroll-behavior: contain;
 }
 
@@ -923,8 +936,9 @@ button:disabled {
 .timeline__item {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 8px 12px;
-  padding: 12px;
+  gap: 6px 12px;
+  /* V3: kompakta kort, så att fler rader syns utan scroll. */
+  padding: 8px;
   border-radius: var(--nm-radius-card);
   background: var(--nm-surface);
 }
@@ -979,6 +993,7 @@ button:disabled {
 
 .timeline-view__note {
   margin: 0;
+  flex: 1 1 auto;
 }
 
 .timeline-view__toggle {
@@ -992,12 +1007,23 @@ button:disabled {
   color: var(--nm-on-accent);
 }
 
-.filter,
 .window-editor__row {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 8px 12px;
   align-items: center;
+}
+
+/* V3: Rum och Tid på samma rad. */
+.filter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.filter__select {
+  min-width: 0;
 }
 
 .filter__label {
@@ -1055,6 +1081,23 @@ select.field {
 
 .result-banner {
   font-weight: 700;
+}
+
+/* V10: röstningen vid 0:00. */
+.vote-soon {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* V3: "Lika röster. Ingen ny häktas." som en rad på 32 px ovanför tidslinjen. */
+.result-banner--line {
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--nm-radius-button);
+  background: var(--nm-surface);
+  line-height: 24px;
 }
 
 /* ---------- Häktning ---------- */
@@ -1253,7 +1296,7 @@ select.field {
 }
 
 .reveal-target {
-  scroll-margin-top: 104px;
+  scroll-margin-top: calc(var(--nm-top-h, 113px) + 8px);
 }
 
 /* Paus (B22): klockorna står still. */

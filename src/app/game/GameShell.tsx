@@ -42,6 +42,7 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
   const extra = secondary.filter((a): a is Action => a !== null);
   const hasBar = Boolean(primary || extra.length > 0 || barNote);
   const barRef = useRef<HTMLElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
 
   // Fotens höjd som --nm-action-bar-h, så att listor kan lämna plats för den (sista raden under foten).
   useEffect(() => {
@@ -56,9 +57,22 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
     };
   }, [hasBar]);
 
+  // NU-radens höjd som --nm-top-h (V4): scroll-margin-top och scroll-padding-top håller det som scrollas fram under den.
+  useEffect(() => {
+    const top = topRef.current;
+    const root = document.documentElement;
+    if (!top || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => root.style.setProperty('--nm-top-h', `${Math.ceil(top.getBoundingClientRect().height)}px`));
+    ro.observe(top);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--nm-top-h');
+    };
+  }, []);
+
   return (
     <div className="screen">
-      <div className="screen__top">
+      <div ref={topRef} className="screen__top">
         <NowRow label={t.nowLabel} text={notice ?? (paused ? t.paused : now)} isError={Boolean(notice)} />
         <button type="button" className="nm-button-secondary profile-button" onClick={() => setProfileOpen(true)}>
           {t.myRole}

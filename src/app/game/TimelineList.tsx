@@ -17,9 +17,11 @@ interface TimelineListProps {
   /** Rad-id som var falska (bara i avslöjandet). */
   falseIds?: ReadonlySet<string>;
   emptyText: string;
+  /** Listans tillgängliga namn, t.ex. "Senaste raden från varje spelare". */
+  label?: string;
 }
 
-export function TimelineList({ entries, full = entries, canMove, falseIds, emptyText }: TimelineListProps) {
+export function TimelineList({ entries, full = entries, canMove, falseIds, emptyText, label }: TimelineListProps) {
   const { t, lang, idx, snap, selfies, transport, session, act, busy } = useGame();
   const moveTo = (id: string, delta: -1 | 1) => moveWithinOverlap(full, entries, id, delta);
   const move = (order: string[] | null) => {
@@ -28,7 +30,8 @@ export function TimelineList({ entries, full = entries, canMove, falseIds, empty
 
   if (entries.length === 0) return <p className="nm-card muted">{emptyText}</p>;
   return (
-    <ol className="timeline list-above-bar">
+    // V6: ingen list-above-bar här; .timeline lämnar själv plats för foten (--nm-action-bar-h).
+    <ol className="timeline" aria-label={label}>
       {entries.map((e) => {
         const p = playerById(snap.players, e.playerId);
         const detained = snap.game.detainedId === e.playerId && snap.game.phase !== 'reveal';

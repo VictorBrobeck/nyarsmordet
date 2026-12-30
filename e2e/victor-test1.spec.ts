@@ -126,8 +126,8 @@ test('Victors testspel 1: lobby, rollkort, profil, selfie, röstning vid 0:00 oc
   await expect(hp.getByText('2 av 4 har röstat', { exact: true })).toBeVisible();
   server.holdVoteClose = true;
   skew += 61_000;
-  await expect(linn.page.getByText('Röstningen är stängd. Din röst räknas.', { exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(hack.page.getByText('Röstningen är stängd. Du hann inte rösta den här gången.', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(linn.page.getByText(/^Röstningen är stängd\. Din röst räknas\.\s*Resultatet visas strax\.$/)).toBeVisible({ timeout: 20_000 });
+  await expect(hack.page.getByText(/^Röstningen är stängd\. Du hann inte rösta den här gången\.\s*Resultatet visas strax\.$/)).toBeVisible({ timeout: 20_000 });
   await expect(hack.page.getByRole('button', { name: 'Rösta', exact: true })).toHaveCount(0);
   await shot(linn.page, '05-rostning-0-00');
   await shot(hack.page, '05b-rostning-0-00-missad');

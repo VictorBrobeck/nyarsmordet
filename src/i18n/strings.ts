@@ -239,6 +239,7 @@ const sv = {
   nowVoteClosed: 'Tiden är ute. Rösterna räknas.',
   voteClosedCounted: 'Röstningen är stängd. Din röst räknas.',
   voteClosedMissed: 'Röstningen är stängd. Du hann inte rösta den här gången.',
+  resultSoon: 'Resultatet visas strax.',
   nowVoteDetained: 'Du sitter häktad och röstar inte.',
   hostCloseVote: 'Stäng röstningen',
 
@@ -523,6 +524,7 @@ const en: Strings = {
   nowVoteClosed: 'Time is up. The votes are being counted.',
   voteClosedCounted: 'The vote is closed. Your vote counts.',
   voteClosedMissed: 'The vote is closed. You did not vote this time.',
+  resultSoon: 'The result will be shown shortly.',
   nowVoteDetained: 'You are detained and do not vote.',
   hostCloseVote: 'Close the vote',
 

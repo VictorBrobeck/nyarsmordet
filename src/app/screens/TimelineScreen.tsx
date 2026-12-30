@@ -51,8 +51,7 @@ export function TimelineScreen() {
 
   return (
     <GameShell now={now} title={t.timelineTitle} primary={primary} secondary={secondary}>
-      {game.phase === 'play' && game.round > 1 ? <ResultBanner /> : null}
-      <p className="muted">{t.linesCount(placed, activePlayers.length)}</p>
+      {game.phase === 'play' && game.round > 1 ? <ResultBanner compact /> : null}
 
       {canAdd && role ? (
         <section className="nm-card" aria-label={t.chooseLine}>
@@ -69,15 +68,16 @@ export function TimelineScreen() {
       ) : null}
 
       <TimelineFilter value={filter} onChange={setFilter} />
+      {/* V3: räknaren och växlingsknappen på en rad; vad som visas står i knappen och i listans etikett. */}
       <div className="timeline-view">
-        <p className="muted timeline-view__note">{showAll ? t.timelineAllNote(sorted.length) : t.timelineLatestNote}</p>
+        <p className="muted timeline-view__note">{t.linesCount(placed, activePlayers.length)}</p>
         {hidden > 0 || showAll ? (
           <button type="button" className="nm-button-secondary timeline-view__toggle" aria-pressed={showAll} onClick={() => setShowAll((v) => !v)}>
             {showAll ? t.timelineShowLatest : t.timelineShowAll(sorted.length)}
           </button>
         ) : null}
       </div>
-      <TimelineList entries={filtered} full={sorted} canMove={!filterOn} emptyText={filterOn ? t.emptyFilter : t.emptyTimeline} />
+      <TimelineList label={showAll ? t.timelineAllNote(sorted.length) : t.timelineLatestNote} entries={filtered} full={sorted} canMove={!filterOn} emptyText={filterOn ? t.emptyFilter : t.emptyTimeline} />
       <WindowEditor />
     </GameShell>
   );
