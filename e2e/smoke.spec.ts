@@ -179,6 +179,13 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   await shot(hp, '10-tidslinje');
   await g2.page.locator('.timeline').scrollIntoViewIfNeeded();
   await shot(g2.page, '10-tidslinje-en');
+  // Vizor 79079df punkt 6: sista raden ryms ovanför foten (Undo) när listans slut scrollas fram.
+  await g2.page.locator('.timeline').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await g2.page.waitForTimeout(250);
+  const lastRow = await g2.page.locator('.timeline__item').last().boundingBox();
+  const bar = await g2.page.locator('.action-bar').boundingBox();
+  expect(lastRow && bar ? lastRow.y + lastRow.height : 9999).toBeLessThanOrEqual(bar?.y ?? 0);
+  await g2.page.screenshot({ path: 'test-results/fix-vizor/06-tidslinje-sista-raden.png', scale: 'css' });
 
   // Filter på rum (bara den egna vyn): välj rummet i den första raden.
   const roomFilter = g1.page.locator('.filter select').first();
