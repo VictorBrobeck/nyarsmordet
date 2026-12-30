@@ -4,22 +4,19 @@ Genererad av `npm run simulate` (40 fall × 5 genomspelningar per spelarantal oc
 
 ## Rekommendation
 
-**Standard maxRounds = 7.** Värden kan ändra det i lobbyn; sista omgången kräver dom.
+**Standard maxRounds = 5** (5–16 spelare), **7 vid exakt 4 spelare.** Värden kan ändra det när spelet skapas; sista omgången kräver dom.
 
-- Simuleringen behöver upp till 11 omgångar för att gruppens vinstchans ska plana ut (95 % av bästa) i standardvärlden.
+- Varje spelare har 5 iakttagelser (7 vid 4 spelare) och lägger en per omgång, så fler omgångar än rader betyder att raderna tar slut.
+- Simuleringen behöver upp till 6 omgångar för att gruppens vinstchans ska plana ut (95 % av bästa) vid 5–16 spelare, och 9 vid 4 spelare.
 - Med cirka 5 minuter per omgång (lägg rad 1, diskutera 3, rösta 1) ryms 7 omgångar i målet på 35 minuter.
-- Rekommendationen är det mindre av dessa två, men minst 4. Det gör inget om spelet drar över när spänningen är hög; nedräkningarna stannar på 0:00 och låser inget.
+- Rekommendationen är det minsta av de tre, men minst 4. Det gör inget om spelet drar över när spänningen är hög.
 
 ## Per svårighetsnivå (Silvervik)
 
-| Nivå | Behövs för att plana ut | Förslag maxRounds | Vinst vid standard, 4 / 8 / 12 / 16 spelare |
+| Nivå | Behövs för att plana ut (5–16 spelare) | Förslag maxRounds | Vinst vid standard, 4 / 8 / 12 / 16 spelare |
 |---|---|---|---|
-| Medel | 11 | 7 | 53 % / 66 % / 68 % / 76 % |
-| Lätt | 11 | 7 | 54 % / 74 % / 72 % / 76 % |
-
-## Efter Lekas omtest 29 dec
-
-Utfyllnaden är nere på 20 % och raderna spridda över fler rum (se `docs/review/leka-2026-12-29/BEFORE-AFTER.md`). Simuleringen ändrar inte rekommendationen: standard maxRounds förblir 7 på båda nivåerna, eftersom 35-minutersmålet begränsar före utplaningen (11 omgångar). Andelen "6 av 10 rader + 2 häktade" mäts bara (beslut B1 i `docs/OPEN-QUESTIONS.md`).
+| Medel | 6 | 5 | 54 % / 98 % / 100 % / 100 % |
+| Lätt | 6 | 5 | 51 % / 98 % / 100 % / 99 % |
 
 ## Modell
 
@@ -28,60 +25,60 @@ Utfyllnaden är nere på 20 % och raderna spridda över fler rum (se `docs/revie
 - Annars häktas gruppens främsta misstänkta (avslöjade lögnare, personer i mordrummet). Mördaren och medhjälparen röstar för att häkta ett nyckelvittne.
 - Dom kräver mer än hälften av rösterna från de icke-häktade. Lika = ingen dom. Ärliga följer slutsatsen med 90 % (löst) eller 70 % (aning).
 - Sista omgången kräver dom. Utan dom vinner mördaren.
-- "6 av 10" är specens kontroll: andel slumpade utfall där fallet går att lösa när varje spelare bara visar 6 slumpade rader och 2 spelare sitter häktade.
+- "60 %" är specens kontroll ("6 av 10"), skalad till 5 rader: andel slumpade utfall där fallet går att lösa när varje spelare bara visar 3 av sina 5 rader (5 av 7 vid 4 spelare) och 2 spelare sitter häktade. Bara mätning (beslut B1).
 
 Riktiga spelare väljer rader med avsikt, så siffrorna är en försiktig undre gräns för hur snabbt gruppen kan lösa fallet.
 
 ## Nyårsmordet på Villa Silvervik (`silvervik`), nivå Medel
 
-| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 7 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 6 av 10 |
+| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 5 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 200 | 8 | 11 | 17 % | 43 % | 53 % | 91 % | 94 % | 31 % | 21 % |
-| 5 | 200 | 7 | 11 | 19 % | 45 % | 61 % | 98 % | 100 % | 43 % | 33 % |
-| 6 | 200 | 7 | 11 | 29 % | 52 % | 63 % | 99 % | 100 % | 45 % | 31 % |
-| 7 | 200 | 7 | 10 | 26 % | 57 % | 69 % | 99 % | 100 % | 49 % | 34 % |
-| 8 | 200 | 7 | 10 | 27 % | 56 % | 66 % | 99 % | 100 % | 46 % | 35 % |
-| 9 | 200 | 7 | 10 | 18 % | 47 % | 65 % | 97 % | 100 % | 42 % | 32 % |
-| 10 | 200 | 7 | 10 | 24 % | 49 % | 66 % | 99 % | 100 % | 43 % | 37 % |
-| 11 | 200 | 7 | 10 | 22 % | 53 % | 67 % | 99 % | 100 % | 46 % | 34 % |
-| 12 | 200 | 7 | 10 | 30 % | 51 % | 68 % | 99 % | 100 % | 44 % | 36 % |
-| 13 | 200 | 7 | 10 | 24 % | 51 % | 71 % | 99 % | 100 % | 44 % | 38 % |
-| 14 | 200 | 7 | 9 | 25 % | 56 % | 73 % | 95 % | 100 % | 48 % | 38 % |
-| 15 | 200 | 7 | 10 | 31 % | 56 % | 67 % | 99 % | 100 % | 47 % | 40 % |
-| 16 | 200 | 7 | 9 | 25 % | 56 % | 76 % | 97 % | 100 % | 49 % | 40 % |
+| 4 | 200 | 6 | 9 | 35 % | 70 % | 54 % | 98 % | 100 % | 65 % | 33 % |
+| 5 | 200 | 4 | 6 | 62 % | 96 % | 87 % | 96 % | 100 % | 97 % | 17 % |
+| 6 | 200 | 4 | 6 | 75 % | 100 % | 94 % | 100 % | 100 % | 100 % | 25 % |
+| 7 | 200 | 4 | 5 | 80 % | 100 % | 99 % | 99 % | 100 % | 100 % | 30 % |
+| 8 | 200 | 4 | 5 | 84 % | 100 % | 98 % | 98 % | 100 % | 100 % | 19 % |
+| 9 | 200 | 4 | 5 | 71 % | 100 % | 97 % | 97 % | 100 % | 100 % | 30 % |
+| 10 | 200 | 4 | 5 | 80 % | 100 % | 97 % | 97 % | 100 % | 100 % | 31 % |
+| 11 | 200 | 4 | 5 | 84 % | 100 % | 99 % | 99 % | 100 % | 100 % | 31 % |
+| 12 | 200 | 4 | 5 | 86 % | 100 % | 100 % | 100 % | 100 % | 100 % | 34 % |
+| 13 | 200 | 4 | 5 | 84 % | 100 % | 100 % | 100 % | 100 % | 100 % | 37 % |
+| 14 | 200 | 4 | 5 | 80 % | 100 % | 98 % | 98 % | 100 % | 100 % | 34 % |
+| 15 | 200 | 4 | 5 | 85 % | 100 % | 99 % | 99 % | 100 % | 100 % | 36 % |
+| 16 | 200 | 4 | 5 | 83 % | 100 % | 100 % | 100 % | 100 % | 100 % | 38 % |
 
 ## Nyårsmordet på Villa Silvervik (`silvervik`), nivå Lätt
 
-| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 7 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 6 av 10 |
+| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 5 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 200 | 8 | 11 | 23 % | 45 % | 54 % | 91 % | 96 % | 37 % | 23 % |
-| 5 | 200 | 7 | 10 | 24 % | 51 % | 61 % | 94 % | 98 % | 48 % | 32 % |
-| 6 | 200 | 7 | 11 | 30 % | 56 % | 67 % | 99 % | 100 % | 47 % | 32 % |
-| 7 | 200 | 7 | 10 | 28 % | 54 % | 68 % | 95 % | 100 % | 50 % | 33 % |
-| 8 | 200 | 6 | 9 | 30 % | 58 % | 74 % | 95 % | 100 % | 52 % | 35 % |
-| 9 | 200 | 6 | 10 | 30 % | 59 % | 72 % | 98 % | 100 % | 55 % | 42 % |
-| 10 | 200 | 7 | 10 | 24 % | 53 % | 67 % | 99 % | 100 % | 45 % | 43 % |
-| 11 | 200 | 6 | 9 | 34 % | 61 % | 74 % | 95 % | 100 % | 56 % | 47 % |
-| 12 | 200 | 6 | 10 | 33 % | 57 % | 72 % | 98 % | 100 % | 53 % | 44 % |
-| 13 | 200 | 6 | 10 | 32 % | 62 % | 75 % | 100 % | 100 % | 58 % | 47 % |
-| 14 | 200 | 6 | 9 | 31 % | 65 % | 74 % | 95 % | 100 % | 56 % | 46 % |
-| 15 | 200 | 6 | 9 | 36 % | 56 % | 78 % | 95 % | 100 % | 53 % | 50 % |
-| 16 | 200 | 6 | 10 | 33 % | 64 % | 76 % | 100 % | 100 % | 57 % | 48 % |
+| 4 | 200 | 6 | 9 | 35 % | 65 % | 51 % | 98 % | 100 % | 59 % | 28 % |
+| 5 | 200 | 4 | 6 | 77 % | 99 % | 94 % | 99 % | 100 % | 99 % | 22 % |
+| 6 | 200 | 4 | 5 | 74 % | 100 % | 98 % | 98 % | 100 % | 100 % | 28 % |
+| 7 | 200 | 4 | 5 | 79 % | 100 % | 96 % | 96 % | 100 % | 100 % | 35 % |
+| 8 | 200 | 3 | 5 | 85 % | 100 % | 98 % | 98 % | 100 % | 100 % | 30 % |
+| 9 | 200 | 3 | 5 | 83 % | 100 % | 99 % | 99 % | 100 % | 100 % | 40 % |
+| 10 | 200 | 3 | 5 | 83 % | 100 % | 97 % | 97 % | 100 % | 100 % | 42 % |
+| 11 | 200 | 3 | 5 | 86 % | 100 % | 100 % | 100 % | 100 % | 100 % | 40 % |
+| 12 | 200 | 3 | 5 | 88 % | 100 % | 100 % | 100 % | 100 % | 100 % | 46 % |
+| 13 | 200 | 3 | 5 | 89 % | 100 % | 100 % | 100 % | 100 % | 100 % | 45 % |
+| 14 | 200 | 3 | 5 | 87 % | 100 % | 100 % | 100 % | 100 % | 100 % | 50 % |
+| 15 | 200 | 3 | 5 | 82 % | 100 % | 98 % | 98 % | 100 % | 100 % | 46 % |
+| 16 | 200 | 3 | 5 | 83 % | 100 % | 99 % | 99 % | 100 % | 99 % | 52 % |
 
 ## Nyårsnatten på Ekholmens herrgård (`placeholder`), nivå Medel
 
-| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 7 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 6 av 10 |
+| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 5 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 200 | 8 | 12 | 30 % | 39 % | 55 % | 94 % | 94 % | 31 % | 21 % |
-| 5 | 200 | 7 | 11 | 18 % | 46 % | 59 % | 98 % | 100 % | 43 % | 24 % |
-| 6 | 200 | 7 | 11 | 27 % | 46 % | 65 % | 98 % | 100 % | 40 % | 38 % |
-| 7 | 200 | 7 | 10 | 27 % | 51 % | 68 % | 98 % | 100 % | 47 % | 29 % |
-| 8 | 200 | 6 | 10 | 24 % | 54 % | 71 % | 98 % | 100 % | 52 % | 35 % |
-| 9 | 200 | 6 | 10 | 24 % | 56 % | 69 % | 98 % | 100 % | 52 % | 36 % |
-| 10 | 200 | 7 | 10 | 21 % | 56 % | 67 % | 97 % | 100 % | 50 % | 41 % |
-| 11 | 200 | 7 | 10 | 23 % | 54 % | 67 % | 98 % | 100 % | 48 % | 34 % |
-| 12 | 200 | 7 | 10 | 26 % | 51 % | 67 % | 100 % | 100 % | 45 % | 37 % |
-| 13 | 200 | 7 | 10 | 26 % | 50 % | 66 % | 99 % | 100 % | 46 % | 40 % |
-| 14 | 200 | 7 | 10 | 29 % | 60 % | 68 % | 99 % | 100 % | 49 % | 40 % |
-| 15 | 200 | 7 | 9 | 28 % | 56 % | 75 % | 98 % | 100 % | 50 % | 43 % |
-| 16 | 200 | 6 | 10 | 29 % | 59 % | 78 % | 99 % | 100 % | 53 % | 41 % |
+| 4 | 200 | 6 | 9 | 32 % | 64 % | 48 % | 97 % | 100 % | 56 % | 21 % |
+| 5 | 200 | 4 | 6 | 63 % | 97 % | 87 % | 97 % | 100 % | 97 % | 20 % |
+| 6 | 200 | 4 | 6 | 79 % | 99 % | 94 % | 99 % | 100 % | 99 % | 26 % |
+| 7 | 200 | 4 | 5 | 80 % | 100 % | 98 % | 98 % | 100 % | 100 % | 32 % |
+| 8 | 200 | 4 | 5 | 77 % | 100 % | 98 % | 98 % | 100 % | 100 % | 23 % |
+| 9 | 200 | 4 | 5 | 76 % | 100 % | 98 % | 98 % | 100 % | 100 % | 27 % |
+| 10 | 200 | 4 | 5 | 81 % | 100 % | 99 % | 99 % | 100 % | 100 % | 34 % |
+| 11 | 200 | 4 | 5 | 80 % | 100 % | 99 % | 99 % | 100 % | 100 % | 35 % |
+| 12 | 200 | 4 | 5 | 80 % | 100 % | 98 % | 98 % | 100 % | 100 % | 35 % |
+| 13 | 200 | 4 | 5 | 85 % | 100 % | 100 % | 100 % | 100 % | 100 % | 36 % |
+| 14 | 200 | 3 | 5 | 86 % | 100 % | 100 % | 100 % | 100 % | 100 % | 40 % |
+| 15 | 200 | 4 | 5 | 85 % | 100 % | 100 % | 100 % | 100 % | 100 % | 37 % |
+| 16 | 200 | 4 | 5 | 83 % | 100 % | 99 % | 99 % | 100 % | 100 % | 40 % |
