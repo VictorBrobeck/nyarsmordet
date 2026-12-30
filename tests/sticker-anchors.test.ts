@@ -32,21 +32,22 @@ describe('huvudram och ankare', () => {
     expect(p.w * (BOX.x1 - BOX.x0)).toBeCloseTo(0.9 * W);
   });
 
-  it('hög hatt: innehållets underkant vid 0,14 H', () => {
+  it('hög hatt: innehållets underkant vid 0,22 H och synlig bredd 0,95 W', () => {
     const p = placeOnFace('hog-hatt', 'k', BOX);
     if (!p) throw new Error('saknas');
     const bottom = p.y * SELFIE_ASPECT - p.w / 2 + BOX.y1 * p.w;
-    expect(bottom).toBeCloseTo(TOP + 0.14 * H);
+    expect(bottom).toBeCloseTo(TOP + 0.22 * H);
+    expect(p.w * (BOX.x1 - BOX.x0)).toBeCloseTo(0.95 * W);
     expect(p.rot).toBe(0);
   });
 
-  it('pipan speglas så att munstycket hamnar vid munnen (0,62 W, 0,80 H)', () => {
+  it('pipan speglas så att munstycket hamnar vid munnen (0,58 W, 0,78 H)', () => {
     const p = placeOnFace('pipa', 'k', BOX);
     if (!p) throw new Error('saknas');
     expect(p.flip).toBe(true);
     const grip = stickerAnchors.pipa?.grip ?? { x: 0, y: 0 };
-    expect(p.x - p.w / 2 + grip.x * p.w).toBeCloseTo(LEFT + 0.62 * W);
-    expect(p.y * SELFIE_ASPECT - p.w / 2 + grip.y * p.w).toBeCloseTo(TOP + 0.8 * H);
+    expect(p.x - p.w / 2 + grip.x * p.w).toBeCloseTo(LEFT + 0.58 * W);
+    expect(p.y * SELFIE_ASPECT - p.w / 2 + grip.y * p.w).toBeCloseTo(TOP + 0.78 * H);
   });
 
   it('skyltar som inte ryms till höger hamnar under hakan', () => {

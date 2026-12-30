@@ -39,19 +39,19 @@ const SIGN: StickerAnchor = {
 };
 
 export const stickerAnchors: Readonly<Record<string, StickerAnchor>> = {
-  'hog-hatt': { x: 0.5, y: 0.14, width: 1.05, ref: 'bottom' },
+  'hog-hatt': { x: 0.5, y: 0.22, width: 0.95, ref: 'bottom' },
   'partyhatt-fjader': { x: 0.55, y: 0.12, width: 0.55, ref: 'bottom', rot: -12 },
   'glasogon-bryn-mustasch': { x: 0.5, y: 0.5, width: 0.95, ref: 'center' },
   djavulsglasogon: { x: 0.5, y: 0.42, width: 0.9, ref: 'center' },
   'partyglasogon-randiga': { x: 0.5, y: 0.42, width: 0.9, ref: 'center' },
   fjadermask: { x: 0.5, y: 0.4, width: 1.0, ref: 'center' },
-  mustasch: { x: 0.5, y: 0.67, width: 0.45, ref: 'center' },
+  mustasch: { x: 0.5, y: 0.62, width: 0.42, ref: 'center' },
   'lappar-tander': { x: 0.5, y: 0.79, width: 0.4, ref: 'center' },
   'lappar-glans': { x: 0.5, y: 0.79, width: 0.4, ref: 'center' },
   'lappar-rod': { x: 0.5, y: 0.79, width: 0.4, ref: 'center' },
   // Munstycket i munnen, resten sticker ut åt höger/nedåt. Bilderna speglas så att munstycket hamnar till vänster.
-  cigarr: { x: 0.62, y: 0.8, width: 0.5, ref: 'grip', grip: { x: 0.12, y: 0.73 }, flip: true, rot: 25 },
-  pipa: { x: 0.62, y: 0.8, width: 0.5, ref: 'grip', grip: { x: 0.13, y: 0.25 }, flip: true },
+  cigarr: { x: 0.58, y: 0.78, width: 0.5, ref: 'grip', grip: { x: 0.12, y: 0.73 }, flip: true, rot: 20 },
+  pipa: { x: 0.58, y: 0.78, width: 0.5, ref: 'grip', grip: { x: 0.13, y: 0.25 }, flip: true },
   'prickig-fluga': { x: 0.5, y: 1.08, width: 0.5, ref: 'center' },
   filmklappa: SIGN,
   'skylt-not-drunk': SIGN,

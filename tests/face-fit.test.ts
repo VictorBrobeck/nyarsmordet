@@ -1,7 +1,7 @@
-// Autojusteringen: märket följer ansiktets landmärken, men flyttar inte längre än 25 % av ramens bredd.
+// Autojusteringen: märket följer ansiktets landmärken. Kamerabild: högst 25 % av ramens bredd; uppladdad bild: ingen gräns.
 import { describe, expect, it } from 'vitest';
 import { fitToFace, LM, MAX_SHIFT, type Landmark } from '../src/app/game/face-fit';
-import { FACE_OVAL, placeOnFace } from '../src/app/game/sticker-anchors';
+import { FACE_OVAL, placeOnFace, solveContent, stickerAnchors } from '../src/app/game/sticker-anchors';
 import { SELFIE_ASPECT } from '../src/app/game/selfie-geometry';
 
 const BOX = { x0: 0, y0: 0, x1: 1, y1: 1 };
@@ -65,5 +65,60 @@ describe('autojustering efter ansiktet', () => {
 
   it('extrana justeras aldrig', () => {
     expect(fitToFace({ key: 'x', id: 'extra-konfetti', x: 0.5, y: 0.5, w: 0.3, rot: 0 }, face(), BOX)).toBeNull();
+  });
+
+  it('uppladdad bild: litet ansikte högt upp, kännetecknet flyttas dit trots gränsen', () => {
+    const p = placeOnFace('lappar-rod', 'k', BOX);
+    if (!p) throw new Error('saknas');
+    // Överkroppsbild: ansiktet halva storleken och långt upp till vänster.
+    const small = face(-0.2, -0.25).map((l) => ({ x: 0.3 + (l.x - 0.3) * 0.5, y: 0.21 + (l.y - 0.21) * 0.5 }));
+    expect(fitToFace(p, small, BOX)).toBeNull();
+    const f = fitToFace(p, small, BOX, SELFIE_ASPECT, { unbounded: true });
+    if (!f) throw new Error('ingen justering');
+    const lips = small[LM.innerLipTop] as Landmark;
+    expect(f.x).toBeCloseTo(lips.x);
+    expect(f.w).toBeCloseTo(1.3 * 0.16 * 0.5);
+  });
+
+  it('mustasch: mitten 60 % av vägen från näsbotten mot överläppen', () => {
+    const p = placeOnFace('mustasch', 'k', BOX);
+    if (!p) throw new Error('saknas');
+    const f = fitToFace(p, face(), BOX);
+    expect(f?.y).toBeCloseTo(FACE_OVAL.centerYPct + 0.06 + 0.6 * 0.03);
+  });
+
+  it('cigarr: greppunkten exakt på högra mungipan', () => {
+    const p = placeOnFace('cigarr', 'k', BOX);
+    if (!p) throw new Error('saknas');
+    const f = fitToFace(p, face(), BOX);
+    if (!f) throw new Error('ingen justering');
+    const grip = stickerAnchors.cigarr?.grip ?? { x: 0, y: 0 };
+    // Speglad bild: greppet räknas i den speglade PNG:n; vrid tillbaka runt mitten.
+    const rad = (f.rot * Math.PI) / 180;
+    const ox = (grip.x - 0.5) * f.w;
+    const oy = (grip.y - 0.5) * f.w;
+    expect(f.x + ox * Math.cos(rad) - oy * Math.sin(rad)).toBeCloseTo(0.5 + 0.08);
+    expect(f.y * SELFIE_ASPECT + ox * Math.sin(rad) + oy * Math.cos(rad)).toBeCloseTo((FACE_OVAL.centerYPct + 0.12) * SELFIE_ASPECT);
+  });
+
+  it('hög hatt krymps i stället för att klippas när pannan ligger högt', () => {
+    const p = placeOnFace('hog-hatt', 'k', BOX);
+    if (!p) throw new Error('saknas');
+    const high = face(0, -0.15);
+    const f = fitToFace(p, high, BOX, SELFIE_ASPECT, { unbounded: true });
+    if (!f) throw new Error('ingen justering');
+    const top = solveContent({ tx: f.x, ty: f.y * SELFIE_ASPECT, width: f.w, ref: 'center' }, { x0: 0, y0: 0, x1: 1, y1: 1 }).bounds.y0 + BOX.y0 * f.w;
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(f.w).toBeLessThan(1.0 * 0.56);
+  });
+
+  it('hög hatt utan trängsel: bredd 1,0 × ansiktet, underkant 0,02 × ansiktet över pannan', () => {
+    const p = placeOnFace('hog-hatt', 'k', BOX);
+    if (!p) throw new Error('saknas');
+    const f = fitToFace(p, face(0, 0.25), BOX, SELFIE_ASPECT, { unbounded: true });
+    if (!f) throw new Error('ingen justering');
+    expect(f.w * (BOX.x1 - BOX.x0)).toBeCloseTo(0.56);
+    const bottom = f.y * SELFIE_ASPECT - f.w / 2 + BOX.y1 * f.w;
+    expect(bottom).toBeCloseTo((FACE_OVAL.centerYPct + 0.25 - 0.22) * SELFIE_ASPECT - 0.02 * 0.56);
   });
 });
