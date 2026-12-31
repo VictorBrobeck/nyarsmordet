@@ -1,7 +1,7 @@
 // Hela spelet i webbläsaren med LocalTransport (?transport=local): en flik per spelare i samma kontext,
 // BroadcastChannel mellan flikarna. Skärmdumpar vid 390 px i test-results/screens/.
 import { expect, test, type Page } from '@playwright/test';
-import { pickTrait, startFromLobby } from './lobby';
+import { startFromLobby } from './lobby';
 
 // Riktiga förnamn: i spelet heter man förnamn + karaktärens efternamn, så förnamnen måste skilja sig åt.
 const GUESTS = ['Linn', 'Grace', 'Hack'];
@@ -10,7 +10,7 @@ const N = 4;
 const shot = (p: Page, name: string, fullPage = true) => p.screenshot({ path: `test-results/screens/${name}.png`, fullPage });
 
 test('fyra spelare spelar från lobby till avslöjande', async ({ page, context }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   const watch = (p: Page, who: string) => p.on('pageerror', (e) => errors.push(`${who}: ${e.message}`));
   watch(page, 'värd');
@@ -44,13 +44,9 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   }
   const all = [page, ...guests];
   await expect(page.getByText(`${N} av ${N} är med`, { exact: true })).toBeVisible();
-  // Kännetecken: först till kvarn, tagna går inte att välja (Victors testspel 1).
-  for (const [i, p] of all.entries()) {
-    await p.bringToFront();
-    await pickTrait(p, i);
-  }
-  await expect((guests[0] as Page).locator('.attribute-grid__item').nth(0)).toBeDisabled();
-  await expect((guests[0] as Page).locator('.attribute-grid__item').nth(0)).toContainText('Tagen av Värd');
+  // Punkt 8: ingen väljer kännetecken; servern har redan delat ut en karaktär till var och en, alla olika.
+  await expect(page.locator('.attribute-grid')).toHaveCount(0);
+  for (const p of all) await expect(p.getByTestId('dealt-character')).toBeVisible();
   // Långa kännetecken får inte ge sidled-scroll (då hamnar foten fel på mobilen).
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.bringToFront();
@@ -62,7 +58,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await expect(page.getByRole('radio', { name: 'Medel' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('radio', { name: 'Lätt' }).click();
   await expect(page.getByRole('radio', { name: 'Lätt' })).toHaveAttribute('aria-checked', 'true');
-  await startFromLobby(page, true);
+  await startFromLobby(page);
   for (const p of all) await expect(p.getByRole('heading', { name: /Din hemliga roll|Your secret role/ })).toBeVisible({ timeout: 30_000 });
   await shot(page, '04-roll');
 
@@ -137,7 +133,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await shot(guests[2] as Page, '10-haktad');
   await page.getByRole('button', { name: 'Nästa omgång' }).click();
 
-  // Omgång 2: den häktade lägger ingen rad; gruppen dömer gäst 1.
+  // Omgång 2: den häktade lägger ingen rad; gruppen behåller (ingen dom mitt i spelet, punkt 2).
   for (const p of all.slice(0, 3)) {
     await p.locator('.choice-list__item').nth(1).click();
     await p.getByRole('button', { name: /Lägg på tidslinjen|Add to the timeline/ }).click();
@@ -146,12 +142,34 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await expect((guests[2] as Page).getByText('Du sitter häktad och lägger ingen rad den här omgången.')).toBeVisible();
   await page.getByRole('button', { name: 'Till diskussionen' }).click();
   await page.getByRole('button', { name: 'Till röstningen' }).click();
+  await expect(page.getByRole('radio', { name: 'Döm', exact: true })).toHaveCount(0);
   for (const p of all.slice(0, 3)) {
-    await p.getByRole('radio', { name: /^(Döm|Convict)$/ }).click();
-    await p.getByRole('radio', { name: /Linn/ }).click();
+    await p.getByRole('radio', { name: /^(Behåll|Keep)$/ }).click();
     await p.getByRole('button', { name: /^(Rösta|Vote)$/ }).click();
   }
   await shot(page, '11-gruppens-val');
+  await page.getByRole('button', { name: 'Stäng röstningen' }).click();
+
+  // Omgång 3–5: en rad var, inga röster (behåll). Efter omgång 5 kommer slutröstningen.
+  for (let round = 3; round <= 5; round++) {
+    await expect(page.getByText(`Omgång ${round} av 5`)).toBeVisible();
+    for (const p of all.slice(0, 3)) {
+      await p.locator('.choice-list__item').nth(round - 1).click();
+      await p.getByRole('button', { name: /Lägg på tidslinjen|Add to the timeline/ }).click();
+    }
+    await page.getByRole('button', { name: 'Till diskussionen' }).click();
+    await page.getByRole('button', { name: 'Till röstningen' }).click();
+    await page.getByRole('button', { name: 'Stäng röstningen' }).click();
+  }
+
+  // Slutröstningen: alla som inte sitter häktade pekar ut Linn; flest röster döms.
+  await expect(page.getByRole('heading', { name: 'Slutröstning: vem är mördaren?' })).toBeVisible();
+  await expect((guests[2] as Page).getByText('Du sitter häktad och röstar inte.')).toBeVisible();
+  for (const p of all.slice(0, 3)) {
+    await p.getByRole('radio', { name: /Linn/ }).click();
+    await p.getByRole('button', { name: /^(Rösta|Vote)$/ }).click();
+  }
+  await shot(page, '11b-slutrostning');
   await page.getByRole('button', { name: 'Stäng röstningen' }).click();
   for (const p of all) await expect(p.getByRole('heading', { name: /Fallet är avslöjat|The case is revealed/ })).toBeVisible();
   await shot(page, '12-avslojande');

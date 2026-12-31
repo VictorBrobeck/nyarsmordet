@@ -3,8 +3,9 @@
 // 'nm-bridge' (src/net/bridge.ts). Samma regler som i appen (src/net/local-server.ts), bara en delad server.
 import type { BrowserContext, Page } from '@playwright/test';
 import type { BridgeEvent, BridgeReply } from '../src/net/bridge';
-import { LocalTransport, memorySignals } from '../src/net/local';
-import { memoryStore } from '../src/net/local-server';
+import { LocalTransport, memorySignals, type SignalBus } from '../src/net/local';
+import { memoryStore, type KeyValueStore } from '../src/net/local-server';
+import { swapCharacter } from './lobby';
 import { GameError, type GameTransport, type Unsubscribe } from '../src/net/transport';
 
 type Method = Exclude<keyof GameTransport, 'kind' | 'subscribe'>;
@@ -15,8 +16,20 @@ export class BridgeServer {
   holdVoteClose = false;
 
   /** `now`: serverns klocka, så att ett test kan spola fram till 0:00 (sidorna följer via serverNow). */
+  private readonly store: KeyValueStore = memoryStore();
+  private readonly signals: SignalBus = memorySignals();
+
   constructor(now: () => number = Date.now) {
-    this.transport = new LocalTransport(memoryStore(), memorySignals(), now);
+    this.transport = new LocalTransport(this.store, this.signals, now);
+  }
+
+  /** Test: ger spelaren en bestämd karaktär (servern delar annars ut på måfå, punkt 8) och signalerar sidorna. */
+  forceCharacter(code: string, name: string, charId: string, sticker: string): void {
+    const key = `nm.local.${code}.game`;
+    const raw = this.store.get(key);
+    if (!raw) throw new Error(`Inget spel ${code}`);
+    this.store.set(key, JSON.stringify(swapCharacter(JSON.parse(raw), name, charId, sticker)));
+    this.signals.post(code, { type: 'changed', what: 'state' });
   }
   private readonly subs = new Map<string, Unsubscribe>();
   private next = 0;

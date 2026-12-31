@@ -4,7 +4,7 @@
 // Tidslinjens sista rad tas i smoke.spec.ts (kräver en hel omgång).
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { pickTrait, startFromLobby } from './lobby';
+import { forceLocalCharacter, startFromLobby } from './lobby';
 import { useFaceCamera } from './fake-camera';
 
 const N = 4;
@@ -31,8 +31,14 @@ async function startGame(page: Page): Promise<void> {
     await p.waitForURL(/#\/game\//);
   }
   await page.bringToFront();
-  await pickTrait(page, 2); // Glasögon med ögonbryn: sitter mitt i ansiktet
-  await startFromLobby(page, false);
+  // Glasögon med ögonbryn (professorn): sitter mitt i ansiktet. Punkt 8: annars delas karaktären ut på måfå.
+  await forceLocalCharacter(page, code, 'Värd', 'professor-ivar', 'glasogon-bryn-mustasch');
+  // Punkt 9: andras kännetecken är reserverade i brickan. Gästerna får märken som testet inte provar, så att
+  // hatten, mustaschen, cigarren och pipan går att välja.
+  await forceLocalCharacter(page, code, 'Gäst 1', 'madame-zelda', 'djavulsglasogon');
+  await forceLocalCharacter(page, code, 'Gäst 2', 'teddy-wallin', 'partyglasogon-randiga');
+  await forceLocalCharacter(page, code, 'Gäst 3', 'countess-viveka', 'fjadermask');
+  await startFromLobby(page);
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible({ timeout: 30_000 });
 }
 

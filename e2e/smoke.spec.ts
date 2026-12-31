@@ -6,7 +6,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { BridgeServer } from './bridge-server';
-import { pickTrait, startFromLobby } from './lobby';
+import { startFromLobby } from './lobby';
 import { useFaceCamera } from './fake-camera';
 import { auditStyle } from './style-audit';
 
@@ -94,12 +94,12 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
     await g.page.waitForURL(/#\/game\//);
   }
   await expect(hp.getByText(`${all.length} av ${all.length} är med`, { exact: true })).toBeVisible();
-  for (const [i, p] of all.entries()) await pickTrait(p.page, i);
+  for (const p of all) await expect(p.page.getByTestId('dealt-character')).toBeVisible();
   await shot(hp, '03-lobby-vard');
   await shot(g2.page, '03-lobby-spelare-en');
 
   // Roll.
-  await startFromLobby(hp, true);
+  await startFromLobby(hp);
   for (const p of all) await expect(p.page.getByRole('heading', { name: L(p, 'Din hemliga roll', 'Your secret role') })).toBeVisible({ timeout: 30_000 });
   await shot(hp, '04-roll');
   await shot(g2.page, '04-roll-en');
@@ -252,11 +252,31 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   await hp.getByRole('button', { name: 'Till diskussionen' }).click();
   await hp.getByRole('button', { name: 'Till röstningen' }).click();
 
-  // Gruppens val: Häkta annan / Behåll / Döm. Alla fyra icke-häktade dömer Linn (majoritet krävs: 3).
+  // Omgång 2: häkta annan / behåll (ingen dom mitt i spelet). Alla behåller.
   await expect(hp.getByRole('radio', { name: 'Behåll' })).toBeVisible();
+  await expect(hp.getByRole('radio', { name: 'Döm', exact: true })).toHaveCount(0);
   await shot(hp, '18-gruppens-val');
   for (const p of [host, g1, g2, g4]) {
-    await p.page.getByRole('radio', { name: L(p, 'Döm', 'Convict'), exact: true }).click();
+    await p.page.getByRole('radio', { name: L(p, 'Behåll', 'Keep'), exact: true }).click();
+    await p.page.getByRole('button', { name: L(p, 'Rösta', 'Vote'), exact: true }).click();
+  }
+  await hp.getByRole('button', { name: 'Stäng röstningen' }).click();
+
+  // Omgång 3–5 utan röster; sedan slutröstningen.
+  for (let round = 3; round <= 5; round++) {
+    await expect(hp.getByText(`Omgång ${round} av 5`)).toBeVisible();
+    for (const p of [host, g1, g2, g4]) {
+      await p.page.locator('.choice-list__item').nth(round - 1).click();
+      await p.page.getByRole('button', { name: L(p, 'Lägg på tidslinjen', 'Add to the timeline') }).click();
+    }
+    await hp.getByRole('button', { name: 'Till diskussionen' }).click();
+    await hp.getByRole('button', { name: 'Till röstningen' }).click();
+    await hp.getByRole('button', { name: 'Stäng röstningen' }).click();
+  }
+
+  // Slutröstningen: alla fyra icke-häktade pekar ut Linn (flest röster döms).
+  await expect(hp.getByRole('heading', { name: 'Slutröstning: vem är mördaren?' })).toBeVisible();
+  for (const p of [host, g1, g2, g4]) {
     await p.page.getByRole('radio', { name: /Linn/ }).click();
     if (p === host) await shot(hp, '19-dom');
     await p.page.getByRole('button', { name: L(p, 'Rösta', 'Vote'), exact: true }).click();

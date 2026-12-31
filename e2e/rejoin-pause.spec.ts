@@ -46,7 +46,7 @@ test('paus, skydd mot kapning och återanslutning med värdens godkännande', as
   }
   const [linn, grace] = guests as [Page, Page, Page];
 
-  await startFromLobby(hp, false);
+  await startFromLobby(hp);
   for (const p of [hp, ...guests]) {
     await p.getByRole('button', { name: 'Gör selfien' }).click();
     await p.getByRole('button', { name: 'Hoppa över' }).click();

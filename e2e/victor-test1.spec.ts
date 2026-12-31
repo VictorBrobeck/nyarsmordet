@@ -5,7 +5,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { BridgeServer } from './bridge-server';
 import { useFaceCamera } from './fake-camera';
-import { pickTrait, startFromLobby } from './lobby';
+import { startFromLobby } from './lobby';
 
 const VIEWPORT = { width: 390, height: 844 };
 const DIR = 'test-results/victor-test1';
@@ -67,22 +67,20 @@ test('Victors testspel 1: lobby, rollkort, profil, selfie, röstning vid 0:00 oc
     await g.page.waitForURL(/#\/game\//);
   }
 
-  // Lobbyn: först till kvarn. Victor tar hatten; Linn ser att den är tagen och väljer spådamen.
-  await pickTrait(hp, 0);
-  const taken = linn.page.locator('.attribute-grid__item').nth(0);
-  await expect(taken).toBeDisabled();
-  await expect(taken).toContainText('Tagen av Victor');
-  await pickTrait(linn.page, 3);
-  await pickTrait(grace.page, 6);
-  await pickTrait(hack.page, 7);
+  // Lobbyn: servern har delat ut karaktärerna (punkt 8). Testet ger var och en en bestämd karaktär, så att
+  // namnen nedan går att kontrollera.
+  server.forceCharacter(code, 'Victor', 'baron-fredrik', 'hog-hatt');
+  server.forceCharacter(code, 'Linn', 'madame-zelda', 'djavulsglasogon');
+  server.forceCharacter(code, 'Grace', 'countess-viveka', 'fjadermask');
+  server.forceCharacter(code, 'Hack', 'bertil-strand', 'prickig-fluga');
   await expect(hp.locator('.zebra-list__item').filter({ hasText: 'Linn Morell' })).toBeVisible();
-  await linn.page.locator('.attribute-grid').scrollIntoViewIfNeeded();
-  await shot(linn.page, '01-lobby-attributval');
+  await expect(linn.page.getByTestId('dealt-character')).toContainText('Linn Morell');
+  await shot(linn.page, '01-lobby-utdelad-karaktar');
   await hp.locator('.zebra-list').scrollIntoViewIfNeeded();
   await shot(hp, '01b-lobby-spelare-med-kannetecken');
 
   // Rollkortet börjar med introt: namn (förnamn + efternamn), titel och beskrivning ur världen.
-  await startFromLobby(hp, true);
+  await startFromLobby(hp);
   await expect(hp.locator('.role-card__intro')).toContainText('Du är Victor af Lejonklo', { timeout: 30_000 });
   await expect(grace.page.locator('.role-card__intro')).toContainText('You are Grace');
   await shot(hp, '02-rollkort-intro');
@@ -134,7 +132,7 @@ test('Victors testspel 1: lobby, rollkort, profil, selfie, röstning vid 0:00 oc
 
   // Automatisk stängning (vilken mobil som helst): 1–1 ger ingen häktning, nästa omgång börjar.
   server.holdVoteClose = false;
-  await expect(hp.getByText('Omgång 2 av 7')).toBeVisible({ timeout: 20_000 });
+  await expect(hp.getByText('Omgång 2 av 5')).toBeVisible({ timeout: 20_000 });
 
   // Omgång 2: en ny rad var. Den delade vyn visar bara senaste raden per spelare; historiken går att öppna.
   for (const p of all) {
