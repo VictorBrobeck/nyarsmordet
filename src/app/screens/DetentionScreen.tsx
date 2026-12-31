@@ -31,8 +31,17 @@ export function DetentionScreen() {
   // Nästa omgång syns men går inte att trycka förrän frågan är ställd.
   const secondary = [ask && next ? { ...next, disabled: true } : null];
 
-  const name = playerLabel(idx, detained);
-  const now = me.id === game.detainedId ? t.nowDetentionMe : asked ? t.nowDetentionCard : isHost ? t.nowDetentionHost : t.nowDetentionWait(name);
+  const name = playerLabel(idx, detained, lang);
+  const now =
+    me.id === game.detainedId
+      ? t.nowDetentionMe
+      : asked
+        ? detained?.isBot
+          ? t.nowDetentionCardBot(name)
+          : t.nowDetentionCard
+        : isHost
+          ? t.nowDetentionHost
+          : t.nowDetentionWait(name);
 
   return (
     <GameShell now={now} title={t.detentionTitle} primary={primary} secondary={secondary}>
@@ -40,7 +49,7 @@ export function DetentionScreen() {
       {detained ? (
         <section className="nm-card">
           <PlayerChip
-            name={playerLabel(idx, detained)}
+            name={playerLabel(idx, detained, lang)}
             sub={charTitle(idx, detained.charId, lang)}
             sticker={detained.sticker}
             selfie={selfies[detained.id]}

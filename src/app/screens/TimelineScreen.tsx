@@ -47,7 +47,17 @@ export function TimelineScreen() {
   const primary = canAdd ? add : hostNext;
   const secondary = [undo, canAdd ? hostNext : null];
 
-  const now = detained ? t.nowDetainedNoLine : canAdd ? t.nowPlay : game.phase === 'discuss' ? t.nowDiscuss : t.nowPlayDone;
+  // När alla rader ligger ute ser värden att det är dags att gå vidare (botarnas rader ligger ute direkt).
+  const allIn = game.phase === 'play' && placed === activePlayers.length;
+  const now = detained
+    ? t.nowDetainedNoLine
+    : canAdd
+      ? t.nowPlay
+      : game.phase === 'discuss'
+        ? t.nowDiscuss
+        : isHost && allIn
+          ? t.nowPlayAllIn
+          : t.nowPlayDone;
 
   return (
     <GameShell now={now} title={t.timelineTitle} primary={primary} secondary={secondary}>

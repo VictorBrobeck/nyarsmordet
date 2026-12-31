@@ -41,7 +41,7 @@ export function TimelineList({ entries, full = entries, canMove, falseIds, empty
           <li key={e.id} className={`timeline__item${detained ? ' nm-row-detained' : ''}`}>
             <div className="timeline__who">
               <PlayerChip
-                name={playerLabel(idx, p)}
+                name={playerLabel(idx, p, lang)}
                 sub={charTitle(idx, p?.charId ?? null, lang)}
                 sticker={p?.sticker ?? null}
                 selfie={p ? selfies[p.id] : undefined}

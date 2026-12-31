@@ -33,7 +33,7 @@ export function GuestsSheet({ onClose }: { onClose: () => void }) {
                   ) : null}
                 </div>
                 <div className="guests__text">
-                  <h2 className="guests__name">{playerLabel(idx, p)}</h2>
+                  <h2 className="guests__name">{playerLabel(idx, p, lang)}</h2>
                   <p className="muted guests__player">{charTitle(idx, p.charId, lang)}</p>
                   {c ? (
                     <ul className="plain-list guests__traits">

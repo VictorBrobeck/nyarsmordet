@@ -59,8 +59,12 @@ export function VoteScreen() {
 
   const title = kind === 'detain-only' ? t.voteTitleDetain : kind === 'final' ? t.voteTitleFinal : t.voteTitleChoice;
   const voted = Boolean(mine) && sameBallot(mine, ballot);
+  const allVoted = vote !== null && vote.eligible > 0 && vote.voted >= vote.eligible;
+  const hasBots = players.some((p) => p.isBot);
   const now = closed
     ? t.nowVoteClosed
+    : isHost && allVoted
+    ? t.nowVoteAllIn
     : iAmDetained
     ? t.nowVoteDetained
     : voted
@@ -86,7 +90,10 @@ export function VoteScreen() {
 
   return (
     <GameShell now={now} title={title} primary={primary} secondary={secondary}>
-      <p className="muted">{t.votedCount(vote?.voted ?? 0, eligible)}</p>
+      <p className="muted">
+        {t.votedCount(vote?.voted ?? 0, eligible)}
+        {hasBots ? ` ${t.botsDontVote}` : ''}
+      </p>
       {mine && !closed ? <p className="nm-card strong">{t.voteIn}</p> : null}
       {closed ? (
         <p className="nm-card strong" role="status">
@@ -114,14 +121,14 @@ export function VoteScreen() {
             </div>
           ) : null}
 
-          {action === 'keep' ? <p className="nm-card">{detained ? t.keepWho(playerLabel(idx, detained)) : t.keepNobody}</p> : null}
+          {action === 'keep' ? <p className="nm-card">{detained ? t.keepWho(playerLabel(idx, detained, lang)) : t.keepNobody}</p> : null}
 
           {targets.length > 0 ? (
             <div role="radiogroup" aria-label={t.pickPerson} className="person-choices">
               {targets.map((p) => (
                 <button key={p.id} type="button" role="radio" aria-checked={target === p.id} className="nm-choice person-choices__item" onClick={() => setTarget(p.id)}>
                   <PlayerChip
-                    name={p.id === me.id ? `${playerLabel(idx, p)} (${t.you})` : playerLabel(idx, p)}
+                    name={p.id === me.id ? `${playerLabel(idx, p, lang)} (${t.you})` : playerLabel(idx, p, lang)}
                     sub={charTitle(idx, p.charId, lang)}
                     sticker={p.sticker}
                     selfie={selfies[p.id]}

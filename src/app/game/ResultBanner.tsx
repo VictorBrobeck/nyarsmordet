@@ -21,8 +21,8 @@ export function resultText(t: Strings, r: VoteResult, nameOf: (id: string) => st
 
 /** `compact`: en rad på 32 px (tidslinjen, V3) i stället för ett kort. */
 export function ResultBanner({ compact = false }: { compact?: boolean }) {
-  const { t, snap, idx } = useGame();
+  const { t, lang, snap, idx } = useGame();
   const r = snap.game.lastResult;
   if (!r) return null;
-  return <p className={compact ? 'result-banner result-banner--line' : 'nm-card result-banner'}>{resultText(t, r, (id) => playerLabel(idx, playerById(snap.players, id)))}</p>;
+  return <p className={compact ? 'result-banner result-banner--line' : 'nm-card result-banner'}>{resultText(t, r, (id) => playerLabel(idx, playerById(snap.players, id), lang))}</p>;
 }

@@ -138,7 +138,7 @@ test('värd och 4 spelare i egna contexts spelar hela flödet', async ({ browser
   }
   await g4.page.getByRole('button', { name: 'Gör selfien' }).click();
   await g4.page.getByRole('button', { name: 'Hoppa över' }).click();
-  await expect(hp.getByText(`${all.length} av ${all.length} är klara. Starta omgång 1 när alla har läst.`)).toBeVisible();
+  await expect(hp.getByText('Alla är klara. Tryck Starta omgång 1.')).toBeVisible();
   await hp.getByRole('button', { name: 'Starta omgång 1' }).click();
 
   // Gästgalleriet: alla gäster, selfie eller klistermärke, karaktärsnamn och alla kännetecken med prop-märket.

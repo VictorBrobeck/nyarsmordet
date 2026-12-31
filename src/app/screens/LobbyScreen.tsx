@@ -1,9 +1,10 @@
 // Lobbyn: stor spelkod, delbar länk, språkval, karaktären servern delat ut (punkt 8, 31 dec: spelarna väljer
-// inte själva) och de anslutna med sitt kännetecken och namn. Värden startar spelet: klienten genererar fallet
-// för de utdelade karaktärerna i en Worker, laddar upp det och släpper det sedan ur minnet (PLAN 2).
+// inte själva) och de anslutna med sitt kännetecken och namn. Värden kan fylla på med botar (31 dec), upp till 16
+// spelare totalt. Värden startar spelet: klienten genererar fallet för de utdelade karaktärerna (botarnas också)
+// i en Worker, laddar upp det och släpper det sedan ur minnet (PLAN 2).
 import { useState } from 'react';
 import { DIFFICULTIES, type Difficulty } from '../../engine/types';
-import { MIN_PLAYERS } from '../../engine/world';
+import { MAX_PLAYERS, MIN_PLAYERS } from '../../engine/world';
 import { charTitle, playerCharacter, playerLabel } from '../game/format';
 import { GameShell } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
@@ -12,6 +13,7 @@ import { startGame } from '../game/start-game';
 import { joinLink } from '../game/links';
 import { LangSwitch } from '../ui/LangSwitch';
 import { PlayerChip } from '../ui/PlayerChip';
+import { Stepper } from '../ui/Stepper';
 
 export function LobbyScreen() {
   const { t, lang, setLang, snap, me, idx, isHost, online, transport, session, act, busy } = useGame();
@@ -21,6 +23,9 @@ export function LobbyScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const { game, players } = snap;
   const enough = players.length >= MIN_PLAYERS;
+  const humans = players.filter((p) => !p.isBot).length;
+  const bots = players.length - humans;
+  const maxBots = MAX_PLAYERS - humans;
   const mine = playerCharacter(idx, me);
 
   const start = async () => {
@@ -76,8 +81,24 @@ export function LobbyScreen() {
           <h2 id="dealt-title" className="section-title">
             {t.dealtTitle}
           </h2>
-          <PlayerChip name={playerLabel(idx, me)} sub={charTitle(idx, me.charId, lang)} sticker={me.sticker} />
+          <PlayerChip name={playerLabel(idx, me, lang)} sub={charTitle(idx, me.charId, lang)} sticker={me.sticker} />
           <p className="muted">{t.dealtHint}</p>
+        </section>
+      ) : null}
+
+      {isHost ? (
+        <section className="nm-card" data-testid="bots">
+          <Stepper
+            label={t.botsLabel}
+            hint={bots >= maxBots ? t.botsFull : t.botsHint(maxBots - bots)}
+            value={bots}
+            min={0}
+            max={maxBots}
+            lessLabel={t.fewer}
+            moreLabel={t.more}
+            disabled={busy || generating}
+            onChange={(n) => void act(() => transport.setBots(session, n))}
+          />
         </section>
       ) : null}
 
@@ -104,16 +125,25 @@ export function LobbyScreen() {
       ) : null}
 
       <section className="nm-card">
-        <h2 className="section-title">{t.joinedCount(players.length, game.plannedPlayers)}</h2>
+        <h2 className="section-title">
+          {t.joinedCount(humans, game.plannedPlayers)}
+          {bots > 0 ? t.withBots(bots) : ''}
+        </h2>
         {players.length <= 1 ? <p className="muted">{t.emptyLobby}</p> : null}
         <ul className="zebra-list list-above-bar">
           {players.map((p) => (
             <li key={p.id} className="zebra-list__item">
               <PlayerChip
-                name={playerLabel(idx, p)}
-                sub={[p.id === me.id ? t.you : null, p.isHost ? t.hostTag : null].filter(Boolean).join(' · ') || undefined}
+                name={playerLabel(idx, p, lang)}
+                sub={[p.id === me.id ? t.you : null, p.isHost ? t.hostTag : null, p.isBot ? t.botTag : null].filter(Boolean).join(' · ') || undefined}
                 sticker={p.sticker}
-                status={online.has(p.id) || p.id === me.id ? { text: t.connected, tone: 'ok' } : { text: t.away, tone: 'muted' }}
+                status={
+                  p.isBot
+                    ? undefined
+                    : online.has(p.id) || p.id === me.id
+                      ? { text: t.connected, tone: 'ok' }
+                      : { text: t.away, tone: 'muted' }
+                }
               />
             </li>
           ))}

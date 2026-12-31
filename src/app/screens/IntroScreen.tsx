@@ -14,8 +14,10 @@ export function IntroScreen() {
   const [confirming, setConfirming] = useState(false);
   if (editing) return <SelfieEditor onDone={() => setEditing(false)} />;
 
-  const readyN = snap.players.filter((p) => p.ready).length;
-  const total = snap.players.length;
+  // Botarna är alltid klara; räkningen gäller gästerna, som läser sin roll och gör selfien.
+  const guests = snap.players.filter((p) => !p.isBot);
+  const readyN = guests.filter((p) => p.ready).length;
+  const total = guests.length;
   const allReady = readyN === total;
   const advance = () => void act(() => transport.advance(session));
   // Selfien från förra spelet går att återanvända om den togs med samma kännetecken och karaktär (märket och
@@ -42,7 +44,7 @@ export function IntroScreen() {
   };
   const openSelfie = { label: me.hasSelfie ? t.retake : t.openSelfie, onClick: () => setEditing(true) };
 
-  const now = isHost && me.ready ? t.nowIntroHost(readyN, total) : me.ready ? t.nowIntroDone : t.nowIntro;
+  const now = isHost && me.ready ? (allReady ? t.nowIntroHostAll : t.nowIntroHost(readyN, total)) : me.ready ? t.nowIntroDone : t.nowIntro;
   // En guldfylld handling: först spelarens egen selfie, sedan värdens start.
   const primary = !me.ready ? openSelfie : isHost ? startRound : null;
   const secondary = [!me.ready ? useSaved : null, !me.ready && isHost ? startRound : null, me.ready ? openSelfie : null];

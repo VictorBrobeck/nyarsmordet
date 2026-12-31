@@ -52,7 +52,7 @@ export function RevealScreen() {
 
   const chip = (id: string | null) => {
     const p = playerById(players, id);
-    return p ? <PlayerChip name={playerLabel(idx, p)} sub={charTitle(idx, p.charId, lang)} sticker={p.sticker} selfie={selfies[p.id]} size="large" /> : null;
+    return p ? <PlayerChip name={playerLabel(idx, p, lang)} sub={charTitle(idx, p.charId, lang)} sticker={p.sticker} selfie={selfies[p.id]} size="large" /> : null;
   };
 
   return (

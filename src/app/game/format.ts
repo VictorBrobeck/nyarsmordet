@@ -80,12 +80,13 @@ export function playerCharacter(idx: WorldIndex | null, p: PublicPlayer | undefi
 
 /**
  * Namnet överallt (Victors testspel 1): spelarens förnamn + karaktärens efternamn, "Victor af Lejonklo".
- * Innan spelaren har en karaktär: namnet hen skrev.
+ * Innan spelaren har en karaktär: namnet hen skrev. En bot heter som sin karaktär i världen.
  */
-export function playerLabel(idx: WorldIndex | null, p: PublicPlayer | undefined, _lang?: Lang): string {
+export function playerLabel(idx: WorldIndex | null, p: PublicPlayer | undefined, lang: Lang = 'sv'): string {
   if (!p) return '';
   const c = playerCharacter(idx, p);
-  return c ? playerDisplayName(p.name, c) : p.name;
+  if (!c) return p.name;
+  return p.isBot ? c.name[lang] : playerDisplayName(p.name, c);
 }
 
 /** Karaktärens korta titel ("självutnämnd baron"), som undertext under namnet. */

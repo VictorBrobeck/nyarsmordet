@@ -87,7 +87,7 @@ test('fyra spelare spelar från lobby till avslöjande', async ({ page, context 
   await page.getByRole('button', { name: 'Vänta' }).click();
   await expect(page.getByRole('heading', { name: 'Din hemliga roll' })).toBeVisible();
   for (const p of guests) await p.getByRole('button', { name: /Gör selfien|Take the selfie/ }).click().then(() => p.getByRole('button', { name: /Hoppa över|Skip/ }).click());
-  await expect(page.getByText(`${N} av ${N} är klara. Starta omgång 1 när alla har läst.`)).toBeVisible();
+  await expect(page.getByText('Alla är klara. Tryck Starta omgång 1.')).toBeVisible();
   await page.getByRole('button', { name: 'Starta omgång 1' }).click();
 
   // Gästgalleriet: alla gäster med alla kännetecken, går att öppna under hela spelet.

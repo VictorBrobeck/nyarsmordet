@@ -15,6 +15,7 @@ export interface LobbyPlayer {
   name: string;
   /** Karaktären servern delat ut, eller null. */
   charId: string | null;
+  isBot?: boolean;
 }
 
 export interface CaseRequest {
@@ -34,7 +35,7 @@ export function castFor(idx: WorldIndex, players: readonly LobbyPlayer[], seed: 
   return players.map((p) => {
     const ch = p.charId && idx.characters.has(p.charId) ? idx.characters.get(p.charId) : free.shift();
     if (!ch) throw new Error('Det finns inte kännetecken till alla spelare');
-    return { id: p.id, name: p.name, charId: ch.id };
+    return { id: p.id, name: p.name, charId: ch.id, ...(p.isBot ? { isBot: true } : {}) };
   });
 }
 

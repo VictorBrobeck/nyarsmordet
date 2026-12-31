@@ -32,6 +32,8 @@ export interface SeedPlayer {
   id: string;
   name: string;
   charId: string;
+  /** En bot behåller karaktärens namn i världen (playerLabel visar samma). */
+  isBot?: boolean;
 }
 
 /**
@@ -43,7 +45,7 @@ export function withPlayerNames(idx: WorldIndex, players: readonly SeedPlayer[])
   const characters = new Map(idx.characters);
   for (const p of players) {
     const ch = idx.characters.get(p.charId);
-    if (!ch) continue;
+    if (!ch || p.isBot) continue;
     const name = playerDisplayName(p.name, ch);
     characters.set(p.charId, { ...ch, name: { sv: name, en: name }, honorific: undefined });
   }
