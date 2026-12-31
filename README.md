@@ -35,7 +35,7 @@ npm run build        # PWA i dist/
 
 | Test | Vad |
 |---|---|
-| `smoke.spec.ts` | Röktestet: en värd och 4 spelare, **var och en i en egen browser context** (390 × 844, mörkt läge), går hela spelet: skapa, gå med med kod (en spelare på engelska), roll, selfie (låtsaskamera med ansikte för värden, filval för en spelare, extra klistermärken, en hoppar över), gästgalleriet, rader, ångra, filter, ordning, tidsfönster, häktning med fråga och tvingat kort, nästa omgång, gruppens val, dom, avslöjande, avsluta. Kontrollerar också att UI:t aldrig tystar den häktade. Varje skärm sparas i `shots/` och kontrolleras mot stilguiden (`e2e/style-audit.ts`: en primärhandling längst ner, guld bara på klickbart, tryckytor ≥ 44 px, ingen text < 15 px, inga interna id:n, valt = fyllning, klistermärken ≥ 32 px). |
+| `smoke.spec.ts` | Röktestet: en värd och 4 spelare, **var och en i en egen browser context** (390 × 844, mörkt läge), går hela spelet: skapa, gå med med kod (en spelare på engelska), roll, selfie (låtsaskamera med ansikte för värden, filval för en spelare, extra klistermärken, en hoppar över), gästgalleriet, rader, ångra, filter, ordning, tidsfönster, häktning med fråga och tvingat kort, nästa omgång, gruppens val (häkta/behåll), omgång 3–5, slutröstningen, avslöjande, avsluta. Kontrollerar också att UI:t aldrig tystar den häktade. Varje skärm sparas i `shots/` och kontrolleras mot stilguiden (`e2e/style-audit.ts`: en primärhandling längst ner, guld bara på klickbart, tryckytor ≥ 44 px, ingen text < 15 px, inga interna id:n, valt = fyllning, klistermärken ≥ 32 px). |
 | `flow.spec.ts` | Samma spel i fyra flikar i en context över den riktiga `LocalTransport` (`?transport=local`, BroadcastChannel). Skärmdumpar i `test-results/screens/`. |
 | `selfie-ram.spec.ts` | Selfiens huvudram, autojustering med MediaPipe, karikatyr/foto. Skärmdumpar i `test-results/selfie-ram/`. |
 | `start.spec.ts` | Startsidan utan horisontell scroll. |
@@ -53,7 +53,7 @@ Miljövariabler för Playwright:
 |---|---|
 | `npm run generate -- --world <sökväg> --players <n> --seed <s> [--lang sv\|en]` | Genererar ett fall och skriver ut roller, alla rader renderade, falska rader och pusselbitar markerade, lösarens resultat och kontrollerna före start. **Visar lösningen** – bara för utvecklare och världsskrivare. Exempel: `npm run generate -- --world src/worlds/silvervik.json --players 14 --seed 7 --lang en` |
 | `npm run validate:world -- <sökväg>` | Validerar en världsfil mot `docs/world/world.schema.json` (strikt ajv) och motorns krav: id-referenser, symmetriska dörrar, ankarfönster (`^anchor:([a-z0-9_-]+?)([+-]\d+)?$`), platshållare i mallar, exakt ett prop-kännetecken per karaktär, antal olika prop-stickers (sänker max antal spelare) och stickers som saknas i `public/stickers/` (varning). Exempel: `npm run validate:world -- docs/world/world.json` |
-| `npm run simulate [-- --cases 40 --plays 5]` | Spelar tusentals simulerade spel per värld och spelarantal och skriver `docs/SIMULATION.md` med rekommenderat `maxRounds`. |
+| `npm run simulate [-- --cases 40 --plays 5 --players 4,8,12,16]` | Spelar simulerade spel enligt reglerna (5 omgångar, 5 rader, slutröstning) per värld, nivå och spelarantal och skriver `docs/SIMULATION.md` med lösningsgrad, vinst, lika röster och andelen kompakta fall. |
 | `npm run review:metrics` | Mått för Lekas granskning (rumsfördelning, utfyllnad, ensamma pekande rader) per spelarantal. |
 
 ## Byta värld
