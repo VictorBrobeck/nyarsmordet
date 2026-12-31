@@ -315,6 +315,27 @@ export function presenceLine(
   return ok(b, d) ? d : null;
 }
 
+/** Punkt 7 (31 dec): ägaren ser personen bära på föremålet (mordvapnet efter att det tagits) i rummet. */
+export function carriedLine(
+  b: BuildContext,
+  rng: Rng,
+  owner: string,
+  subject: string,
+  room: string,
+  within: Interval,
+  mode: RefMode,
+  objectId: string,
+): Draft | null {
+  const t = pickTemplate(b, rng, 'objectCarried', (x) => needs(x, 'person') && needs(x, 'object'), owner);
+  if (!t) return null;
+  const time = choosePhrase(b, rng, within, { owner, crowded: b.idx.rooms.get(room)?.crowded });
+  if (!time) return null;
+  const person = personRef(b, rng, subject, t, mode, inDark(b, timeInterval(time, b.idx)));
+  if (!person) return null;
+  const d: Draft = { ownerId: owner, type: 'objectCarried', templateId: t.id, time, room, person, objectId };
+  return ok(b, d) ? d : null;
+}
+
 /**
  * Ägaren i `room` ser personen gå mellan `room` och `room2`. Byggs bara ur en riktig övergång i
  * simuleringen inom `within`; mallens riktning (direction) följer övergången och tidsfrasen omfattar den.
@@ -431,6 +452,8 @@ export interface FalseLineInput {
   load: ReadonlyMap<string, number>;
   maxLoad: number;
   avoid: (d: Draft) => boolean;
+  /** Minsta antal motsägande vittnen (EngineConfig.falseLineWitnesses). */
+  minWitnesses?: number;
 }
 
 /**
@@ -501,7 +524,7 @@ export function makeFalseLine(b: BuildContext, rng: Rng, input: FalseLineInput):
         break;
       }
     }
-    if (witnesses.length >= 2) return { line, witnesses };
+    if (witnesses.length >= (input.minWitnesses ?? 2)) return { line, witnesses };
   }
   return null;
 }

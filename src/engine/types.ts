@@ -113,7 +113,7 @@ export interface GeneratedCase {
   decoys: string[];
   /** Oskyldiga utan alibi som syns gå till/från mordrummet strax före fönstret (lockrader). */
   lures: string[];
-  /** Alla rader, 10 per spelare, sorterade per ägare och tid. */
+  /** Alla rader, 5 per spelare, sorterade per ägare och tid. */
   observations: Observation[];
   meta: Record<string, LineMeta>;
   /** Startmisstankar: vilka 1–2 andra varje spelares rader pekar mot. */
@@ -122,6 +122,11 @@ export interface GeneratedCase {
   positions: Record<string, number[]>;
   victimTimeline: VictimSegment[];
   herrings: HerringEvent[];
+  /**
+   * Sant när fallet kommer ur generatorns kompakta reservnivå (COMPACT_FALLBACK): de strikta kraven gick inte
+   * att uppfylla med 5 rader per spelare (i praktiken vid 4 spelare, OPEN-QUESTIONS B10).
+   */
+  compact?: boolean;
 }
 
 export type Difficulty = 'easy' | 'medium';
@@ -142,8 +147,12 @@ export interface GenerateOptions {
 export interface EngineConfig {
   /** Iakttagelser per spelare (Victors testspel 1: 5). */
   observationsPerPlayer: number;
-  /** Vid exakt 4 spelare räcker inte 5 rader till alla pusselbitar (2 innehavare var + falska rader med vittnen). */
-  observationsAtFourPlayers: number;
+  /** Hur många spelare som har varje avgörande pusselbit (beslut 29 dec: 2). */
+  clueHolders: number;
+  /** Hur många oskyldiga som minst ska ha en sann rad som motsäger varje falsk rad (2). */
+  falseLineWitnesses: number;
+  /** Fallet ska gå att lösa även när vilken enskild spelare som helst sitter häktad. */
+  requireDetainedSolvable: boolean;
   /** Medhjälpare finns från detta antal spelare (spec: 9, kan sänkas till 8). */
   accompliceMinPlayers: number;
   falseLinesMurderer: [number, number];

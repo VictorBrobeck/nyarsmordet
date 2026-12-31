@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkCase, contextFor, lineRuleFailures } from '../src/engine/checks';
 import { difficultyProfile, herringTarget, lureTarget } from '../src/engine/difficulty';
-import { DEFAULT_CONFIG, generateCase } from '../src/engine/generator';
+import { configFor, generateCase } from '../src/engine/generator';
 import { parseLine, resolvePerson, timeInterval } from '../src/engine/lines';
 import type { GeneratedCase, Observation } from '../src/engine/types';
 import { buildWorldIndex, type World, type WorldIndex } from '../src/engine/world';
@@ -105,7 +105,7 @@ describe('Lekas granskning 29 dec', () => {
           const herrings = c.observations.filter((o) => o.type === 'redHerring').length;
           expect(herrings).toBeGreaterThanOrEqual(n >= 9 ? 2 : 1);
           expect(herrings).toBeGreaterThanOrEqual(herringTarget(n, difficultyProfile('medium')));
-          expect(checkCase(w.idx, c, DEFAULT_CONFIG).failures).toEqual([]);
+          expect(checkCase(w.idx, c, configFor(c)).failures).toEqual([]);
         }
       }
     }
@@ -186,7 +186,7 @@ describe('svårighetsnivåer', () => {
           for (const d of ['easy', 'medium'] as const) {
             const c = gen(w, n, s, d);
             expect(c.difficulty).toBe(d);
-            expect(checkCase(w.idx, c, DEFAULT_CONFIG).failures, `${w.name} ${n} ${s} ${d}`).toEqual([]);
+            expect(checkCase(w.idx, c, configFor(c)).failures, `${w.name} ${n} ${s} ${d}`).toEqual([]);
           }
         }
       }

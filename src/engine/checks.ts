@@ -215,9 +215,9 @@ export interface CheckReport {
   failures: string[];
 }
 
-/** Antal iakttagelser per spelare för ett spelarantal (OPEN-QUESTIONS B10). */
-export function observationsFor(cfg: EngineConfig, players: number): number {
-  return players <= 4 ? cfg.observationsAtFourPlayers : cfg.observationsPerPlayer;
+/** Antal iakttagelser per spelare: 5 vid alla spelarantal (Victor 30 dec, OPEN-QUESTIONS B10). */
+export function observationsFor(cfg: EngineConfig, _players: number): number {
+  return cfg.observationsPerPlayer;
 }
 
 /** Alla kontroller före start. Snabba kontroller först, lösarkörningar sist. */
@@ -234,12 +234,12 @@ export function checkCase(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfig):
   if (new Set(stickers).size !== stickers.length) failures.push('två karaktärer har samma prop-sticker');
   if ((c.solution.accompliceId !== undefined) !== (c.playerCount >= cfg.accompliceMinPlayers)) failures.push('medhjälpare fel');
 
-  for (const f of contradictions(c, lc)) if (f.owners.length < 2) failures.push(`falsk rad ${f.id} motsägs av ${f.owners.length}`);
+  for (const f of contradictions(c, lc)) if (f.owners.length < cfg.falseLineWitnesses) failures.push(`falsk rad ${f.id} motsägs av ${f.owners.length}`);
 
   const holders = clueHolders(c, lc);
   for (const kind of expectedClues(idx, c)) {
     const n = holders[kind].length;
-    if (n !== CLUE_HOLDER_COUNT) failures.push(`pusselbit ${kind} finns hos ${n}`);
+    if (n !== cfg.clueHolders) failures.push(`pusselbit ${kind} finns hos ${n}`);
   }
   failures.push(...lineRuleFailures(idx, c, lc));
 
@@ -269,7 +269,7 @@ export function checkCase(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfig):
   if (innocentsWithoutAlibi(c, lc, full).length < noAlibiTarget(c.playerCount)) failures.push('för få oskyldiga utan alibi');
   if (wrongOrderSuspects(c, lc, full).length === 0) failures.push('fel ordning pekar inte mot någon annan');
 
-  for (const id of players) {
+  for (const id of cfg.requireDetainedSolvable ? players : []) {
     const res = solveVisible(c, lc, cfg, [id]);
     if (!isCorrect(res, c.solution)) {
       failures.push(`olösbart när ${id} är häktad: ${res.reason ?? 'fel svar'}`);

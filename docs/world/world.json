@@ -8,8 +8,8 @@
       "en": "The New Year's Murder at Villa Silvervik"
     },
     "intro": {
-      "sv": "Nyårsafton 1936 på Villa Silvervik i Saltsjöbaden. Orkestern spelar, champagnen flödar och varenda gäst har något att dölja. Strax före tolvslaget hittas någon död – och mördaren är fortfarande bland er.",
-      "en": "New Year's Eve 1936 at Villa Silvervik, on the coast outside Stockholm. The orchestra plays, the champagne flows and every single guest has something to hide. Shortly before midnight someone is found dead – and the murderer is still among you."
+      "sv": "Nyårsafton 1936 på {place} i Saltsjöbaden. Orkestern spelar, champagnen flödar och varenda gäst har något att dölja. Strax före tolvslaget hittas någon död – och mördaren är fortfarande bland er.",
+      "en": "New Year's Eve 1936 at {place}, on the coast outside Stockholm. The orchestra plays, the champagne flows and every single guest has something to hide. Shortly before midnight someone is found dead – and the murderer is still among you."
     },
     "partyStart": "21:00",
     "partyEnd": "01:00",
@@ -416,8 +416,8 @@
         "en": "he"
       },
       "title": {
-        "sv": "baron av egen nåd",
-        "en": "baron by his own decree"
+        "sv": "självutnämnd baron",
+        "en": "self-proclaimed baron"
       },
       "bio": {
         "sv": "Bär den höga hatten som en krona, kysser varje hand i salongen och har en ny anfader att skryta med var femte minut.",
@@ -1720,8 +1720,8 @@
         "en": "tight-lipped private secretary"
       },
       "bio": {
-        "sv": "Har skrivit varenda hemligt brev i huset på maskin och håller de knallröda läpparna hårt stängda om vartenda ett.",
-        "en": "Has typed every secret letter in the house and keeps her bright red lips firmly sealed about each and every one."
+        "sv": "Har skrivit varenda hemligt brev i huset på maskin och håller de knallröda läpparna hårt stängda om dem.",
+        "en": "Has typed every secret letter in the house and keeps her bright red lips firmly sealed about all of them."
       },
       "traits": [
         {
@@ -1821,8 +1821,8 @@
         "en": "she"
       },
       "title": {
-        "sv": "filmregissör",
-        "en": "film director"
+        "sv": "stumfilmens skandalregissör",
+        "en": "scandalous director of the silent screen"
       },
       "bio": {
         "sv": "Ser hela livet som en filmscen, slår ihop filmklappan när någon kliver in genom dörren och ropar ”Tagning!” så fort någon snubblar.",
@@ -2151,8 +2151,8 @@
         "en": "old-school stage magician"
       },
       "bio": {
-        "sv": "Drar mynt ur öron och plånböcker ur fickor – och lämnar tillbaka dem, för det mesta. Ur den höga hatten har han redan trollat fram tre kaniner och en förvånad kypare.",
-        "en": "Pulls coins from ears and wallets from pockets – and gives them back, mostly. His top hat has already produced three rabbits and one very surprised waiter."
+        "sv": "Drar mynt ur öron och plånböcker ur fickor – och lämnar tillbaka dem, för det mesta. Ur sin trollkarlshatt har han redan trollat fram tre kaniner och en förvånad kypare.",
+        "en": "Pulls coins from ears and wallets from pockets – and gives them back, mostly. His magician's hat has already produced three rabbits and one very surprised waiter."
       },
       "traits": [
         {
@@ -2264,7 +2264,7 @@
         "en": "‘French’ master chef"
       },
       "bio": {
-        "sv": "Säger ”oh là là” var tionde sekund, snurrar på den vaxade mustaschen och svär på bred gävledialekt när han bränner sig.",
+        "sv": "Säger ”oh là là” var tionde sekund, snurrar på den vaxade mustaschen och svär på bred gävlemål när han bränner sig.",
         "en": "Says ‘ooh là là’ every ten seconds, twirls his waxed moustache and swears in broad Swedish dialect whenever he burns himself."
       },
       "traits": [
@@ -3505,6 +3505,66 @@
         "room",
         "object"
       ]
+    },
+    {
+      "id": "carry-holding",
+      "type": "objectCarried",
+      "text": {
+        "sv": "{time}, {room}: {person} bar på {object}.",
+        "en": "{time}, {room}: {person} was carrying {object}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person",
+        "object"
+      ],
+      "personAs": "trait"
+    },
+    {
+      "id": "carry-under-arm",
+      "type": "objectCarried",
+      "text": {
+        "sv": "{time}, {room}: {person} gick omkring med {object} under armen.",
+        "en": "{time}, {room}: {person} was walking about with {object} under one arm."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person",
+        "object"
+      ],
+      "personAs": "trait"
+    },
+    {
+      "id": "carry-hiding",
+      "type": "objectCarried",
+      "text": {
+        "sv": "{time}, {room}: {person} försökte gömma {object}.",
+        "en": "{time}, {room}: {person} was trying to hide {object}."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person",
+        "object"
+      ],
+      "personAs": "trait"
+    },
+    {
+      "id": "carry-weighing",
+      "type": "objectCarried",
+      "text": {
+        "sv": "{time}, {room}: {person} vägde {object} i handen.",
+        "en": "{time}, {room}: {person} was weighing {object} in one hand."
+      },
+      "requires": [
+        "time",
+        "room",
+        "person",
+        "object"
+      ],
+      "personAs": "trait"
     }
   ],
   "forcedCardTemplates": [
@@ -3745,5 +3805,59 @@
       },
       "heard": true
     }
-  ]
+  ],
+  "story": {
+    "clock": {
+      "start": "00:30",
+      "stepMinutes": 15
+    },
+    "intro": {
+      "sv": "Någon har ringt polisen i Stockholm. Polisen kommer med ångbåten, som lägger till vid bryggan nedanför {place} kl. {arrival}. Varenda gäst har något att dölja – du har själv något polisen inte får hitta. Peka ut mördaren innan båten lägger till. Annars gräver polisen i allas förflutna, och mördaren försvinner i villervallan.",
+      "en": "Someone has telephoned the police in Stockholm. They are coming on the steamer, which docks at the jetty below {place} at {arrival}. Every guest has something to hide – you have something yourself that the police must not find. Name the murderer before the boat docks. Otherwise the police will dig into everyone's past, and the murderer will vanish in the confusion."
+    },
+    "secretHint": {
+      "sv": "Det här får polisen inte hitta.",
+      "en": "This is what the police must not find."
+    },
+    "clockLabel": {
+      "sv": "Klockan på {place}",
+      "en": "The time at {place}"
+    },
+    "arrival": {
+      "sv": "Ångbåten lägger till kl. {arrival}",
+      "en": "The steamer docks at {arrival}"
+    },
+    "lastRound": {
+      "sv": "Ångbåten visslar ute på fjärden – sista omgången",
+      "en": "The steamer whistles out on the bay – last round"
+    },
+    "finalVote": {
+      "title": {
+        "sv": "Ångbåten lägger till",
+        "en": "The steamer docks"
+      },
+      "text": {
+        "sv": "Visslan ljuder vid bryggan nedanför {place}, och polisen kliver i land. Peka ut mördaren innan någon hinner smita i villervallan.",
+        "en": "The whistle sounds at the jetty below {place}, and the police step ashore. Name the murderer before anyone can slip away in the confusion."
+      }
+    },
+    "signal": {
+      "sv": "Ångbåtsvisslan",
+      "en": "The steamer's whistle"
+    },
+    "address": {
+      "sv": "Adress: {address}",
+      "en": "Address: {address}"
+    },
+    "outcome": {
+      "group": {
+        "sv": "Polisen för bort den dömda i handbojor. De andra gästernas hemligheter får stanna i {place}.",
+        "en": "The police lead the convicted away in handcuffs. The other guests' secrets can stay at {place}."
+      },
+      "murderer": {
+        "sv": "Polisen gräver i allas förflutna, och i villervallan försvinner mördaren ut i natten.",
+        "en": "The police dig into everyone's past, and in the confusion the murderer slips away into the night."
+      }
+    }
+  }
 }

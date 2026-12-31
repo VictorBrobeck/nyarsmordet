@@ -98,3 +98,26 @@ Gemensamma för alla roller. `match` visar den sanna raden (`{line}`) med `{room
 Valideringen i appen kontrollerar dessutom det som JSON-schemat inte kan uttrycka: unika id:n, att alla rums-/föremålsreferenser finns, att varje `sticker` finns bland Vizors klistermärken och att det finns minst 16 olika prop-märken.
 
 Validera schemat: `npx ajv-cli validate --spec=draft2020 -s world.schema.json -d world.json`.
+
+## Storyn (`story`, valfri)
+
+Ramen runt spelet (Victor 30–31 dec, OPEN-QUESTIONS B29–B30). All text som rör tidspressen ligger här och ingenstans i appens komponenter, så att storyn kan bytas med bara text (t.ex. en ren ångbåtsstory utan polis).
+
+| Fält | Visas | Exempel (Silvervik) |
+|---|---|---|
+| `clock.start`, `clock.stepMinutes` | Klockan i omgång 1 och hur mycket den flyttas fram per omgång. Sista omgången och slutröstningen visar `start + (5 − 1) × steg` = `{arrival}`. | `"00:30"`, `15` → 00.30 … 01.30 |
+| `intro` | Överst på rollkortet, efter `meta.intro` | "Någon har ringt polisen i Stockholm …" |
+| `secretHint` | Under rubriken Hemlighet | "Det här får polisen inte hitta." |
+| `clockLabel` | Klockans rubrik | "Klockan på {place}" |
+| `arrival` | Under klockan i omgång 1–4 | "Ångbåten lägger till kl. {arrival}" |
+| `lastRound` | Under klockan i sista omgången, med visslan | "Ångbåten visslar ute på fjärden – sista omgången" |
+| `finalVote.title`, `finalVote.text` | Klockan och kortet i slutröstningen | "Ångbåten lägger till", "Visslan ljuder vid bryggan nedanför {place} …" |
+| `signal` | Tillgänglig text för den visuella signalen (visslan) | "Ångbåtsvisslan" |
+| `address` | Raden med adressen när värden fyllt i en | "Adress: {address}" |
+| `outcome.group`, `outcome.murderer` | Slutraden i avslöjandet | "Polisen för bort den dömda i handbojor …" |
+
+Platshållare: `{place}` (värdens platsnamn, annars `house.name`), `{address}` (värdens adress) och `{arrival}` (klockslaget i sista omgången). `meta.intro` får också använda `{place}`. Texterna visas alltid som ren text.
+
+## Radtypen `objectCarried` (valfri)
+
+Mallar av typen `objectCarried` med `{person}` och `{object}` ("{time}, {room}: {person} bar på {object}.") används av generatorn för att visa vem som hade mordvapnet tidigare på kvällen (OPEN-QUESTIONS B34). Personen beskrivs alltid med signalement (`personAs: "trait"`). Saknas mallarna hoppar generatorn över de raderna.

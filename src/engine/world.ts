@@ -119,7 +119,9 @@ export type ObservationType =
   | 'lastSeen'
   | 'foundDead'
   | 'redHerring'
-  | 'objectMissing';
+  | 'objectMissing'
+  /** Någon (signalement) bar på ett föremål, i spelet mordvapnet innan det försvann (punkt 7, 31 dec). Valfri i världen. */
+  | 'objectCarried';
 export const OBSERVATION_TYPES: readonly ObservationType[] = [
   'movement',
   'presence',
@@ -128,6 +130,7 @@ export const OBSERVATION_TYPES: readonly ObservationType[] = [
   'foundDead',
   'redHerring',
   'objectMissing',
+  'objectCarried',
 ];
 
 export type Placeholder = 'time' | 'anchor' | 'room' | 'room2' | 'person' | 'trait' | 'object' | 'sound' | 'victim';
@@ -160,6 +163,23 @@ export interface RedHerring {
   heard?: boolean;
 }
 
+/**
+ * Ramen runt spelet (punkt 3, 31 dec): tidspress, klocka per omgång och slutröstning. All storytext ligger här
+ * så att den kan bytas med bara text. Platshållare: {place}, {address}, {arrival}.
+ */
+export interface Story {
+  clock: { start: string; stepMinutes: number };
+  intro: Localized;
+  secretHint?: Localized;
+  clockLabel: Localized;
+  arrival: Localized;
+  lastRound: Localized;
+  finalVote: { title: Localized; text: Localized };
+  signal: Localized;
+  address?: Localized;
+  outcome?: { group?: Localized; murderer?: Localized };
+}
+
 export interface World {
   $schema?: string;
   meta: {
@@ -181,6 +201,7 @@ export interface World {
   observationTemplates: ObservationTemplate[];
   forcedCardTemplates: ForcedCardTemplate[];
   redHerrings: RedHerring[];
+  story?: Story;
 }
 
 /** Absolut maxantal spelare enligt specen. */
@@ -264,6 +285,14 @@ export function selectableCharacters(idx: WorldIndex): Map<string, Character> {
     if (!isExtraSticker(s) && !out.has(s)) out.set(s, c);
   }
   return out;
+}
+
+/**
+ * Karaktärerna servern får dela ut (punkt 8, 31 dec): alla med ett riktigt kännetecken (inte extra-märken).
+ * Servern ger varje spelare en på måfå och aldrig två med samma kännetecken (16 fysiska rekvisita i Silvervik).
+ */
+export function castPool(world: World): { charId: string; sticker: string }[] {
+  return world.characters.map((c) => ({ charId: c.id, sticker: propSticker(c) })).filter((c) => !isExtraSticker(c.sticker));
 }
 
 /**

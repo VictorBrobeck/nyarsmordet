@@ -453,9 +453,10 @@
               "lastSeen",
               "foundDead",
               "redHerring",
-              "objectMissing"
+              "objectMissing",
+              "objectCarried"
             ],
-            "description": "presence är TILLÄGG (X var i rummet)."
+            "description": "presence är TILLÄGG (X var i rummet). objectCarried (valfri): {person} bar på {object}; generatorn använder den för mordvapnet innan det försvann."
           },
           "text": {
             "$ref": "#/$defs/localized",
@@ -566,6 +567,98 @@
           "heard": {
             "type": "boolean",
             "description": "Händelsen hörs i stället för att synas (skrik, smäll). Bara sådana används när ett ankare med dark pågår"
+          }
+        }
+      }
+    },
+    "story": {
+      "type": "object",
+      "description": "Valfri ram runt spelet (punkt 3, 31 dec): tidspressen, klockan som flyttas fram varje omgång och slutröstningen. All text här, inget i komponenterna, så att storyn kan bytas med bara text. Platshållare: {place} (platsnamnet, valfritt ifyllt av värden), {address}, {arrival} (klockslaget i sista omgången).",
+      "required": [
+        "clock",
+        "intro",
+        "clockLabel",
+        "arrival",
+        "lastRound",
+        "finalVote",
+        "signal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "clock": {
+          "type": "object",
+          "required": [
+            "start",
+            "stepMinutes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/time",
+              "description": "Klockan i omgång 1"
+            },
+            "stepMinutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120,
+              "description": "Hur mycket klockan flyttas fram per omgång"
+            }
+          }
+        },
+        "intro": {
+          "$ref": "#/$defs/localized",
+          "description": "Tidspressen, visas överst på rollkortet"
+        },
+        "secretHint": {
+          "$ref": "#/$defs/localized",
+          "description": "Under rubriken Hemlighet på rollkortet"
+        },
+        "clockLabel": {
+          "$ref": "#/$defs/localized",
+          "description": "Klockans rubrik, t.ex. 'Klockan på {place}'"
+        },
+        "arrival": {
+          "$ref": "#/$defs/localized",
+          "description": "Vad som händer kl. {arrival}"
+        },
+        "lastRound": {
+          "$ref": "#/$defs/localized",
+          "description": "Signalen i sista omgången"
+        },
+        "finalVote": {
+          "type": "object",
+          "required": [
+            "title",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/localized"
+            },
+            "text": {
+              "$ref": "#/$defs/localized"
+            }
+          }
+        },
+        "signal": {
+          "$ref": "#/$defs/localized",
+          "description": "Tillgänglig text för den visuella signalen"
+        },
+        "address": {
+          "$ref": "#/$defs/localized",
+          "description": "Raden med adressen när värden fyllt i en"
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "group": {
+              "$ref": "#/$defs/localized"
+            },
+            "murderer": {
+              "$ref": "#/$defs/localized"
+            }
           }
         }
       }

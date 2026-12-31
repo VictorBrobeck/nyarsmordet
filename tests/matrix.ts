@@ -16,7 +16,7 @@ import {
   wrongOrderSuspects,
 } from '../src/engine/checks';
 import { DEFAULT_CONFIG, observationsFor } from '../src/engine/generator';
-import { parseLine, renderObservation } from '../src/engine/lines';
+import { parseLine, renderObservation, timeInterval } from '../src/engine/lines';
 import { evaluate } from '../src/engine/solver';
 import type { GeneratedCase } from '../src/engine/types';
 import { LANGS, propSticker, type Character } from '../src/engine/world';
@@ -32,7 +32,11 @@ export function verifyCase(w: TestWorld, c: GeneratedCase, checkPairs: boolean):
   const ids = c.cast.map((m) => m.charId);
   const M = c.solution.murderMinute;
 
-  // Exakt 5 iakttagelser per spelare (7 vid 4 spelare).
+  // Reservnivån (bara när de strikta kraven inte går, i praktiken 4 spelare): 1 innehavare per pusselbit,
+  // 1 motsägelse per lögn, inget krav på lösbart med varje enskild häktad (generator.ts COMPACT_FALLBACK).
+  const holdersMin = c.compact ? 1 : 2;
+  if (c.compact && c.playerCount > 4) f.push('kompakt fall vid fler än 4 spelare');
+  // Exakt 5 iakttagelser per spelare, vid alla spelarantal.
   const want = observationsFor(DEFAULT_CONFIG, ids.length);
   for (const id of ids) {
     const n = c.observations.filter((o) => o.ownerId === id).length;
@@ -48,20 +52,31 @@ export function verifyCase(w: TestWorld, c: GeneratedCase, checkPairs: boolean):
 
   // Varje falsk rad motsägs av minst 2 sanna rader hos olika oskyldiga.
   const falseCount = c.observations.filter((o) => c.meta[o.id]?.isFalse).length;
-  if (falseCount < 2) f.push('för få falska rader');
-  for (const x of contradictions(c, lc)) if (x.owners.length < 2) f.push(`falsk ${x.id}: ${x.owners.length} motsägelser`);
+  if (falseCount < holdersMin) f.push('för få falska rader');
+  for (const x of contradictions(c, lc)) if (x.owners.length < holdersMin) f.push(`falsk ${x.id}: ${x.owners.length} motsägelser`);
 
   // Avgörande pusselbitar hos 2–3 spelare.
   const holders = clueHolders(c, lc);
   for (const k of expectedClues(idx, c)) {
     const n = holders[k].length;
-    if (n < 2 || n > 3) f.push(`${k}: ${n} innehavare`);
+    if (n < holdersMin || n > 3) f.push(`${k}: ${n} innehavare`);
+  }
+
+  // Punkt 7: minst en sann rad placerar mordvapnet hos mördaren tidigare, med signalement (aldrig namn).
+  if ((idx.templatesByType.get('objectCarried') ?? []).length > 0) {
+    const carried = c.observations.filter((o) => o.type === 'objectCarried');
+    if (!carried.some((o) => o.objectId === c.solution.weaponId && o.person?.charId === c.solution.murdererId)) f.push('ingen rad med vapnet hos mördaren');
+    for (const o of carried) {
+      if (o.person?.via !== 'trait') f.push(`vapenrad med namn: ${o.id}`);
+      if (c.meta[o.id]?.isFalse) f.push(`vapenrad falsk: ${o.id}`);
+      if (timeInterval(o.time, idx).to >= M) f.push(`vapenrad efter mordet: ${o.id}`);
+    }
   }
 
   // Lösaren: unikt svar med alla rader, och med varje enskild spelare häktad.
   const full = solveVisible(c, lc, DEFAULT_CONFIG);
   if (!isCorrect(full, c.solution)) f.push(`lösaren: ${full.reason}`);
-  for (const id of ids) {
+  for (const id of c.compact ? [] : ids) {
     if (!isCorrect(solveVisible(c, lc, DEFAULT_CONFIG, [id]), c.solution)) f.push(`häktad ${id} gör fallet olösbart`);
   }
 

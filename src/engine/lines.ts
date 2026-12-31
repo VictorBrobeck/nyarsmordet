@@ -135,6 +135,7 @@ export function parseLine(obs: Observation, ctx: LineContext): ParsedLine {
   switch (obs.type) {
     case 'presence':
     case 'redHerring':
+    case 'objectCarried':
       about([obs.room]);
       break;
     case 'movement':

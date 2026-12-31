@@ -404,6 +404,10 @@
     { "id": "around-anchor", "precision": "relative", "relation": "around", "text": { "sv": "kring {anchor}", "en": "around {anchor}" } }
   ],
   "observationTemplates": [
+    { "id": "carry-holding", "type": "objectCarried", "text": { "sv": "{time}, {room}: {person} bar på {object}.", "en": "{time}, {room}: {person} was carrying {object}." }, "requires": ["time", "room", "person", "object"], "personAs": "trait" },
+    { "id": "carry-under-arm", "type": "objectCarried", "text": { "sv": "{time}, {room}: {person} gick omkring med {object} under armen.", "en": "{time}, {room}: {person} was walking about with {object} under one arm." }, "requires": ["time", "room", "person", "object"], "personAs": "trait" },
+    { "id": "carry-hiding", "type": "objectCarried", "text": { "sv": "{time}, {room}: {person} försökte gömma {object}.", "en": "{time}, {room}: {person} was trying to hide {object}." }, "requires": ["time", "room", "person", "object"], "personAs": "trait" },
+    { "id": "carry-weighing", "type": "objectCarried", "text": { "sv": "{time}, {room}: {person} vägde {object} i handen.", "en": "{time}, {room}: {person} was weighing {object} in one hand." }, "requires": ["time", "room", "person", "object"], "personAs": "trait" },
     { "id": "mov-left", "type": "movement", "text": { "sv": "{time}, {room}: {person} gick vidare mot {room2}.", "en": "{time}, {room}: {person} went on towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "to" },
     { "id": "mov-came", "type": "movement", "text": { "sv": "{time}, {room}: {person} kom in från {room2}.", "en": "{time}, {room}: {person} came in from {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "from" },
     { "id": "mov-hurried", "type": "movement", "text": { "sv": "{time}, {room}: {person} skyndade ut mot {room2}.", "en": "{time}, {room}: {person} hurried out towards {room2}." }, "requires": ["time", "room", "person", "room2"], "personAs": "either", "direction": "to" },

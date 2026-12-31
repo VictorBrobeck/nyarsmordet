@@ -1,5 +1,6 @@
-// Fallgeneratorn: väljer roller och mord, simulerar kvällen, härleder 5 rader per spelare (7 vid 4 spelare)
-// och slumpar om tills alla kontroller före start (checks.ts) håller.
+// Fallgeneratorn: väljer roller och mord, simulerar kvällen, härleder 5 rader per spelare (alla spelarantal)
+// och slumpar om tills alla kontroller före start (checks.ts) håller. Går det inte med de strikta kraven
+// (i praktiken vid 4 spelare) används den kompakta reservnivån COMPACT_FALLBACK, se generateCase.
 import { overlaps, Rng, type Interval } from './core';
 import { checkCase, clueOf, noAlibiTarget, observationsFor, suspiciousSubject } from './checks';
 
@@ -12,6 +13,7 @@ import {
   KEY_AFTER,
   KEY_BEFORE,
   lastSeenLine,
+  carriedLine,
   makeFalseLine,
   missingLine,
   movementLine,
@@ -48,7 +50,9 @@ import { isExtraSticker, MIN_PLAYERS, propSticker, resolveTimeRef, shortestPath,
 
 export const DEFAULT_CONFIG: EngineConfig = {
   observationsPerPlayer: 5,
-  observationsAtFourPlayers: 7,
+  clueHolders: 2,
+  falseLineWitnesses: 2,
+  requireDetainedSolvable: true,
   accompliceMinPlayers: 9,
   falseLinesMurderer: [2, 3],
   falseLinesAccomplice: 2,
@@ -56,6 +60,25 @@ export const DEFAULT_CONFIG: EngineConfig = {
   innocentAmbiguousRate: 0.6,
   windowMax: 40,
 };
+
+/**
+ * Reservnivån när inget fall klarar de strikta kraven (B10: vid 4 spelare ryms inte 5 sorters pusselbitar
+ * × 2 innehavare + lögner med 2 vittnen i 20 rader). Reglerna för spelet är desamma (5 rader, 5 omgångar);
+ * bara generatorns marginaler krymper: varje pusselbit hos en spelare, en motsägelse per lögn, 1–2 lögner,
+ * och fallet behöver inte gå att lösa med varje enskild spelare häktad. Lösbart med alla rader krävs fortfarande.
+ */
+export const COMPACT_FALLBACK: Partial<EngineConfig> = {
+  clueHolders: 1,
+  falseLineWitnesses: 1,
+  falseLinesMurderer: [1, 2],
+  requireDetainedSolvable: false,
+};
+/** Konfigurationen ett fall kontrolleras mot: den kompakta för fall ur reservnivån. */
+export function configFor(c: Pick<GeneratedCase, 'compact'>, base: EngineConfig = DEFAULT_CONFIG): EngineConfig {
+  return c.compact ? { ...base, ...COMPACT_FALLBACK } : base;
+}
+/** Strikta försök före reservnivån när den strikta nivån i praktiken aldrig lyckas (4 spelare). */
+const STRICT_TRIES_SMALL = 200;
 
 export class GenerationError extends Error {}
 class AttemptFailed extends Error {}
@@ -79,21 +102,34 @@ export function generateCase(idx: WorldIndex, opts: GenerateOptions, diag: Gener
   const cast = opts.cast ? validCast(idx, players, opts.cast) : undefined;
   // Medel behåller samma seedström som tidigare; andra nivåer får en egen.
   const base = new Rng(`${idx.world.meta.id}:${players}:${seed}${difficulty === 'medium' ? '' : `:${difficulty}`}`);
-  let last = '';
-  for (let attempt = 0; attempt < cfg.maxAttempts; attempt++) {
-    const rng = base.fork(attempt);
-    try {
-      const c = buildAttempt(idx, cfg, players, rng, seed, attempt + 1, difficulty, cast);
-      const report = checkCase(idx, c, cfg);
-      if (report.ok) return c;
-      last = report.failures[0] ?? 'okänt';
-    } catch (e) {
-      if (!(e instanceof AttemptFailed || e instanceof SimulationError)) throw e;
-      last = e.message;
+  const run = (c: EngineConfig, tries: number, stream: string): GeneratedCase | string => {
+    let last = '';
+    for (let attempt = 0; attempt < tries; attempt++) {
+      const rng = stream ? base.fork(stream).fork(attempt) : base.fork(attempt);
+      try {
+        const g = buildAttempt(idx, c, players, rng, seed, attempt + 1, difficulty, cast);
+        const report = checkCase(idx, g, c);
+        if (report.ok) return g;
+        last = report.failures[0] ?? 'okänt';
+      } catch (e) {
+        if (!(e instanceof AttemptFailed || e instanceof SimulationError)) throw e;
+        last = e.message;
+      }
+      diag.onAttemptFailed?.(last);
     }
-    diag.onAttemptFailed?.(last);
+    return last;
+  };
+  // Små sällskap: den strikta nivån lyckas i praktiken aldrig med 5 rader, så den får färre försök.
+  const small = players <= MIN_PLAYERS && !opts.config?.clueHolders;
+  const strict = run(cfg, small ? Math.min(cfg.maxAttempts, STRICT_TRIES_SMALL) : cfg.maxAttempts, '');
+  if (typeof strict !== 'string') return strict;
+  if (opts.config?.clueHolders === undefined) {
+    const compactCfg: EngineConfig = { ...cfg, ...COMPACT_FALLBACK };
+    const compact = run(compactCfg, cfg.maxAttempts, 'compact');
+    if (typeof compact !== 'string') return { ...compact, compact: true };
+    throw new GenerationError(`Inget giltigt fall efter ${cfg.maxAttempts} försök, inte heller kompakt (senast: ${compact})`);
   }
-  throw new GenerationError(`Inget giltigt fall efter ${cfg.maxAttempts} försök (senast: ${last})`);
+  throw new GenerationError(`Inget giltigt fall efter ${cfg.maxAttempts} försök (senast: ${strict})`);
 }
 
 /** Hård regel: alla valda karaktärer har olika prop-sticker. */
@@ -144,13 +180,15 @@ interface Plan {
   finders: string[];
   soundHolders: string[];
   missingHolders: string[];
+  /** Punkt 7: vittnen som ser mördaren bära på vapnet en stund efter att det tagits (rum och minut). */
+  carriers: { who: string; room: string; at: number }[];
   decoy: string;
   observer: string;
   companionIsMurderer: boolean;
 }
 
 /** Varje avgörande pusselbit finns hos exakt så här många spelare (beslut 29 dec, OPEN-QUESTIONS). */
-export const CLUE_HOLDERS = 2;
+export const CLUE_HOLDERS = DEFAULT_CONFIG.clueHolders;
 
 function makePlan(idx: WorldIndex, cfg: EngineConfig, profile: DifficultyProfile, n: number, rng: Rng, chosen?: readonly string[]): Plan {
   const cast = pickCast(idx, n, rng, chosen);
@@ -213,23 +251,23 @@ function makePlan(idx: WorldIndex, cfg: EngineConfig, profile: DifficultyProfile
   if (noAlibi.length < target) fail('inga rum för de utan alibi');
 
   const pool = rng.shuffle(honest.filter((h) => !noAlibi.includes(h)));
-  const r2w = pool.slice(0, CLUE_HOLDERS);
-  if (r2w.length < CLUE_HOLDERS) fail('för få vittnen');
+  const r2w = pool.slice(0, cfg.clueHolders);
+  if (r2w.length < cfg.clueHolders) fail('för få vittnen');
   let rest = pool.slice(r2w.length);
   let lsHolders: string[];
   let finalA = A;
   if (A === R2) lsHolders = r2w;
-  else if (rest.length >= CLUE_HOLDERS) {
-    lsHolders = rest.slice(0, CLUE_HOLDERS);
+  else if (rest.length >= cfg.clueHolders) {
+    lsHolders = rest.slice(0, cfg.clueHolders);
     rest = rest.slice(lsHolders.length);
   } else {
     finalA = R2;
     lsHolders = r2w;
   }
-  const finders = rest.length >= CLUE_HOLDERS ? rest.slice(0, CLUE_HOLDERS) : r2w;
+  const finders = rest.length >= cfg.clueHolders ? rest.slice(0, cfg.clueHolders) : r2w;
   const soundHolders = soundClue ? r2w : [];
-  const missingHolders = rng.shuffle(honest).slice(0, CLUE_HOLDERS);
-  if (missingHolders.length < CLUE_HOLDERS) fail('för få som kan se att vapnet saknas');
+  const missingHolders = rng.shuffle(honest).slice(0, cfg.clueHolders);
+  if (missingHolders.length < cfg.clueHolders) fail('för få som kan se att vapnet saknas');
 
   // Lockbetet hinner från mordrummet (slutar M-42) till sitt alibilösa rum (från M-35).
   const reachable = (id: string) => {
@@ -250,9 +288,22 @@ function makePlan(idx: WorldIndex, cfg: EngineConfig, profile: DifficultyProfile
     lures.push({ who, witness, room: zones.get(who) as string });
   }
 
+  // Vapnet hos mördaren tidigare på kvällen: Wt+28..M-60, så att det inte krockar med att vapnet saknas
+  // (Wt+4..Wt+26), lockbetet (M-58..M-42) eller rummen runt mordet. Inte i mordrummet.
+  const carrierRooms = idx.roomIds.filter((r) => r !== mr);
+  const carriers = (idx.templatesByType.get('objectCarried') ?? []).length === 0 ? [] : rng
+    .shuffle(honest)
+    .slice(0, cfg.clueHolders)
+    .reduce<Plan['carriers']>((acc, who) => {
+      const at = rng.int(Wt + 28, M - 66);
+      // Mördaren kan inte vara i två rum samtidigt: nära i tid = samma scen som förra vittnet.
+      const near = acc.find((c) => Math.abs(c.at - at) < 15);
+      return [...acc, near ? { who, room: near.room, at: near.at } : { who, room: rng.pick(carrierRooms), at }];
+    }, []);
+
   return {
     cast, murderer, accomplice, honest, victim, weaponId: weapon.id, weaponRoom, mr, A: finalA, R2, M, k, F, Wt, soundClue,
-    noAlibi, zones, lures, r2w, lsHolders, finders, soundHolders, missingHolders, decoy, observer,
+    noAlibi, zones, lures, r2w, lsHolders, finders, soundHolders, missingHolders, carriers, decoy, observer,
     companionIsMurderer: rng.chance(0.5),
   };
 }
@@ -297,6 +348,10 @@ function commitmentsFor(idx: WorldIndex, p: Plan, rng: Rng): { commits: Map<stri
   for (const h of p.missingHolders) add(h, p.weaponRoom, p.Wt + 4, p.Wt + 26);
   add(p.decoy, mr, M - 58, M - 42);
   add(p.observer, mr, M - 58, M - 42);
+  for (const c of p.carriers) {
+    add(p.murderer, c.room, c.at, c.at + 5);
+    add(c.who, c.room, c.at - 1, c.at + 6);
+  }
 
   const forbidden: ForbiddenZone[] = [{ room: mr, from: M - 30, to: F, allowed: new Set(['victim', p.murderer]) }];
   for (const [id, room] of p.zones) forbidden.push({ room, from: M - 35, to: M + 25, allowed: new Set([id]) });
@@ -491,7 +546,7 @@ export function buildAttempt(
     for (let i = 0; i < count; i++) {
       const loads = new Map([...book.drafts].map(([k2, v]) => [k2, v.length]));
       const res = makeFalseLine(b, lr, {
-        liar, targets, honest: p.honest, suspectRooms, clueLines: clueParsed, load: loads, maxLoad: max - 1, avoid: avoidFalse,
+        liar, targets, honest: p.honest, suspectRooms, clueLines: clueParsed, load: loads, maxLoad: max - 1, avoid: avoidFalse, minWitnesses: cfg.falseLineWitnesses,
       });
       if (!res) fail('ingen falsk rad med vittnen');
       const r = res as NonNullable<typeof res>;
@@ -500,6 +555,26 @@ export function buildAttempt(
       for (const w of r.witnesses) put(w, 'witness');
     }
   }
+
+  // 3b. Punkt 7 (31 dec): vem som hade mordvapnet tidigare. Vittnet ser mördaren (signalement, aldrig namn)
+  //     bära på vapnet en stund efter att det tagits. Lätt: exakt kännetecken; medel: vilket som helst, ibland
+  //     en gruppfras. Minst en sådan rad per fall; den andra bara om vittnet har plats kvar.
+  const carryMode = profile.murdererRef === 'unique' ? 'unique' : 'any';
+  let carried = 0;
+  for (const c of p.carriers) {
+    if (load(c.who) >= max) continue;
+    const run = coRuns(b, [c.who, p.murderer]).find((r) => r.room === c.room && r.from <= c.at + 5 && r.to >= c.at && r.from > p.Wt + 3 && r.to < M - 35);
+    if (!run) continue;
+    for (let tries = 0; tries < 8; tries++) {
+      const d = carriedLine(b, lr, c.who, p.murderer, c.room, run, carryMode, p.weaponId);
+      if (d && !avoidGeneric(d) && (book.suspects.get(c.who)?.size ?? 0) < 2) {
+        put(d, 'clue');
+        carried++;
+        break;
+      }
+    }
+  }
+  if (p.carriers.length > 0 && carried === 0) fail('ingen såg vapnet');
 
   // 4. Startmisstankar: varje spelare misstänker 1–2 andra.
   const herrings = scheduleHerrings(b, p, rng.fork('herrings'));

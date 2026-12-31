@@ -1,84 +1,82 @@
-# Simulering av omgångar
+# Simulering: 5 omgångar och slutröstning
 
-Genererad av `npm run simulate` (40 fall × 5 genomspelningar per spelarantal och värld, tak 12 omgångar).
+Genererad av `npm run simulate` (40 fall × 5 genomspelningar per spelarantal, nivå och värld).
 
-## Rekommendation
+## Regler som simuleras (Victor 30 dec)
 
-**Standard maxRounds = 5** (5–16 spelare), **7 vid exakt 4 spelare.** Värden kan ändra det när spelet skapas; sista omgången kräver dom.
+- Alltid **5 omgångar** och **5 iakttagelser per spelare** vid alla spelarantal, även 4 (en rad per omgång).
+- Omgång 1–5: bara häktning (omgång 1 häkta, därefter häkta annan / behåll). Ingen dom mitt i spelet.
+- Efter sista omgången: **obligatorisk slutröstning** bland dem som inte sitter häktade. Flest röster döms (ingen majoritet krävs). Lika röster eller inga röster: mördaren vinner.
 
-- Varje spelare har 5 iakttagelser (7 vid 4 spelare) och lägger en per omgång, så fler omgångar än rader betyder att raderna tar slut.
-- Simuleringen behöver upp till 6 omgångar för att gruppens vinstchans ska plana ut (95 % av bästa) vid 5–16 spelare, och 9 vid 4 spelare.
-- Med cirka 5 minuter per omgång (lägg rad 1, diskutera 3, rösta 1) ryms 7 omgångar i målet på 35 minuter.
-- Rekommendationen är det minsta av de tre, men minst 4. Det gör inget om spelet drar över när spänningen är hög.
+## Sammanfattning, Silvervik (4 / 8 / 12 / 16 spelare)
 
-## Per svårighetsnivå (Silvervik)
-
-| Nivå | Behövs för att plana ut (5–16 spelare) | Förslag maxRounds | Vinst vid standard, 4 / 8 / 12 / 16 spelare |
-|---|---|---|---|
-| Medel | 6 | 5 | 54 % / 98 % / 100 % / 100 % |
-| Lätt | 6 | 5 | 51 % / 98 % / 100 % / 99 % |
+| Nivå | Löst inför slutröstningen | Gruppen vinner slutröstningen | Lika röster | Kompakta fall |
+|---|---|---|---|---|
+| Medel | 33 % / 97 % / 99 % / 100 % | 48 % / 98 % / 100 % / 100 % | 16 % / 0 % / 0 % / 0 % | 100 % / 0 % / 0 % / 0 % |
+| Lätt | 35 % / 98 % / 100 % / 100 % | 50 % / 99 % / 100 % / 100 % | 14 % / 0 % / 0 % / 0 % | 100 % / 0 % / 0 % / 0 % |
 
 ## Modell
 
-- Varje omgång visar alla som inte sitter häktade en slumpad rad (ingen strategi).
-- Gruppen använder lösaren på de synliga raderna. Är fallet löst försöker gruppen döma från omgång 2.
-- Annars häktas gruppens främsta misstänkta (avslöjade lögnare, personer i mordrummet). Mördaren och medhjälparen röstar för att häkta ett nyckelvittne.
-- Dom kräver mer än hälften av rösterna från de icke-häktade. Lika = ingen dom. Ärliga följer slutsatsen med 90 % (löst) eller 70 % (aning).
-- Sista omgången kräver dom. Utan dom vinner mördaren.
-- "60 %" är specens kontroll ("6 av 10"), skalad till 5 rader: andel slumpade utfall där fallet går att lösa när varje spelare bara visar 3 av sina 5 rader (5 av 7 vid 4 spelare) och 2 spelare sitter häktade. Bara mätning (beslut B1).
+- Varje omgång lägger alla som inte sitter häktade en slumpad egen rad (ingen strategi). Den häktades rader räknas inte.
+- Gruppen kör lösaren på de synliga raderna. Häktning: ärliga röstar på gruppens främsta misstänkta (80 %), mördarsidan på ett nyckelvittne.
+- Slutröstningen: ärliga röstar på lösarens svar (90 % om fallet är löst, annars 70 % på främsta misstänkta) och annars på någon annan; mördaren och medhjälparen röstar på den oskyldiga som gruppen misstänker mest.
+- *Löst* = lösaren hittar mördare, rum, vapen och tidsfönster ur de synliga raderna inför slutröstningen. *Vinner* = mördaren får flest röster.
+- *Kompakta fall*: generatorns reservnivå (`COMPACT_FALLBACK` i `src/engine/generator.ts`) när de strikta kraven inte går att uppfylla med 5 rader. Vid 4 spelare gäller det i praktiken alla fall: varje avgörande pusselbit finns hos en spelare (inte två), varje lögn motsägs av minst en sann rad (inte två), mördaren har 1–2 lögner, och fallet behöver inte gå att lösa om vilken spelare som helst sitter häktad. Fallet går fortfarande att lösa med alla rader.
+- *Vapenrader*: sanna rader som placerar mordvapnet hos mördaren (signalement, aldrig namn) efter att det tagits och före mordet (punkt 7, 31 dec). Minst en per fall.
+- "60 % av raderna": andel slumpade utfall där fallet går att lösa när varje spelare bara visar 3 av sina 5 rader och 2 spelare sitter häktade. Bara mätning (beslut B1).
 
-Riktiga spelare väljer rader med avsikt, så siffrorna är en försiktig undre gräns för hur snabbt gruppen kan lösa fallet.
+Riktiga spelare väljer rader med avsikt och pratar ihop sig, så siffrorna är en försiktig undre gräns.
 
 ## Nyårsmordet på Villa Silvervik (`silvervik`), nivå Medel
 
-| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 5 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 200 | 6 | 9 | 35 % | 70 % | 54 % | 98 % | 100 % | 65 % | 33 % |
-| 5 | 200 | 4 | 6 | 62 % | 96 % | 87 % | 96 % | 100 % | 97 % | 17 % |
-| 6 | 200 | 4 | 6 | 75 % | 100 % | 94 % | 100 % | 100 % | 100 % | 25 % |
-| 7 | 200 | 4 | 5 | 80 % | 100 % | 99 % | 99 % | 100 % | 100 % | 30 % |
-| 8 | 200 | 4 | 5 | 84 % | 100 % | 98 % | 98 % | 100 % | 100 % | 19 % |
-| 9 | 200 | 4 | 5 | 71 % | 100 % | 97 % | 97 % | 100 % | 100 % | 30 % |
-| 10 | 200 | 4 | 5 | 80 % | 100 % | 97 % | 97 % | 100 % | 100 % | 31 % |
-| 11 | 200 | 4 | 5 | 84 % | 100 % | 99 % | 99 % | 100 % | 100 % | 31 % |
-| 12 | 200 | 4 | 5 | 86 % | 100 % | 100 % | 100 % | 100 % | 100 % | 34 % |
-| 13 | 200 | 4 | 5 | 84 % | 100 % | 100 % | 100 % | 100 % | 100 % | 37 % |
-| 14 | 200 | 4 | 5 | 80 % | 100 % | 98 % | 98 % | 100 % | 100 % | 34 % |
-| 15 | 200 | 4 | 5 | 85 % | 100 % | 99 % | 99 % | 100 % | 100 % | 36 % |
-| 16 | 200 | 4 | 5 | 83 % | 100 % | 100 % | 100 % | 100 % | 100 % | 38 % |
+| Spelare | Spel | Löst inför slutröstningen | Gruppen vinner | Lika röster | Kompakta fall | Vapenrader per fall | 60 % av raderna | Försök per fall |
+|---|---|---|---|---|---|---|---|---|
+| 4 | 200 | 33 % | 48 % | 16 % | 100 % | 1.0 | 2 % | 20 |
+| 5 | 200 | 89 % | 93 % | 2 % | 0 % | 1.4 | 18 % | 207 |
+| 6 | 200 | 92 % | 94 % | 2 % | 0 % | 1.4 | 24 % | 126 |
+| 7 | 200 | 96 % | 97 % | 0 % | 0 % | 1.5 | 37 % | 35 |
+| 8 | 200 | 97 % | 98 % | 0 % | 0 % | 1.4 | 24 % | 383 |
+| 9 | 200 | 97 % | 98 % | 0 % | 0 % | 1.7 | 31 % | 848 |
+| 10 | 200 | 99 % | 100 % | 0 % | 0 % | 1.5 | 34 % | 671 |
+| 11 | 200 | 98 % | 99 % | 0 % | 0 % | 1.7 | 32 % | 263 |
+| 12 | 200 | 99 % | 100 % | 0 % | 0 % | 1.8 | 34 % | 160 |
+| 13 | 200 | 100 % | 100 % | 0 % | 0 % | 1.7 | 34 % | 94 |
+| 14 | 200 | 100 % | 100 % | 0 % | 0 % | 1.6 | 35 % | 81 |
+| 15 | 200 | 100 % | 100 % | 0 % | 0 % | 1.8 | 36 % | 72 |
+| 16 | 200 | 100 % | 100 % | 0 % | 0 % | 1.8 | 34 % | 58 |
 
 ## Nyårsmordet på Villa Silvervik (`silvervik`), nivå Lätt
 
-| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 5 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 200 | 6 | 9 | 35 % | 65 % | 51 % | 98 % | 100 % | 59 % | 28 % |
-| 5 | 200 | 4 | 6 | 77 % | 99 % | 94 % | 99 % | 100 % | 99 % | 22 % |
-| 6 | 200 | 4 | 5 | 74 % | 100 % | 98 % | 98 % | 100 % | 100 % | 28 % |
-| 7 | 200 | 4 | 5 | 79 % | 100 % | 96 % | 96 % | 100 % | 100 % | 35 % |
-| 8 | 200 | 3 | 5 | 85 % | 100 % | 98 % | 98 % | 100 % | 100 % | 30 % |
-| 9 | 200 | 3 | 5 | 83 % | 100 % | 99 % | 99 % | 100 % | 100 % | 40 % |
-| 10 | 200 | 3 | 5 | 83 % | 100 % | 97 % | 97 % | 100 % | 100 % | 42 % |
-| 11 | 200 | 3 | 5 | 86 % | 100 % | 100 % | 100 % | 100 % | 100 % | 40 % |
-| 12 | 200 | 3 | 5 | 88 % | 100 % | 100 % | 100 % | 100 % | 100 % | 46 % |
-| 13 | 200 | 3 | 5 | 89 % | 100 % | 100 % | 100 % | 100 % | 100 % | 45 % |
-| 14 | 200 | 3 | 5 | 87 % | 100 % | 100 % | 100 % | 100 % | 100 % | 50 % |
-| 15 | 200 | 3 | 5 | 82 % | 100 % | 98 % | 98 % | 100 % | 100 % | 46 % |
-| 16 | 200 | 3 | 5 | 83 % | 100 % | 99 % | 99 % | 100 % | 99 % | 52 % |
+| Spelare | Spel | Löst inför slutröstningen | Gruppen vinner | Lika röster | Kompakta fall | Vapenrader per fall | 60 % av raderna | Försök per fall |
+|---|---|---|---|---|---|---|---|---|
+| 4 | 200 | 35 % | 50 % | 14 % | 100 % | 1.0 | 3 % | 33 |
+| 5 | 200 | 91 % | 93 % | 3 % | 0 % | 1.4 | 20 % | 269 |
+| 6 | 200 | 96 % | 98 % | 1 % | 0 % | 1.5 | 23 % | 93 |
+| 7 | 200 | 97 % | 98 % | 0 % | 0 % | 1.6 | 31 % | 22 |
+| 8 | 200 | 98 % | 99 % | 0 % | 0 % | 1.6 | 32 % | 15 |
+| 9 | 200 | 99 % | 99 % | 0 % | 0 % | 1.6 | 34 % | 83 |
+| 10 | 200 | 99 % | 99 % | 0 % | 0 % | 1.7 | 42 % | 37 |
+| 11 | 200 | 100 % | 100 % | 0 % | 0 % | 1.7 | 43 % | 26 |
+| 12 | 200 | 100 % | 100 % | 0 % | 0 % | 1.8 | 46 % | 19 |
+| 13 | 200 | 100 % | 100 % | 0 % | 0 % | 1.8 | 43 % | 15 |
+| 14 | 200 | 99 % | 99 % | 0 % | 0 % | 1.8 | 46 % | 17 |
+| 15 | 200 | 99 % | 99 % | 0 % | 0 % | 1.7 | 48 % | 16 |
+| 16 | 200 | 100 % | 100 % | 0 % | 0 % | 1.6 | 50 % | 16 |
 
 ## Nyårsnatten på Ekholmens herrgård (`placeholder`), nivå Medel
 
-| Spelare | Spel | Median omgång löst | Rek. omgångar | Vinst vid 4 | Vinst vid 6 | Vinst vid 5 (standard) | Vinst vid rek. | Vinst vid 12 | Löst senast omg. 6 | 60 % av raderna |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 200 | 6 | 9 | 32 % | 64 % | 48 % | 97 % | 100 % | 56 % | 21 % |
-| 5 | 200 | 4 | 6 | 63 % | 97 % | 87 % | 97 % | 100 % | 97 % | 20 % |
-| 6 | 200 | 4 | 6 | 79 % | 99 % | 94 % | 99 % | 100 % | 99 % | 26 % |
-| 7 | 200 | 4 | 5 | 80 % | 100 % | 98 % | 98 % | 100 % | 100 % | 32 % |
-| 8 | 200 | 4 | 5 | 77 % | 100 % | 98 % | 98 % | 100 % | 100 % | 23 % |
-| 9 | 200 | 4 | 5 | 76 % | 100 % | 98 % | 98 % | 100 % | 100 % | 27 % |
-| 10 | 200 | 4 | 5 | 81 % | 100 % | 99 % | 99 % | 100 % | 100 % | 34 % |
-| 11 | 200 | 4 | 5 | 80 % | 100 % | 99 % | 99 % | 100 % | 100 % | 35 % |
-| 12 | 200 | 4 | 5 | 80 % | 100 % | 98 % | 98 % | 100 % | 100 % | 35 % |
-| 13 | 200 | 4 | 5 | 85 % | 100 % | 100 % | 100 % | 100 % | 100 % | 36 % |
-| 14 | 200 | 3 | 5 | 86 % | 100 % | 100 % | 100 % | 100 % | 100 % | 40 % |
-| 15 | 200 | 4 | 5 | 85 % | 100 % | 100 % | 100 % | 100 % | 100 % | 37 % |
-| 16 | 200 | 4 | 5 | 83 % | 100 % | 99 % | 99 % | 100 % | 100 % | 40 % |
+| Spelare | Spel | Löst inför slutröstningen | Gruppen vinner | Lika röster | Kompakta fall | Vapenrader per fall | 60 % av raderna | Försök per fall |
+|---|---|---|---|---|---|---|---|---|
+| 4 | 200 | 33 % | 49 % | 17 % | 100 % | 1.0 | 3 % | 24 |
+| 5 | 200 | 90 % | 92 % | 3 % | 0 % | 1.3 | 20 % | 248 |
+| 6 | 200 | 94 % | 95 % | 1 % | 0 % | 1.4 | 22 % | 149 |
+| 7 | 200 | 96 % | 97 % | 1 % | 0 % | 1.4 | 33 % | 35 |
+| 8 | 200 | 98 % | 99 % | 0 % | 0 % | 1.5 | 26 % | 532 |
+| 9 | 200 | 98 % | 98 % | 0 % | 0 % | 1.4 | 32 % | 883 |
+| 10 | 200 | 99 % | 99 % | 1 % | 0 % | 1.6 | 35 % | 744 |
+| 11 | 200 | 100 % | 100 % | 0 % | 0 % | 1.6 | 33 % | 437 |
+| 12 | 200 | 100 % | 100 % | 0 % | 0 % | 1.5 | 35 % | 251 |
+| 13 | 200 | 100 % | 100 % | 0 % | 0 % | 1.7 | 33 % | 134 |
+| 14 | 200 | 100 % | 100 % | 0 % | 0 % | 1.7 | 37 % | 93 |
+| 15 | 200 | 100 % | 100 % | 0 % | 0 % | 1.8 | 39 % | 86 |
+| 16 | 200 | 100 % | 100 % | 0 % | 0 % | 1.8 | 40 % | 89 |

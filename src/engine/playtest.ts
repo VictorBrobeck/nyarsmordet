@@ -6,6 +6,9 @@
 //   Mördaren och medhjälparen röstar för att häkta ett nyckelvittne.
 // - Dom kräver mer än hälften av rösterna från dem som inte sitter häktade; lika = ingen dom.
 // - Sista omgången kräver dom. Ingen dom = mördaren vinner.
+// playGame är den gamla modellen (dom mitt i spelet, används för att jämföra antal omgångar).
+// playFinal följer reglerna från 30 dec: alltid alla omgångar med bara häktning, sedan en obligatorisk
+// slutröstning där flest röster döms och lika röster ger mördarens vinst.
 import type { Rng } from './core';
 import { clueHolders, contextFor } from './checks';
 import { parseLine, type LineContext, type ParsedLine } from './lines';
@@ -175,4 +178,76 @@ export function sixOfTenRate(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfi
     if (res.solved && res.outcome?.murdererId === c.solution.murdererId) ok++;
   }
   return ok / samples;
+}
+
+export interface FinalResult {
+  /** Lösaren kunde lösa fallet ur de synliga raderna inför slutröstningen. */
+  solved: boolean;
+  /** Gruppen dömde mördaren i slutröstningen. */
+  won: boolean;
+  /** Slutröstningen blev lika (eller tom): mördaren vinner. */
+  tie: boolean;
+}
+
+/**
+ * Reglerna från 30 dec: `rounds` omgångar (en rad per spelare och omgång, den häktade lägger ingen), bara
+ * häktning, sedan slutröstning bland dem som inte sitter häktade. Ärliga röstar på gruppens slutsats (90 % om
+ * fallet är löst, annars 70 % på främsta misstänkta) och annars på någon annan; mördarsidan röstar på den
+ * oskyldiga som gruppen misstänker mest. Flest röster döms; lika = mördaren vinner.
+ */
+export function playFinal(idx: WorldIndex, c: GeneratedCase, cfg: EngineConfig, rng: Rng, rounds = 5): FinalResult {
+  const lc: LineContext = contextFor(idx, c);
+  const parsed = new Map(c.observations.map((o) => [o.id, parseLine(o, lc)]));
+  const ids = c.cast.map((m) => m.charId);
+  const murderer = c.solution.murdererId;
+  const evil = new Set([murderer, ...(c.solution.accompliceId ? [c.solution.accompliceId] : [])]);
+  const keyWitnesses = new Map<string, number>();
+  for (const list of Object.values(clueHolders(c, lc))) for (const id of list) keyWitnesses.set(id, (keyWitnesses.get(id) ?? 0) + 1);
+  const unrevealed = new Map(ids.map((id) => [id, rng.shuffle(c.observations.filter((o) => o.ownerId === id))]));
+  const revealed: Observation[] = [];
+  let detained: string | undefined;
+
+  const view = () => {
+    const visibleLines = revealed.filter((o) => o.ownerId !== detained);
+    const res = solve(visibleLines, lc, { windowMax: cfg.windowMax });
+    const score = suspects(visibleLines.map((o) => parsed.get(o.id) as ParsedLine), new Set(res.refuted), rng);
+    return { res, score };
+  };
+
+  for (let round = 1; round <= rounds; round++) {
+    const active = ids.filter((id) => id !== detained);
+    for (const id of active) {
+      const queue = unrevealed.get(id) as Observation[];
+      revealed.push(queue.shift() ?? rng.pick(c.observations.filter((o) => o.ownerId === id)));
+    }
+    const { res, score } = view();
+    const hunch = res.solved && res.outcome ? res.outcome.murdererId : topSuspect(score, active, rng);
+    const witness = [...keyWitnesses.entries()]
+      .filter(([id]) => active.includes(id) && !evil.has(id))
+      .sort((a, b) => b[1] - a[1])[0]?.[0];
+    const votes = new Map<string, number>();
+    for (const v of active) {
+      const others = active.filter((x) => x !== v);
+      const target = evil.has(v) ? (witness ?? rng.pick(others)) : rng.chance(0.8) ? hunch : rng.pick(others);
+      if (target === v) continue;
+      votes.set(target, (votes.get(target) ?? 0) + 1);
+    }
+    const winner = plurality(votes);
+    if (winner) detained = winner;
+  }
+
+  const active = ids.filter((id) => id !== detained);
+  const { res, score } = view();
+  const solved = Boolean(res.solved && res.outcome?.murdererId === murderer);
+  const hunch = res.solved && res.outcome ? res.outcome.murdererId : topSuspect(score, ids, rng);
+  const scapegoat = topSuspect(score, ids.filter((x) => !evil.has(x)), rng);
+  const votes = new Map<string, number>();
+  for (const v of active) {
+    const others = ids.filter((x) => x !== v);
+    const follow = res.solved ? HONEST_FOLLOW_SOLVED : HONEST_FOLLOW_HUNCH;
+    const target = evil.has(v) ? scapegoat : rng.chance(follow) && hunch !== v ? hunch : rng.pick(others);
+    votes.set(target, (votes.get(target) ?? 0) + 1);
+  }
+  const convicted = plurality(votes);
+  return { solved, won: convicted === murderer, tie: convicted === undefined };
 }
