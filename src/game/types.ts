@@ -63,6 +63,8 @@ export interface PublicPlayer {
   sticker: string | null;
   ready: boolean;
   hasSelfie: boolean;
+  /** Bot (31 dec): värden fyllde ut spelet. Lägger sin rad automatiskt, är alltid klar och röstar inte. */
+  isBot?: boolean;
 }
 
 export type BallotAction = 'detain' | 'keep' | 'convict';

@@ -28,7 +28,21 @@ import {
   type VoteResult,
 } from '../game/types';
 import { randomId } from '../game/seed';
-import { CODE_RE, cleanName, cleanOptionalText, CONNECTED_MS, GameError, nameKey, randomCode, REJOIN_TTL_MS, SELFIE_MAX_CHARS, validCastPool, validName } from './transport';
+import {
+  CODE_RE,
+  cleanName,
+  cleanOptionalText,
+  CONNECTED_MS,
+  GameError,
+  humanIds,
+  MAX_TOTAL_PLAYERS,
+  nameKey,
+  randomCode,
+  REJOIN_TTL_MS,
+  SELFIE_MAX_CHARS,
+  validCastPool,
+  validName,
+} from './transport';
 
 export interface KeyValueStore {
   get(key: string): string | null;
@@ -67,6 +81,8 @@ interface ServerPlayer {
   ready: boolean;
   /** Senaste hjärtslaget (ms); saknas i spel sparade före B21. */
   lastSeen?: number;
+  /** Bot som värden lagt till (samma som players.is_bot). */
+  isBot?: boolean;
 }
 
 /** Väntande återanslutning: de nya tokens gäller först när den godkänts (samma som rejoin_requests). */
@@ -191,7 +207,8 @@ export class LocalServer {
     const g = this.load(c);
     if (g.phase !== 'lobby') throw new GameError('started');
     if (g.players.some((p) => nameKey(p.name) === nameKey(name))) throw new GameError('name-taken');
-    if (g.players.length >= g.plannedPlayers) throw new GameError('full');
+    // Botar räknas inte mot de planerade gästerna, men spelet blir aldrig större än MAX_TOTAL_PLAYERS.
+    if (humanIds(g.players).length >= g.plannedPlayers || g.players.length >= MAX_TOTAL_PLAYERS) throw new GameError('full');
     // Punkt 8: servern delar ut karaktären (och därmed kännetecknet) på måfå, unikt per spel.
     const dealt = dealCharacter(g.castPool ?? [], g.players);
     if (!dealt.charId) throw new GameError('full');
@@ -206,7 +223,7 @@ export class LocalServer {
     if (!CODE_RE.test(c)) throw new GameError('bad-code');
     if (!validName(name)) throw new GameError('bad-name');
     const g = this.load(c);
-    const p = g.players.find((x) => nameKey(x.name) === nameKey(name));
+    const p = g.players.find((x) => !x.isBot && nameKey(x.name) === nameKey(name));
     if (!p) throw new GameError('no-player');
     if (this.isConnected(p)) throw new GameError('connected');
     const r: ServerRejoin = {
@@ -275,6 +292,7 @@ export class LocalServer {
         sticker: p.sticker,
         ready: p.ready,
         hasSelfie: this.store.get(selfieKey(g.code, p.id)) !== null,
+        isBot: Boolean(p.isBot),
       })),
       timeline: g.timeline.map(({ lineId: _l, ...e }) => e),
       vote: g.phase === 'vote' ? this.voteStatus(g, me.id) : null,
@@ -360,7 +378,7 @@ export class LocalServer {
       if (g.pausedAt) throw new GameError('paused');
       if (this.now() >= voteDeadline(g)) throw new GameError('vote-closed');
       const ids = g.players.map((p) => p.id);
-      if (!eligibleVoters(ids, g.detainedId).includes(me.id)) throw new GameError('forbidden');
+      if (!eligibleVoters(humanIds(g.players), g.detainedId).includes(me.id)) throw new GameError('forbidden');
       const kind = voteKind(g.round, g.maxRounds);
       const clean: Ballot = ballot.target === undefined ? { action: ballot.action } : { action: ballot.action, target: ballot.target };
       if (!isBallotAllowed(kind, clean, ids, g.detainedId)) throw new GameError('invalid');
@@ -398,7 +416,7 @@ export class LocalServer {
       const t = this.now();
       return {
         ...g,
-        players: g.players.map((p) => ({ ...p, charId: by.get(p.id)?.charId ?? null, sticker: by.get(p.id)?.sticker ?? null, ready: false })),
+        players: g.players.map((p) => ({ ...p, charId: by.get(p.id)?.charId ?? null, sticker: by.get(p.id)?.sticker ?? null, ready: Boolean(p.isBot) })),
         victimId: payload.victimId,
         murdererId: payload.murdererId,
         falseLineIds: [...payload.falseLineIds],
@@ -415,7 +433,7 @@ export class LocalServer {
       const next = nextPhase(g.phase, g.round, g.maxRounds);
       if (!next) throw new GameError('bad-phase');
       const round = nextRound(g.phase, g.round, g.maxRounds);
-      return { ...this.resumed(g), phase: next, round, phaseStartedAt: this.now() };
+      return this.withBotLines({ ...this.resumed(g), phase: next, round, phaseStartedAt: this.now() });
     });
   }
 
@@ -446,7 +464,7 @@ export class LocalServer {
   /** Räknar och tillämpar röstningen (samma som nm_private.close_vote). */
   private closedVote(g: ServerGame, murdererId: string): ServerGame {
     const kind = voteKind(g.round, g.maxRounds);
-    const eligible = eligibleVoters(g.players.map((p) => p.id), g.detainedId);
+    const eligible = eligibleVoters(humanIds(g.players), g.detainedId);
     const ballots = g.ballots.filter((b) => b.round === g.round && eligible.includes(b.voter)).map((b) => b.ballot);
     const result = resolveVote(kind, ballots, eligible.length);
     const next = afterVote(result, { round: g.round, maxRounds: g.maxRounds, detainedId: g.detainedId, murdererId });
@@ -455,7 +473,7 @@ export class LocalServer {
         ? [...g.detentions, { round: g.round, playerId: next.detainedId, question: null, card: null, templateId: null }]
         : g.detentions;
     // Röster sparas inte efter räkningen: bara resultatet.
-    return {
+    return this.withBotLines({
       ...g,
       ballots: g.ballots.filter((b) => b.round !== g.round),
       lastResult: result,
@@ -466,7 +484,7 @@ export class LocalServer {
       outcome: next.outcome,
       detentions: detention,
       phaseStartedAt: this.now(),
-    };
+    });
   }
 
   askDetention(s: Session, room: string, from: number, to: number): void {
@@ -483,6 +501,23 @@ export class LocalServer {
     });
   }
 
+  /** Samma som nm_host_set_bots: lägger till botar med var sin utdelad karaktär, eller tar bort de senaste. */
+  setBots(s: Session, count: number): void {
+    this.mutateHost(s, (g) => {
+      if (g.phase !== 'lobby') throw new GameError('bad-phase');
+      const humans = g.players.filter((p) => !p.isBot);
+      if (!Number.isInteger(count) || count < 0 || humans.length + count > MAX_TOTAL_PLAYERS) throw new GameError('invalid');
+      const kept = new Set(g.players.filter((p) => p.isBot).slice(0, count).map((p) => p.id));
+      let players = g.players.filter((p) => !p.isBot || kept.has(p.id));
+      while (players.length - humans.length < count) {
+        const dealt = dealCharacter(g.castPool ?? [], players);
+        if (!dealt.charId) throw new GameError('full');
+        players = [...players, { ...this.newPlayer(botName(players), 'sv', false), ...dealt, isBot: true, ready: true }];
+      }
+      return { ...g, players };
+    });
+  }
+
   endGame(s: Session): void {
     const g = this.load(s.code);
     if (g.hostToken !== s.hostToken) throw new GameError('forbidden');
@@ -490,6 +525,25 @@ export class LocalServer {
   }
 
   // --- intern ------------------------------------------------------------
+
+  /**
+   * När en omgång börjar lägger varje bot som inte sitter häktad en slumpad rad som inte redan ligger ute
+   * (samma som nm_private.place_bot_lines). I ordning skulle alla botar lägga likadana rader samtidigt.
+   */
+  private withBotLines(g: ServerGame): ServerGame {
+    if (g.phase !== 'play') return g;
+    const added: ServerEntry[] = [];
+    for (const p of g.players) {
+      if (!p.isBot || p.id === g.detainedId || g.timeline.some((e) => e.playerId === p.id && e.round === g.round)) continue;
+      const used = new Set(g.timeline.filter((e) => e.playerId === p.id).map((e) => e.lineId));
+      const unused = this.secret(g.code, p.id)?.role.lines.filter((l) => !used.has(l.id)) ?? [];
+      const line = unused[Math.floor(Math.random() * unused.length)];
+      if (!line) continue;
+      const { id, isFalse: _f, ...pub } = line;
+      added.push({ id: randomId(8), playerId: p.id, round: g.round, line: pub, lineId: id });
+    }
+    return added.length > 0 ? { ...g, timeline: [...g.timeline, ...added] } : g;
+  }
 
   private newPlayer(name: string, lang: Lang, isHost: boolean): ServerPlayer {
     return { id: randomId(8), token: randomId(), name: cleanName(name), lang: lang === 'en' ? 'en' : 'sv', isHost, charId: null, sticker: null, ready: false, lastSeen: this.now() };
@@ -548,7 +602,7 @@ export class LocalServer {
   }
 
   private voteStatus(g: ServerGame, me: string): GameSnapshot['vote'] {
-    const eligible = eligibleVoters(g.players.map((p) => p.id), g.detainedId);
+    const eligible = eligibleVoters(humanIds(g.players), g.detainedId);
     const ballots = g.ballots.filter((b) => b.round === g.round && eligible.includes(b.voter));
     return {
       round: g.round,
@@ -589,6 +643,14 @@ function publicGame(g: ServerGame): PublicGame {
     place: g.place ?? null,
     address: g.address ?? null,
   };
+}
+
+/** "Bot 1", "Bot 2" …: det minsta numret som inte redan används i spelet. */
+function botName(players: readonly { name: string }[]): string {
+  const taken = new Set(players.map((p) => nameKey(p.name)));
+  let n = 1;
+  while (taken.has(`bot ${n}`)) n++;
+  return `Bot ${n}`;
 }
 
 /** Punkt 8: en ledig karaktär på måfå, vars kännetecken ingen annan i spelet har (samma som nm_private.deal). */

@@ -40,6 +40,14 @@ export const HEARTBEAT_MS = 10_000;
 /** En återanslutning som inte besvarats inom så här lång tid gäller inte längre. */
 export const REJOIN_TTL_MS = 10 * 60_000;
 
+/** Högst så här många spelare, gäster och botar tillsammans (samma som MAX_PLAYERS i src/engine/world.ts). */
+export const MAX_TOTAL_PLAYERS = 16;
+
+/** Gästerna, alltså spelarna som inte är botar: bara de röstar och kan återansluta. */
+export function humanIds(players: readonly { id: string; isBot?: boolean }[]): string[] {
+  return players.filter((p) => !p.isBot).map((p) => p.id);
+}
+
 /** Namn jämförs utan skillnad på stora/små bokstäver och extra mellanslag (samma som SQL: lower(clean_name)). */
 export function nameKey(name: string): string {
   return cleanName(name).toLowerCase();
@@ -102,6 +110,8 @@ export interface GameTransport {
   /** Stänger röstningen och tillämpar resultatet (src/game/rules.ts). */
   closeVote(s: Session): Promise<void>;
   askDetention(s: Session, room: string, from: number, to: number): Promise<void>;
+  /** Lobbyn: så här många botar ska vara med (0 till MAX_PLAYERS minus gästerna). Botar läggs till eller tas bort. */
+  setBots(s: Session, count: number): Promise<void>;
   /** Pausar eller återupptar; nedräkningen och röstningens deadline flyttas fram med den pausade tiden. */
   setPaused(s: Session, paused: boolean): Promise<void>;
   /** Avslutar spelet och raderar selfies och hemligheter. */

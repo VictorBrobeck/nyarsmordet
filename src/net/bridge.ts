@@ -99,6 +99,9 @@ export class BridgeTransport implements GameTransport {
   askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
     return this.call('askDetention', s, room, from, to);
   }
+  setBots(s: Session, count: number): Promise<void> {
+    return this.call('setBots', s, count);
+  }
   setPaused(s: Session, paused: boolean): Promise<void> {
     return this.call('setPaused', s, paused);
   }

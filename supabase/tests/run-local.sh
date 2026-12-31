@@ -20,6 +20,7 @@ psql < supabase/tests/flow.sql
 npx tsx supabase/tests/vote-parity.ts | psql
 psql < supabase/tests/vote-deadline.sql
 psql < supabase/tests/final-vote.sql
+psql < supabase/tests/bots.sql
 psql < supabase/tests/rejoin-pause.sql
 psql < supabase/tests/selfies-reveal.sql
 bash supabase/tests/concurrent-votes.sh "$name"

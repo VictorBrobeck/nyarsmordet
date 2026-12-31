@@ -139,6 +139,9 @@ export class LocalTransport implements GameTransport {
   async askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
     return this.write(s.code, 'state', () => this.server.askDetention(s, room, from, to));
   }
+  async setBots(s: Session, count: number): Promise<void> {
+    return this.write(s.code, 'state', () => this.server.setBots(s, count));
+  }
   async setPaused(s: Session, paused: boolean): Promise<void> {
     return this.write(s.code, 'state', () => this.server.setPaused(s, paused));
   }

@@ -165,6 +165,9 @@ export class SupabaseTransport implements GameTransport {
   askDetention(s: Session, room: string, from: number, to: number): Promise<void> {
     return this.write(s, 'nm_host_ask_detention', { p_host_token: this.hostToken(s), p_room: room, p_from: from, p_to: to });
   }
+  setBots(s: Session, count: number): Promise<void> {
+    return this.write(s, 'nm_host_set_bots', { p_host_token: this.hostToken(s), p_count: count });
+  }
   setPaused(s: Session, paused: boolean): Promise<void> {
     return this.write(s, 'nm_host_set_paused', { p_host_token: this.hostToken(s), p_paused: paused });
   }

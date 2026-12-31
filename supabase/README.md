@@ -14,6 +14,8 @@ Ingen service-nyckel används någonstans i appen.
 | 5 | `migrations/20261230120000_pick_sticker.sql` | Kännetecken väljs i lobbyn: `nm_pick_sticker` (först till kvarn, `nm:sticker-taken`), unikt index per spel, `nm_host_seed` får inte ändra ett val |
 | 6 | `migrations/20261230140000_rejoin_pause.sql` | Återanslutning (B21): `nm_heartbeat`, `nm_request_rejoin` (`nm:connected`, `nm:no-player`), `nm_rejoin_status`, `nm_answer_rejoin`, tabellen `rejoin_requests`, `players.last_seen_at`. Paus (B22): `nm_host_set_paused`, `games.paused_at`, `nm_vote` vägrar under paus (`nm:paused`), deadline flyttas fram med pausen. `pausedAt` och `rejoins` i `nm_get_state` |
 | 7 | `migrations/20261230150000_selfies_gone_at_reveal.sql` | Selfies raderas när spelet når avslöjandet (B23), trigger på `games` |
+| 8 | `migrations/20261231100000_final_vote.sql` | Alltid 5 omgångar och obligatorisk slutröstning, utdelade karaktärer (`nm_private.deal`), platsnamn och adress; ny signatur för `nm_create_game` |
+| 9 | `migrations/20261231120000_bots.sql` | Botar: `nm_host_set_bots` (lobbyn, högst 16 spelare totalt), `players.is_bot`, `isBot` i `nm_get_state`. Botar är klara i introt, lägger en slumpad rad när en omgång börjar, röstar inte och går inte att ta över med återanslutning |
 
 Filerna efter den första använder `create or replace`. Kör dem i ordning; redan körda behöver inte köras igen.
 Det tidigare utkastet `0001_init.sql` kördes aldrig och är borttaget.
