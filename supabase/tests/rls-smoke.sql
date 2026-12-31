@@ -9,7 +9,7 @@ grant all on t_s to anon;
 set local role anon;
 
 -- Ett spel med fyra spelare, skapat via RPC:erna (som anon).
-insert into t_s values ('host', public.nm_create_game('Värd', 'sv', 4, 3, 'silvervik', '{"play":60}'));
+insert into t_s values ('host', public.nm_create_game('Värd', 'sv', 4, 'silvervik', '{"play":60}', '', '', (select jsonb_agg(jsonb_build_object('charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 16) k)));
 insert into t_s select 'p' || i, public.nm_join_game((select v ->> 'code' from t_s where k = 'host'), 'Gäst ' || i, 'en')
   from generate_series(1, 3) i;
 

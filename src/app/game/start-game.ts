@@ -21,7 +21,7 @@ export async function startGame(
     const payload = await generate({
       worldId: fresh.game.worldId,
       playerIds: fresh.players.map((p) => p.id),
-      players: fresh.players.map((p) => ({ id: p.id, name: p.name, sticker: p.sticker })),
+      players: fresh.players.map((p) => ({ id: p.id, name: p.name, charId: p.charId })),
       difficulty,
     });
     try {

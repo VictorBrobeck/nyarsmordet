@@ -6,8 +6,9 @@ import type { Lang } from '../engine/world';
 import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 import { DEFAULT_DURATIONS } from '../game/types';
 import { GameError, type ChangeKind, type GameErrorCode, type GameTransport, type Unsubscribe } from './transport';
+import { worldCastPool } from './cast-pool';
 
-const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken', 'vote-closed', 'sticker-taken', 'connected', 'no-player', 'paused'];
+const KNOWN: readonly GameErrorCode[] = ['bad-code', 'bad-name', 'full', 'started', 'forbidden', 'bad-phase', 'invalid', 'not-found', 'name-taken', 'vote-closed', 'connected', 'no-player', 'paused'];
 /** Säkerhetsnät om en broadcast tappas: hämta om tillståndet ändå med jämna mellanrum. */
 const POLL_MS = 15000;
 
@@ -71,14 +72,16 @@ export class SupabaseTransport implements GameTransport {
     return this.db.realtime.getChannels().filter((c) => c.topic === `realtime:nm:${code}`);
   }
 
-  createGame(i: CreateGameInput): Promise<Session> {
+  async createGame(i: CreateGameInput): Promise<Session> {
     return this.call<Session>('nm_create_game', {
       p_name: i.name,
       p_lang: i.lang,
       p_planned: i.plannedPlayers,
-      p_max_rounds: i.maxRounds,
       p_world: i.worldId,
       p_durations: { ...DEFAULT_DURATIONS, ...i.durations },
+      p_place: i.place ?? '',
+      p_address: i.address ?? '',
+      p_cast: i.cast ?? (await worldCastPool(i.worldId)),
     });
   }
   async joinGame(code: string, name: string, lang: Lang): Promise<Session> {
@@ -112,9 +115,6 @@ export class SupabaseTransport implements GameTransport {
   }
   setReady(s: Session, ready: boolean): Promise<void> {
     return this.write(s, 'nm_set_ready', { p_token: s.playerToken, p_ready: ready });
-  }
-  pickSticker(s: Session, sticker: string | null): Promise<void> {
-    return this.write(s, 'nm_pick_sticker', { p_token: s.playerToken, p_sticker: sticker });
   }
   async uploadSelfie(s: Session, dataUrl: string): Promise<void> {
     await this.write(s, 'nm_upload_selfie', { p_token: s.playerToken, p_data: dataUrl }, 'selfies');

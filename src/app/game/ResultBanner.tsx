@@ -13,9 +13,9 @@ export function resultText(t: Strings, r: VoteResult, nameOf: (id: string) => st
     case 'keep':
       return t.resultKeep;
     case 'convicted':
-      return t.resultConvicted(nameOf(r.target));
-    case 'acquitted':
-      return r.target ? t.resultAcquitted(nameOf(r.target), r.votes, r.needed) : t.resultAcquittedNone;
+      return t.resultConvicted(nameOf(r.target), r.votes);
+    case 'undecided':
+      return r.reason === 'tie' ? t.resultUndecided : t.resultUndecidedNone;
   }
 }
 

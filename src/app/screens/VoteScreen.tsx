@@ -1,4 +1,5 @@
-// Anonym röstning. Omgång 1: bara häktning. Därefter: häkta annan / behåll / döm. Sista omgången: bara dom.
+// Anonym röstning. Omgång 1: bara häktning. Omgång 2–5: häkta annan / behåll. Efter omgång 5: slutröstningen,
+// där alla som inte sitter häktade pekar ut mördaren (flest röster döms, lika = mördaren vinner).
 // Röstningen är tidsbegränsad: rösten går att ändra till 0:00, sedan låser servern rösterna (vote-closed) och
 // röstningen stängs automatiskt (nm_close_vote_if_due, från vilken mobil som helst). Värden kan stänga tidigare.
 import { useEffect, useState } from 'react';
@@ -9,6 +10,7 @@ import { useGame } from '../game/GameContext';
 import { phaseRemaining } from '../game/format';
 import { useNow } from '../game/useNow';
 import { PlayerChip } from '../ui/PlayerChip';
+import { storyText } from '../game/story';
 
 export function VoteScreen() {
   const { t, lang, idx, snap, me, isHost, selfies, transport, session, act, busy, clockOffset, refresh } = useGame();
@@ -52,10 +54,10 @@ export function VoteScreen() {
   const iAmDetained = game.detainedId === me.id;
   const ballot = buildBallot(action, target);
   const eligible = vote?.eligible ?? players.length;
-  const needed = Math.floor(eligible / 2) + 1;
   const targets = action ? targetsFor(action, players, game.detainedId) : [];
+  const story = idx.world.story;
 
-  const title = kind === 'detain-only' ? t.voteTitleDetain : kind === 'convict-only' ? t.voteTitleConvict : t.voteTitleChoice;
+  const title = kind === 'detain-only' ? t.voteTitleDetain : kind === 'final' ? t.voteTitleFinal : t.voteTitleChoice;
   const voted = Boolean(mine) && sameBallot(mine, ballot);
   const now = closed
     ? t.nowVoteClosed
@@ -65,8 +67,8 @@ export function VoteScreen() {
       ? t.nowVoted
       : kind === 'detain-only'
         ? t.nowVoteDetain
-        : kind === 'convict-only'
-          ? t.nowVoteConvict
+        : kind === 'final'
+          ? t.nowVoteFinal
           : t.nowVoteChoice;
 
   const cast: Action | null = !closed && !iAmDetained && ballot && !voted
@@ -92,8 +94,13 @@ export function VoteScreen() {
           <span className="muted vote-soon">{t.resultSoon}</span>
         </p>
       ) : null}
-      {kind === 'convict-only' ? <p className="muted">{t.lastRoundNote}</p> : null}
-      {actions.includes('convict') ? <p className="muted">{t.convictNeeds(needed)}</p> : null}
+      {kind === 'final' && story ? (
+        <section className="nm-card story-card" data-testid="final-story">
+          <h2 className="section-title">{storyText(idx, game, lang, story.finalVote.title)}</h2>
+          <p>{storyText(idx, game, lang, story.finalVote.text)}</p>
+        </section>
+      ) : null}
+      {kind === 'final' ? <p className="muted">{t.finalRule}</p> : <p className="muted">{t.noVerdictMidGame}</p>}
 
       {iAmDetained || closed ? null : (
         <>

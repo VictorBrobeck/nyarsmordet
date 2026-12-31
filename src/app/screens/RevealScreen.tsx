@@ -6,6 +6,7 @@ import { useGame } from '../game/GameContext';
 import { TimelineList } from '../game/TimelineList';
 import { DecoFan } from '../ui/DecoFan';
 import { PlayerChip } from '../ui/PlayerChip';
+import { addressLine, placeName, storyText } from '../game/story';
 
 export function RevealScreen() {
   const { t, lang, idx, snap, isHost, selfies, reveal, transport, session, act, busy } = useGame();
@@ -22,6 +23,10 @@ export function RevealScreen() {
         : convicted === reveal.accompliceId
           ? t.outcomeAccomplice(nameOf(convicted))
           : t.outcomeWrong(nameOf(convicted));
+
+  const story = idx.world.story;
+  const storyOutcome = storyText(idx, game, lang, game.outcome === 'group' ? story?.outcome?.group : story?.outcome?.murderer);
+  const address = addressLine(idx, game, lang);
 
   const at = clockOf(idx, reveal.murderMinute);
   const right = windowIsRight(game.window, reveal.murderMinute);
@@ -68,7 +73,14 @@ export function RevealScreen() {
         ))}
       </nav>
 
-      <p className="nm-card reveal-outcome">{outcome}</p>
+      <section className="nm-card reveal-outcome story-card" data-testid="reveal-outcome">
+        <p>{outcome}</p>
+        {storyOutcome ? <p>{storyOutcome}</p> : null}
+        <p className="story-card__address">
+          {placeName(idx, game, lang)}
+          {address ? ` · ${address}` : ''}
+        </p>
+      </section>
 
       <section id="reveal-murderer" className="nm-card reveal-who reveal-target">
         <h2 className="section-title">{t.murdererWas}</h2>

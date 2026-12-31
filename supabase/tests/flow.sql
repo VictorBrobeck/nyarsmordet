@@ -6,7 +6,7 @@ create temp table t_s (k text primary key, v jsonb) on commit drop;
 grant all on t_s to anon;
 set local role anon;
 
-insert into t_s values ('host', public.nm_create_game('Värd', 'sv', 4, 3, 'silvervik', '{"play":60,"discuss":180}'));
+insert into t_s values ('host', public.nm_create_game('Värd', 'sv', 4, 'silvervik', '{"play":60,"discuss":180}', '', '', (select jsonb_agg(jsonb_build_object('charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 16) k)));
 insert into t_s select 'p' || i, public.nm_join_game((select v ->> 'code' from t_s where k = 'host'), '  Gäst   ' || i, 'en')
   from generate_series(1, 3) i;
 
@@ -45,7 +45,7 @@ begin
   if public.nm_get_role(tok[2]) is not null then raise exception 'FAIL: roll synlig i lobbyn'; end if;
   perform public.nm_host_seed(ht, jsonb_build_object(
     'seed', 'test', 'victimId', 'v1', 'murdererId', pid[4], 'falseLineIds', jsonb_build_array('L4-1'),
-    'assignments', (select jsonb_agg(jsonb_build_object('playerId', pid[k], 'charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 4) k),
+    'assignments', (select jsonb_agg(jsonb_build_object('playerId', p ->> 'id', 'charId', p ->> 'charId', 'sticker', p ->> 'sticker')) from jsonb_array_elements(public.nm_get_state(tok[1]) -> 'players') p),
     'reveal', jsonb_build_object('murdererId', pid[4], 'weaponId', 'w', 'murderRoom', 'hall', 'murderMinute', 105)));
 
   -- Varje spelare ser bara sin egen roll; mördaren ser sin falska rad.
@@ -116,7 +116,7 @@ begin
     if sqlerrm <> 'nm:forbidden' then raise; end if;
   end;
   perform public.nm_host_advance(ht);
-  perform public.nm_host_advance(ht); -- vote: tre val
+  perform public.nm_host_advance(ht); -- vote: häkta annan / behåll
   perform public.nm_vote(tok[1], jsonb_build_object('action', 'keep'));
   perform public.nm_vote(tok[2], jsonb_build_object('action', 'keep'));
   begin
@@ -129,14 +129,45 @@ begin
   s := public.nm_get_state(tok[1]);
   if s -> 'game' ->> 'phase' <> 'play' or (s -> 'game' ->> 'round')::int <> 3 then raise exception 'FAIL: behåll %', s -> 'game'; end if;
 
-  -- Sista omgången: dom kräver mer än hälften av de tre icke-häktade (2).
-  perform public.nm_host_advance(ht);
-  perform public.nm_host_advance(ht);
+  -- Omgång 3–5: ingen dom mitt i spelet; efter omgång 5 kommer slutröstningen (round = 6, kind = final).
+  for i in 3..5 loop
+    perform public.nm_host_advance(ht);
+    perform public.nm_host_advance(ht);
+    begin
+      perform public.nm_vote(tok[1], jsonb_build_object('action', 'convict', 'target', pid[4]));
+      raise exception 'FAIL: dom i omgång %', i;
+    exception when raise_exception then
+      if sqlerrm <> 'nm:invalid' then raise; end if;
+    end;
+    perform public.nm_host_close_vote(ht);
+    s := public.nm_get_state(tok[1]);
+    if s -> 'game' ->> 'phase' = 'reveal' then raise exception 'FAIL: spelet slutade i omgång %', i; end if;
+  end loop;
+  if s -> 'game' ->> 'phase' <> 'vote' or (s -> 'game' ->> 'round')::int <> 6 or s -> 'vote' ->> 'kind' <> 'final' then
+    raise exception 'FAIL: ingen slutröstning %', s;
+  end if;
+
+  -- Slutröstningen: flest röster döms (2 av 3, ingen majoritet krävs), den häktade röstar inte.
+  begin
+    perform public.nm_vote(tok[3], jsonb_build_object('action', 'convict', 'target', pid[4]));
+    raise exception 'FAIL: den häktade röstade i slutröstningen';
+  exception when raise_exception then
+    if sqlerrm <> 'nm:forbidden' then raise; end if;
+  end;
+  begin
+    perform public.nm_vote(tok[1], jsonb_build_object('action', 'detain', 'target', pid[4]));
+    raise exception 'FAIL: häktning i slutröstningen';
+  exception when raise_exception then
+    if sqlerrm <> 'nm:invalid' then raise; end if;
+  end;
   perform public.nm_vote(tok[1], jsonb_build_object('action', 'convict', 'target', pid[4]));
   perform public.nm_vote(tok[2], jsonb_build_object('action', 'convict', 'target', pid[4]));
+  perform public.nm_vote(tok[4], jsonb_build_object('action', 'convict', 'target', pid[1]));
   perform public.nm_host_close_vote(ht);
   s := public.nm_get_state(tok[1]);
-  if s -> 'game' ->> 'phase' <> 'reveal' or s -> 'game' ->> 'outcome' <> 'group' then raise exception 'FAIL: domen %', s -> 'game'; end if;
+  if s -> 'game' ->> 'phase' <> 'reveal' or s -> 'game' ->> 'outcome' <> 'group' or (s -> 'game' ->> 'convictedId')::uuid <> pid[4] then
+    raise exception 'FAIL: domen %', s -> 'game';
+  end if;
 
   r := public.nm_reveal(tok[3]);
   if (r ->> 'murdererId')::uuid <> pid[4] or jsonb_array_length(r -> 'falseEntryIds') <> 1 then raise exception 'FAIL: avslöjandet %', r; end if;
@@ -145,7 +176,7 @@ end
 $$;
 
 -- Selfies och avslutning i ett nytt spel.
-insert into t_s values ('h2', public.nm_create_game('Värd 2', 'en', 4, 3, 'silvervik', '{}'));
+insert into t_s values ('h2', public.nm_create_game('Värd 2', 'en', 4, 'silvervik', '{}', '', '', (select jsonb_agg(jsonb_build_object('charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 16) k)));
 do $$
 declare
   t text := (select v ->> 'playerToken' from t_s where k = 'h2');

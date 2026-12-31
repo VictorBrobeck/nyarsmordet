@@ -1,6 +1,6 @@
 // Rena hjälpfunktioner för skärmarna: klockor, namn, filter, tidsfönster och röstval. Inget DOM/React här,
 // så att det går att testa i Node (tests/ui-format.test.ts).
-import { playerDisplayName, selectableCharacters, type Character, type Lang, type WorldIndex } from '../../engine/world';
+import { playerDisplayName, type Character, type Lang, type WorldIndex } from '../../engine/world';
 import type { Ballot, BallotAction, PublicGame, PublicPlayer, TimelineEntry, VoteKind } from '../../game/types';
 
 /** Steg och marginal för gruppens tidsfönster (OPEN-QUESTIONS 12). */
@@ -72,11 +72,10 @@ export function playerById(players: readonly PublicPlayer[], id: string | null |
   return id ? players.find((p) => p.id === id) : undefined;
 }
 
-/** Spelarens karaktär: den tilldelade, eller i lobbyn den bakom det valda kännetecknet. */
+/** Spelarens karaktär, som servern delade ut när spelaren gick med (punkt 8). */
 export function playerCharacter(idx: WorldIndex | null, p: PublicPlayer | undefined): Character | undefined {
-  if (!idx || !p) return undefined;
-  if (p.charId) return idx.characters.get(p.charId);
-  return p.sticker ? selectableCharacters(idx).get(p.sticker) : undefined;
+  if (!idx || !p?.charId) return undefined;
+  return idx.characters.get(p.charId);
 }
 
 /**
@@ -130,11 +129,11 @@ export function windowIsRight(window: { from: number; to: number } | null, murde
   return window.from <= murderMinute && murderMinute <= window.to;
 }
 
-/** Vilka val som visas för röstningens sort (stilguiden 8.4). */
+/** Vilka val som visas för röstningens sort (stilguiden 8.4). Döm bara i slutröstningen. */
 export function actionsFor(kind: VoteKind): BallotAction[] {
   if (kind === 'detain-only') return ['detain'];
-  if (kind === 'convict-only') return ['convict'];
-  return ['detain', 'keep', 'convict'];
+  if (kind === 'final') return ['convict'];
+  return ['detain', 'keep'];
 }
 
 /** Vilka personer som går att välja för handlingen. Den häktade kan inte häktas igen. */

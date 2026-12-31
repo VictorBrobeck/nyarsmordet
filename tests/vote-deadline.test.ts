@@ -1,21 +1,23 @@
 // Victors testspel 1: tolv spelare röstar samtidigt, alla röster räknas, och vid 0:00 låser servern
 // rösterna och vem som helst kan stänga röstningen. Samma semantik som supabase/migrations/*_vote_deadline.sql
 // (SQL-motsvarigheten: supabase/tests/concurrent-votes.sh).
+import { dealt } from './helpers';
 import { describe, expect, it } from 'vitest';
-import type { RoleCard, SeedPayload, Session } from '../src/game/types';
+import type { PublicPlayer, RoleCard, SeedPayload, Session } from '../src/game/types';
 import { DEFAULT_DURATIONS } from '../src/game/types';
 import { LocalTransport, memorySignals } from '../src/net/local';
 import { memoryStore } from '../src/net/local-server';
 
 const VOTE_MS = DEFAULT_DURATIONS.vote * 1000;
 
-function syntheticSeed(ids: readonly string[]): SeedPayload {
+function syntheticSeed(players: readonly PublicPlayer[]): SeedPayload {
+  const ids = players.map((p) => p.id);
   const murderer = ids[ids.length - 1] as string;
-  const role = (i: number): RoleCard => ({ charId: `c${i}`, role: ids[i] === murderer ? 'murderer' : 'innocent', lines: [] });
+  const role = (i: number): RoleCard => ({ charId: players[i]?.charId ?? `c${i}`, role: ids[i] === murderer ? 'murderer' : 'innocent', lines: [] });
   return {
     seed: 'syntetisk',
     victimId: 'offer',
-    assignments: ids.map((playerId, i) => ({ playerId, charId: `c${i}`, sticker: `s${i}` })),
+    assignments: dealt(players),
     secrets: ids.map((playerId, i) => ({ playerId, role: role(i), forced: {} })),
     murdererId: murderer,
     falseLineIds: [],
@@ -36,10 +38,10 @@ function syntheticSeed(ids: readonly string[]): SeedPayload {
 async function twelveInVote() {
   let clock = 1_000_000;
   const t = new LocalTransport(memoryStore(), memorySignals(), () => clock);
-  const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 12, maxRounds: 7, worldId: 'silvervik' });
+  const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 12, worldId: 'silvervik' });
   const others = await Promise.all(Array.from({ length: 11 }, (_, i) => t.joinGame(host.code, `Gäst ${i + 1}`, 'sv')));
   const all: Session[] = [host, ...others];
-  await t.seedCase(host, syntheticSeed(all.map((s) => s.playerId)));
+  await t.seedCase(host, syntheticSeed((await t.snapshot(host)).players));
   for (let i = 0; i < 3; i++) await t.advance(host); // intro -> play -> discuss -> vote
   return { t, host, all, advanceClock: (ms: number) => (clock += ms) };
 }

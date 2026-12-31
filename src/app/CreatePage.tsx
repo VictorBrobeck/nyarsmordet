@@ -1,10 +1,11 @@
-// Värden skapar ett spel: namn, antal spelare (4–16), antal omgångar (förvalt enligt docs/SIMULATION.md)
-// och världen (Villa Silvervik som standard).
+// Värden skapar ett spel: namn, antal spelare (4–16) och valfritt platsnamn och adress (punkt 5, 31 dec).
+// Antalet omgångar går inte att välja: alltid 5, sedan slutröstningen (Victor 30 dec; väljaren är borttagen).
+// Världen är Villa Silvervik; servern får världens karaktärer och delar ut dem (punkt 8).
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { loadProfile, saveProfile } from './game/profile';
 import { useNavigate } from 'react-router-dom';
-import { MAX_PLAYERS, MIN_PLAYERS, type Localized } from '../engine/world';
-import { defaultMaxRounds, MAX_ROUNDS, MIN_ROUNDS } from '../game/types';
+import { castPool, MAX_PLAYERS, MIN_PLAYERS, type World } from '../engine/world';
+import { ADDRESS_MAX, PLACE_MAX, ROUNDS } from '../game/types';
 import { useLang } from '../i18n/lang';
 import { getTransport } from '../net/select';
 import { cleanName, NAME_MAX, validName } from '../net/transport';
@@ -24,20 +25,21 @@ export function CreatePage() {
   // Förifyllt från förra spelet på den här enheten (Min profil sparas lokalt), går att ändra.
   const [name, setName] = useState(() => loadProfile().name);
   const [players, setPlayers] = useState(DEFAULT_PLAYERS);
-  const [rounds, setRounds] = useState(() => defaultMaxRounds(DEFAULT_PLAYERS));
-  // Förvalet följer antalet spelare tills värden själv ändrat antalet omgångar.
-  const [roundsTouched, setRoundsTouched] = useState(false);
+  const [placeText, setPlaceText] = useState('');
+  const [addressText, setAddressText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [place, setPlace] = useState<Localized | null>(null);
+  const [world, setWorld] = useState<World | null>(null);
   const formId = useId();
   const nameId = useId();
+  const placeId = useId();
+  const addressId = useId();
 
   useEffect(() => {
     let alive = true;
     loadWorld(DEFAULT_WORLD)
-      .then((w) => alive && setPlace(w.house.name))
-      .catch(() => alive && setPlace(null));
+      .then((w) => alive && setWorld(w))
+      .catch(() => alive && setWorld(null));
     return () => {
       alive = false;
     };
@@ -50,7 +52,15 @@ export function CreatePage() {
     setError(null);
     try {
       const transport = await getTransport();
-      const s = await transport.createGame({ name, lang, plannedPlayers: players, maxRounds: rounds, worldId: DEFAULT_WORLD });
+      const s = await transport.createGame({
+        name,
+        lang,
+        plannedPlayers: players,
+        worldId: DEFAULT_WORLD,
+        place: placeText,
+        address: addressText,
+        ...(world ? { cast: castPool(world) } : {}),
+      });
       rememberSession(s, transport.kind === 'supabase');
       saveProfile({ name: cleanName(name) });
       navigate(gamePath(s.code));
@@ -78,19 +88,29 @@ export function CreatePage() {
             maxLength={NAME_MAX}
             aria-invalid={Boolean(error) && !validName(name)}
           />
-          <Stepper label={t.playersLabel} hint={t.playersHint} value={players} min={MIN_PLAYERS} max={MAX_PLAYERS} lessLabel={t.fewer} moreLabel={t.more} onChange={(n) => {
-            setPlayers(n);
-            if (!roundsTouched) setRounds(defaultMaxRounds(n));
-          }} />
-          <Stepper label={t.roundsLabel} hint={t.roundsHint(defaultMaxRounds(players))} value={rounds} min={MIN_ROUNDS} max={MAX_ROUNDS} lessLabel={t.fewer} moreLabel={t.more} onChange={(n) => {
-            setRoundsTouched(true);
-            setRounds(n);
-          }} />
-          {place ? (
-            <p className="create-place">
-              <span className="muted">{t.worldLabel}</span> <span className="strong">{place[lang]}</span>
-            </p>
-          ) : null}
+          <Stepper label={t.playersLabel} hint={t.playersHint} value={players} min={MIN_PLAYERS} max={MAX_PLAYERS} lessLabel={t.fewer} moreLabel={t.more} onChange={setPlayers} />
+          <p className="muted" data-testid="rounds-fixed">{t.roundsFixed(ROUNDS)}</p>
+          <label htmlFor={placeId}>{t.placeLabel}</label>
+          <input
+            id={placeId}
+            className="field"
+            value={placeText}
+            onChange={(e) => setPlaceText(e.target.value.slice(0, PLACE_MAX))}
+            placeholder={world?.house.name[lang] ?? ''}
+            maxLength={PLACE_MAX}
+            autoComplete="off"
+          />
+          <p className="field-hint">{t.placeHint(world?.house.name[lang] ?? '', PLACE_MAX)}</p>
+          <label htmlFor={addressId}>{t.addressLabel}</label>
+          <input
+            id={addressId}
+            className="field"
+            value={addressText}
+            onChange={(e) => setAddressText(e.target.value.slice(0, ADDRESS_MAX))}
+            maxLength={ADDRESS_MAX}
+            autoComplete="off"
+          />
+          <p className="field-hint">{t.addressHint(ADDRESS_MAX)}</p>
         </form>
       </main>
       <footer className="action-bar">

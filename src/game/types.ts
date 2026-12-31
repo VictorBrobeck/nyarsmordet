@@ -11,14 +11,20 @@ export const PHASES: readonly Phase[] = ['lobby', 'intro', 'play', 'discuss', 'v
 export type PhaseDurations = Record<Exclude<Phase, 'lobby' | 'reveal'>, number>;
 export const DEFAULT_DURATIONS: PhaseDurations = { intro: 240, play: 60, discuss: 180, vote: 60, detention: 60 };
 
-export const MIN_ROUNDS = 2;
-export const MAX_ROUNDS = 12;
-/** Rekommenderat standardvärde enligt docs/SIMULATION.md (cirka 5 min per omgång inom 35 min). */
-/** docs/SIMULATION.md: en omgång per iakttagelse, 5 rader per spelare (7 vid exakt 4 spelare). */
-export const DEFAULT_MAX_ROUNDS = 5;
-export const DEFAULT_MAX_ROUNDS_AT_FOUR = 7;
-export function defaultMaxRounds(players: number): number {
-  return players <= 4 ? DEFAULT_MAX_ROUNDS_AT_FOUR : DEFAULT_MAX_ROUNDS;
+/**
+ * Alltid 5 omgångar, en per iakttagelse, vid alla spelarantal (Victor 30 dec; ersätter "7 vid 4 spelare").
+ * Efter sista omgången följer slutröstningen: fasen 'vote' med round = ROUNDS + 1 (se isFinalVote).
+ */
+export const ROUNDS = 5;
+
+/** Valfritt platsnamn och adress som värden skriver när spelet skapas (punkt 5, 31 dec). */
+export const PLACE_MAX = 40;
+export const ADDRESS_MAX = 60;
+
+/** En karaktär som servern kan dela ut: karaktärens id och dess kännetecken (prop-sticker). */
+export interface CastSlot {
+  charId: string;
+  sticker: string;
 }
 
 /** En rad som den visas på tidslinjen: färdigrenderad på båda språken, utan metadata. */
@@ -65,14 +71,20 @@ export interface Ballot {
   target?: string;
 }
 
-export type VoteKind = 'detain-only' | 'choice' | 'convict-only';
+/**
+ * detain-only: omgång 1. choice: omgång 2–5, häkta annan eller behåll (ingen dom mitt i spelet).
+ * final: slutröstningen efter sista omgången, alla som inte sitter häktade pekar ut mördaren.
+ */
+export type VoteKind = 'detain-only' | 'choice' | 'final';
 
 export type VoteResult =
   | { kind: 'detain'; target: string; votes: number }
   | { kind: 'none'; reason: 'tie' | 'novotes' }
   | { kind: 'keep' }
-  | { kind: 'convicted'; target: string; votes: number; needed: number }
-  | { kind: 'acquitted'; target: string | null; votes: number; needed: number };
+  /** Slutröstningen: flest röster döms, ingen majoritet krävs. */
+  | { kind: 'convicted'; target: string; votes: number }
+  /** Slutröstningen blev lika eller tom: ingen döms och mördaren vinner. */
+  | { kind: 'undecided'; reason: 'tie' | 'novotes' };
 
 export interface Detention {
   round: number;
@@ -105,6 +117,10 @@ export interface PublicGame {
   convictedId: string | null;
   /** Epok-ms då värden pausade; null när spelet går. Nedräkningar står still under pausen. */
   pausedAt?: number | null;
+  /** Värdens platsnamn (trimmat, högst PLACE_MAX tecken) eller null: då gäller världens namn. */
+  place?: string | null;
+  /** Värdens adress (trimmad, högst ADDRESS_MAX tecken) eller null: då visas ingen adress. */
+  address?: string | null;
 }
 
 /** En väntande återanslutning (B21): någon vill ta tillbaka spelarens plats. */
@@ -177,9 +193,16 @@ export interface CreateGameInput {
   name: string;
   lang: Lang;
   plannedPlayers: number;
-  maxRounds: number;
   worldId: string;
   durations?: Partial<PhaseDurations>;
+  /** Valfritt platsnamn och adress (punkt 5). Tomt = världens namn respektive ingen adress. */
+  place?: string;
+  address?: string;
+  /**
+   * Karaktärerna servern får dela ut (punkt 8, 31 dec): servern ger varje spelare en på måfå när hen går med,
+   * en per kännetecken. Saknas den hämtar transporten världens (castPool i src/engine/world.ts).
+   */
+  cast?: CastSlot[];
 }
 
 /** Det värden laddar upp när spelet startar. Lösningen ligger bara i `reveal` och `falseLineIds`. */

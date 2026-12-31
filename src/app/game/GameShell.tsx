@@ -1,4 +1,5 @@
-// Ramen runt varje spelskärm: raden "Nu", omgång, fasens nedräkning (stannar på 0:00, låser inget),
+// Ramen runt varje spelskärm: raden "Nu" (under röstningen med röstbannern), omgång, klockan i storyn,
+// fasens nedräkning (stannar på 0:00; röstningen låses av servern),
 // totalklockan, en fast knapp Min profil (alla vyer) och en handlingsrad längst ner med högst en guldfylld
 // primärhandling. Värden kan pausa (B22): då står klockorna still och alla ser "Pausat". Väntande
 // återanslutningar (B21) visas för den som får släppa in.
@@ -9,7 +10,9 @@ import { useGame } from './GameContext';
 import { GuestsSheet } from './GuestsSheet';
 import { ProfileSheet } from './ProfileSheet';
 import { RejoinPrompt } from './RejoinPrompt';
+import { StoryClockBar } from './StoryClockBar';
 import { useNow } from './useNow';
+import { VoteBanner } from './VoteBanner';
 
 export interface Action {
   label: string;
@@ -77,12 +80,13 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
         <button type="button" className="nm-button-secondary profile-button" onClick={() => setProfileOpen(true)}>
           {t.myRole}
         </button>
+        <VoteBanner />
       </div>
       <RejoinPrompt />
       {showMeta ? (
         <div className={`game-meta${paused ? ' game-meta--paused' : ''}`}>
           <span className="game-meta__round">
-            {g.round > 0 ? t.round(g.round, g.maxRounds) : t.phaseName[g.phase]}
+            {g.round > g.maxRounds ? t.finalRound : g.round > 0 ? t.round(g.round, g.maxRounds) : t.phaseName[g.phase]}
           </span>
           {remaining !== null ? (
             <span className={`game-meta__clock${remaining === 0 ? ' game-meta__clock--zero' : ''}`}>
@@ -112,6 +116,8 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
           ) : null}
         </div>
       ) : null}
+
+      {showMeta ? <StoryClockBar /> : null}
 
       <main className="screen__body">
         {title ? <h1 className="screen__title">{title}</h1> : null}

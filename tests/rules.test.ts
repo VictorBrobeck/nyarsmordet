@@ -1,87 +1,113 @@
-// Röstreglerna (specens "Röstning") och vad som händer efter en röstning.
+// Röstreglerna (Victor 30 dec): alltid 5 omgångar med bara häktning, sedan en obligatorisk slutröstning där
+// flest röster döms och lika röster ger mördarens vinst. Samma regler i SQL (20261231100000_final_vote.sql).
 import { describe, expect, it } from 'vitest';
-import { afterVote, eligibleVoters, isBallotAllowed, nextPhase, resolveVote, voteKind } from '../src/game/rules';
-import type { Ballot } from '../src/game/types';
+import { afterVote, eligibleVoters, isBallotAllowed, isFinalVote, nextPhase, nextRound, resolveVote, voteKind } from '../src/game/rules';
+import { ROUNDS, type Ballot } from '../src/game/types';
 
 const d = (target: string): Ballot => ({ action: 'detain', target });
 const c = (target: string): Ballot => ({ action: 'convict', target });
 const keep: Ballot = { action: 'keep' };
 
 describe('voteKind', () => {
-  it('omgång 1 bara häktning, sista omgången bara dom, däremellan tre val', () => {
-    expect(voteKind(1, 7)).toBe('detain-only');
-    expect(voteKind(2, 7)).toBe('choice');
-    expect(voteKind(6, 7)).toBe('choice');
-    expect(voteKind(7, 7)).toBe('convict-only');
+  it('omgång 1 bara häktning, omgång 2–5 häkta annan/behåll, efter omgång 5 slutröstningen', () => {
+    expect(ROUNDS).toBe(5);
+    expect(voteKind(1, 5)).toBe('detain-only');
+    expect(voteKind(2, 5)).toBe('choice');
+    expect(voteKind(5, 5)).toBe('choice');
+    expect(voteKind(6, 5)).toBe('final');
+    expect(isFinalVote({ phase: 'vote', round: 6, maxRounds: 5 })).toBe(true);
+    expect(isFinalVote({ phase: 'vote', round: 5, maxRounds: 5 })).toBe(false);
   });
 });
 
 describe('isBallotAllowed', () => {
   const ids = ['a', 'b', 'c', 'd'];
-  it('tillåter bara val som hör till omröstningen', () => {
+  it('dom bara i slutröstningen; häktning och behåll bara i omgångarna', () => {
     expect(isBallotAllowed('detain-only', d('a'), ids, null)).toBe(true);
     expect(isBallotAllowed('detain-only', c('a'), ids, null)).toBe(false);
     expect(isBallotAllowed('detain-only', keep, ids, null)).toBe(false);
     expect(isBallotAllowed('choice', keep, ids, 'a')).toBe(true);
     expect(isBallotAllowed('choice', d('a'), ids, 'a')).toBe(false);
     expect(isBallotAllowed('choice', d('b'), ids, 'a')).toBe(true);
-    expect(isBallotAllowed('choice', c('a'), ids, 'a')).toBe(true);
-    expect(isBallotAllowed('convict-only', d('b'), ids, 'a')).toBe(false);
-    expect(isBallotAllowed('convict-only', c('x'), ids, 'a')).toBe(false);
+    // Ingen väg till dom mitt i spelet.
+    expect(isBallotAllowed('choice', c('b'), ids, 'a')).toBe(false);
+    expect(isBallotAllowed('final', c('b'), ids, 'a')).toBe(true);
+    // Den häktade kan pekas ut som mördare.
+    expect(isBallotAllowed('final', c('a'), ids, 'a')).toBe(true);
+    expect(isBallotAllowed('final', d('b'), ids, 'a')).toBe(false);
+    expect(isBallotAllowed('final', keep, ids, 'a')).toBe(false);
+    expect(isBallotAllowed('final', c('x'), ids, 'a')).toBe(false);
   });
-  it('den häktade räknas inte som röstberättigad', () => {
+});
+
+describe('eligibleVoters', () => {
+  it('den häktade röstar inte, varken i omgångarna eller i slutröstningen', () => {
     expect(eligibleVoters(['a', 'b', 'c'], 'b')).toEqual(['a', 'c']);
+    expect(eligibleVoters(['a', 'b', 'c'], null)).toEqual(['a', 'b', 'c']);
   });
 });
 
 describe('resolveVote', () => {
-  it('häktning: flest röster häktas, lika = ingen', () => {
-    expect(resolveVote('detain-only', [d('a'), d('a'), d('b')], 5)).toEqual({ kind: 'detain', target: 'a', votes: 2 });
-    expect(resolveVote('detain-only', [d('a'), d('b')], 5)).toEqual({ kind: 'none', reason: 'tie' });
-    expect(resolveVote('detain-only', [], 5)).toEqual({ kind: 'none', reason: 'novotes' });
+  it('häktning: flest röster, lika = ingen', () => {
+    expect(resolveVote('detain-only', [d('a'), d('a'), d('b')])).toEqual({ kind: 'detain', target: 'a', votes: 2 });
+    expect(resolveVote('detain-only', [d('a'), d('b')])).toEqual({ kind: 'none', reason: 'tie' });
+    expect(resolveVote('detain-only', [])).toEqual({ kind: 'none', reason: 'novotes' });
   });
-
-  it('dom kräver mer än hälften av de icke-häktade', () => {
-    // 6 icke-häktade: 4 krävs.
-    expect(resolveVote('convict-only', [c('a'), c('a'), c('a'), c('b')], 6).kind).toBe('acquitted');
-    expect(resolveVote('convict-only', [c('a'), c('a'), c('a'), c('a')], 6)).toEqual({ kind: 'convicted', target: 'a', votes: 4, needed: 4 });
-    // 5 icke-häktade: 3 krävs.
-    expect(resolveVote('convict-only', [c('a'), c('a'), c('a')], 5).kind).toBe('convicted');
+  it('omgång 2–5: behåll mot häkta annan, lika = behåll', () => {
+    expect(resolveVote('choice', [keep, keep, d('a')])).toEqual({ kind: 'keep' });
+    expect(resolveVote('choice', [keep, d('a')])).toEqual({ kind: 'keep' });
+    expect(resolveVote('choice', [keep, d('a'), d('a')])).toEqual({ kind: 'detain', target: 'a', votes: 2 });
+    expect(resolveVote('choice', [keep, d('a'), d('b')])).toEqual({ kind: 'keep' });
+    expect(resolveVote('choice', [d('a'), d('b')])).toEqual({ kind: 'keep' });
+    expect(resolveVote('choice', [])).toEqual({ kind: 'keep' });
   });
-
-  it('tre val: flest röster bland valen gäller; lika mellan valen = behåll', () => {
-    expect(resolveVote('choice', [keep, keep, d('b')], 5)).toEqual({ kind: 'keep' });
-    expect(resolveVote('choice', [keep, d('b')], 5)).toEqual({ kind: 'keep' });
-    expect(resolveVote('choice', [d('b'), d('b'), keep], 5)).toEqual({ kind: 'detain', target: 'b', votes: 2 });
-    expect(resolveVote('choice', [d('b'), d('c'), keep], 5)).toEqual({ kind: 'keep' });
-    expect(resolveVote('choice', [d('b'), d('c')], 5)).toEqual({ kind: 'keep' });
-    expect(resolveVote('choice', [c('a'), c('a'), c('a'), keep], 5).kind).toBe('convicted');
-    expect(resolveVote('choice', [c('a'), c('a'), keep], 5).kind).toBe('acquitted');
+  it('slutröstningen: flest röster döms även utan majoritet', () => {
+    // 3 av 8 röstande räcker när ingen annan har lika många.
+    const ballots = [c('a'), c('a'), c('a'), c('b'), c('b'), c('c'), c('d'), c('e')];
+    expect(resolveVote('final', ballots, 8)).toEqual({ kind: 'convicted', target: 'a', votes: 3 });
+  });
+  it('slutröstningen: lika röster eller inga röster = ingen dom', () => {
+    expect(resolveVote('final', [c('a'), c('a'), c('b'), c('b')], 4)).toEqual({ kind: 'undecided', reason: 'tie' });
+    expect(resolveVote('final', [], 4)).toEqual({ kind: 'undecided', reason: 'novotes' });
   });
 });
 
 describe('afterVote', () => {
-  const base = { round: 2, maxRounds: 4, detainedId: 'x', murdererId: 'm' };
-  it('häktning leder till häktningsfasen i samma omgång', () => {
-    expect(afterVote({ kind: 'detain', target: 'b', votes: 2 }, base)).toMatchObject({ phase: 'detention', round: 2, detainedId: 'b' });
+  const base = { round: 2, maxRounds: 5, detainedId: 'x', murdererId: 'm' };
+  it('i omgångarna: häktning eller nästa omgång, aldrig slut på spelet', () => {
+    expect(afterVote({ kind: 'detain', target: 'a', votes: 2 }, base)).toMatchObject({ phase: 'detention', round: 2, detainedId: 'a' });
+    expect(afterVote({ kind: 'keep' }, base)).toMatchObject({ phase: 'play', round: 3, detainedId: 'x', outcome: null });
+    expect(afterVote({ kind: 'none', reason: 'tie' }, { ...base, round: 1 })).toMatchObject({ phase: 'play', round: 2 });
   });
-  it('behåll och frikänd går vidare till nästa omgång med samma häktade', () => {
-    expect(afterVote({ kind: 'keep' }, base)).toMatchObject({ phase: 'play', round: 3, detainedId: 'x' });
-    expect(afterVote({ kind: 'acquitted', target: 'a', votes: 1, needed: 3 }, base)).toMatchObject({ phase: 'play', round: 3 });
+  it('efter omgång 5 kommer slutröstningen, inte avslöjandet', () => {
+    expect(afterVote({ kind: 'keep' }, { ...base, round: 5 })).toMatchObject({ phase: 'vote', round: 6, outcome: null });
+    expect(afterVote({ kind: 'detain', target: 'a', votes: 3 }, { ...base, round: 5 })).toMatchObject({ phase: 'detention', round: 5 });
   });
-  it('rätt dom = gruppen vinner, fel dom = mördaren vinner', () => {
-    expect(afterVote({ kind: 'convicted', target: 'm', votes: 3, needed: 3 }, base)).toMatchObject({ phase: 'reveal', outcome: 'group', convictedId: 'm' });
-    expect(afterVote({ kind: 'convicted', target: 'a', votes: 3, needed: 3 }, base)).toMatchObject({ phase: 'reveal', outcome: 'murderer' });
+  it('slutröstningen avgör: rätt = gruppen, fel = mördaren, lika = mördaren', () => {
+    const fin = { ...base, round: 6 };
+    expect(afterVote({ kind: 'convicted', target: 'm', votes: 3 }, fin)).toMatchObject({ phase: 'reveal', outcome: 'group', convictedId: 'm' });
+    expect(afterVote({ kind: 'convicted', target: 'a', votes: 3 }, fin)).toMatchObject({ phase: 'reveal', outcome: 'murderer', convictedId: 'a' });
+    expect(afterVote({ kind: 'undecided', reason: 'tie' }, fin)).toMatchObject({ phase: 'reveal', outcome: 'murderer', convictedId: null });
+    expect(afterVote({ kind: 'undecided', reason: 'novotes' }, fin)).toMatchObject({ phase: 'reveal', outcome: 'murderer', convictedId: null });
   });
-  it('sista omgången utan dom: mördaren vinner', () => {
-    expect(afterVote({ kind: 'acquitted', target: null, votes: 0, needed: 3 }, { ...base, round: 4 })).toMatchObject({ phase: 'reveal', outcome: 'murderer' });
+  it('ingen väg till avslöjandet före slutröstningen', () => {
+    const results = [{ kind: 'detain', target: 'a', votes: 1 }, { kind: 'keep' }, { kind: 'none', reason: 'tie' }, { kind: 'none', reason: 'novotes' }] as const;
+    for (let round = 1; round <= 5; round++) for (const r of results) expect(afterVote(r, { ...base, round }).phase).not.toBe('reveal');
   });
-  it('värdens nästa-fas', () => {
+});
+
+describe('nextPhase', () => {
+  it('värdens Nästa följer fasordningen; häktningen i sista omgången går till slutröstningen', () => {
     expect(nextPhase('intro')).toBe('play');
     expect(nextPhase('play')).toBe('discuss');
     expect(nextPhase('discuss')).toBe('vote');
-    expect(nextPhase('detention')).toBe('play');
-    expect(nextPhase('vote')).toBeNull();
-    expect(nextPhase('reveal')).toBeNull();
+    expect(nextPhase('detention', 3, 5)).toBe('play');
+    expect(nextPhase('detention', 5, 5)).toBe('vote');
+    expect(nextPhase('vote')).toBe(null);
+    expect(nextPhase('reveal')).toBe(null);
+    expect(nextRound('intro', 0, 5)).toBe(1);
+    expect(nextRound('play', 2, 5)).toBe(2);
+    expect(nextRound('detention', 3, 5)).toBe(4);
+    expect(nextRound('detention', 5, 5)).toBe(6);
   });
 });

@@ -1,5 +1,5 @@
 // "Min profil" som ark ovanpå valfri skärm (fast knapp i GameShell): namn, intro, kännetecken, selfie och
-// den hemliga rollen. Innan spelet startat visas karaktären bakom det valda kännetecknet. Stängs med Stäng
+// den hemliga rollen. Innan spelet startat visas karaktären som servern delat ut (punkt 8). Stängs med Stäng
 // eller Escape.
 import { useEffect, useRef } from 'react';
 import { playerCharacter, playerLabel } from './format';

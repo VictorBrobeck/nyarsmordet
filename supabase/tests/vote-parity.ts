@@ -5,7 +5,7 @@ import { resolveVote } from '../../src/game/rules';
 import type { Ballot, VoteKind } from '../../src/game/types';
 
 const rng = new Rng('parity');
-const kinds: VoteKind[] = ['detain-only', 'choice', 'convict-only'];
+const kinds: VoteKind[] = ['detain-only', 'choice', 'final'];
 const people = ['a', 'b', 'c', 'd'];
 const rows: string[] = [];
 for (let i = 0; i < 400; i++) {
@@ -13,7 +13,7 @@ for (let i = 0; i < 400; i++) {
   const eligible = 4 + Math.floor(rng.next() * 6);
   const n = Math.floor(rng.next() * (eligible + 1));
   const ballots: Ballot[] = Array.from({ length: n }, () => {
-    const actions: Ballot['action'][] = kind === 'detain-only' ? ['detain'] : kind === 'convict-only' ? ['convict'] : ['keep', 'detain', 'convict'];
+    const actions: Ballot['action'][] = kind === 'detain-only' ? ['detain'] : kind === 'final' ? ['convict'] : ['keep', 'detain'];
     const action = rng.pick(actions);
     return action === 'keep' ? { action } : { action, target: rng.pick(people) };
   });

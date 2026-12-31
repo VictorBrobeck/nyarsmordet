@@ -6,6 +6,7 @@ import { StickerMark } from '../ui/StickerMark';
 import { clockOf, fillVictim, inRoom, playerById, playerLabel, victimName, weaponName } from './format';
 import { useGame } from './GameContext';
 import { LineText } from './LineText';
+import { addressLine, storyText } from './story';
 
 /** Selfie (eller kännetecknet), namnet "Victor af Lejonklo" och introt ur världen: titel + kort beskrivning. */
 export function CharacterHead({ c, name, selfie }: { c: Character; name: string; selfie?: string }) {
@@ -38,10 +39,21 @@ export function RoleCardView() {
   const roleLine = role.role === 'murderer' ? t.roleMurderer : role.role === 'accomplice' ? t.roleAccomplice : t.roleInnocent;
   const goal = role.role === 'murderer' ? t.roleMurdererGoal : role.role === 'accomplice' ? t.roleAccompliceGoal : t.roleInnocentGoal;
   const hasFalse = role.lines.some((l) => l.isFalse);
+  const story = idx.world.story;
+  const g = snap.game;
+  const address = addressLine(idx, g, lang);
 
   return (
     <article className="role-card">
       <CharacterHead c={c} name={playerLabel(idx, me)} selfie={selfies[me.id]} />
+
+      {idx.world.meta.intro || story ? (
+        <section className="nm-card story-card" data-testid="story-intro">
+          {idx.world.meta.intro ? <p>{storyText(idx, g, lang, idx.world.meta.intro)}</p> : null}
+          {story ? <p className="strong">{storyText(idx, g, lang, story.intro)}</p> : null}
+          {address ? <p className="story-card__address">{address}</p> : null}
+        </section>
+      ) : null}
 
       <section className={`nm-card role-card__role role-card__role--${role.role}`}>
         <p className="role-card__verdict">{roleLine}</p>
@@ -71,6 +83,7 @@ export function RoleCardView() {
           ))}
         </ul>
         <h3 className="section-title">{t.secret}</h3>
+        {story?.secretHint ? <p className="muted">{storyText(idx, g, lang, story.secretHint)}</p> : null}
         <p>{c.secret.text[lang]}</p>
       </section>
 

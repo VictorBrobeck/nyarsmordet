@@ -5,6 +5,7 @@
 import type { Lang } from '../engine/world';
 import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 import { browserStore, LocalServer, memoryStore, type KeyValueStore } from './local-server';
+import { worldCastPool } from './cast-pool';
 import type { ChangeKind, GameTransport, Unsubscribe } from './transport';
 
 export type Signal = { type: 'changed'; what: ChangeKind } | { type: 'here'; playerId: string } | { type: 'bye'; playerId: string };
@@ -68,7 +69,7 @@ export class LocalTransport implements GameTransport {
   }
 
   async createGame(input: CreateGameInput): Promise<Session> {
-    return this.server.createGame(input);
+    return this.server.createGame({ ...input, cast: input.cast ?? (await worldCastPool(input.worldId)) });
   }
   async joinGame(code: string, name: string, lang: Lang): Promise<Session> {
     return this.write(code.toUpperCase(), 'state', () => this.server.joinGame(code, name, lang));
@@ -97,9 +98,6 @@ export class LocalTransport implements GameTransport {
   }
   async setReady(s: Session, ready: boolean): Promise<void> {
     return this.write(s.code, 'state', () => this.server.setReady(s, ready));
-  }
-  async pickSticker(s: Session, sticker: string | null): Promise<void> {
-    return this.write(s.code, 'state', () => this.server.pickSticker(s, sticker));
   }
   async uploadSelfie(s: Session, dataUrl: string): Promise<void> {
     await this.write(s.code, 'selfies', () => this.server.uploadSelfie(s, dataUrl));

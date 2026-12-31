@@ -28,7 +28,8 @@ function PhaseScreen() {
     case 'discuss':
       return <TimelineScreen />;
     case 'vote':
-      return <VoteScreen />;
+      // Ny omgång = ny röstning (också från omgång 5 direkt till slutröstningen): valen nollställs.
+      return <VoteScreen key={snap.game.round} />;
     case 'detention':
       return <DetentionScreen />;
     case 'reveal':

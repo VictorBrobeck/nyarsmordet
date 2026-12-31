@@ -10,7 +10,7 @@
 // falska markeringar lämnas ut först i fasen 'reveal'; röster räknas utan att lagra vem som röstade på vem
 // i läsbar form.
 import type { Lang } from '../engine/world';
-import type { Ballot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
+import type { Ballot, CastSlot, CreateGameInput, GameSnapshot, RejoinTicket, Reveal, RoleCard, SeedPayload, Session } from '../game/types';
 
 export type Unsubscribe = () => void;
 
@@ -28,7 +28,6 @@ export type GameErrorCode =
   | 'not-found'
   | 'name-taken'
   | 'vote-closed'
-  | 'sticker-taken'
   | 'connected'
   | 'no-player'
   | 'paused'
@@ -79,8 +78,6 @@ export interface GameTransport {
   myRole(s: Session): Promise<RoleCard | null>;
   setLang(s: Session, lang: Lang): Promise<void>;
   setReady(s: Session, ready: boolean): Promise<void>;
-  /** Lobbyn: väljer kännetecken (först till kvarn, sticker-taken om någon annan har det); null ångrar. */
-  pickSticker(s: Session, sticker: string | null): Promise<void>;
   /** Komprimerad JPEG som data-URL (max 512 px, cirka 60 kB). */
   uploadSelfie(s: Session, dataUrl: string): Promise<void>;
   /** Selfies för spelarna i samma spel: spelar-id -> data-URL. */
@@ -100,7 +97,7 @@ export interface GameTransport {
 
   // Värden
   seedCase(s: Session, payload: SeedPayload): Promise<void>;
-  /** Nästa fas: intro -> play -> discuss -> vote; detention -> play (nästa omgång). */
+  /** Nästa fas: intro -> play -> discuss -> vote; detention -> play (nästa omgång), efter sista omgången -> slutröstningen. */
   advance(s: Session): Promise<void>;
   /** Stänger röstningen och tillämpar resultatet (src/game/rules.ts). */
   closeVote(s: Session): Promise<void>;
@@ -130,4 +127,25 @@ export function cleanName(name: string): string {
 export function validName(name: string): boolean {
   const n = cleanName(name);
   return n.length >= 1 && n.length <= NAME_MAX;
+}
+
+/**
+ * Valfri fritext (platsnamn, adress): blanktecken slås ihop och trimmas, tomt blir null. För lång text eller
+ * styrtecken: invalid (samma regler som nm_private.clean_optional i SQL). Texten visas alltid som ren text.
+ */
+export function cleanOptionalText(text: string | null | undefined, max: number): string | null {
+  const t = (text ?? '').replace(/\s+/g, ' ').trim();
+  if (t.length === 0) return null;
+  if ([...t].length > max || /\p{Cc}/u.test(t)) throw new GameError('invalid');
+  return t;
+}
+
+const SLOT_ID = /^[a-z0-9-]{1,40}$/;
+
+/** Karaktärerna servern får dela ut: giltiga id:n, inga dubbletter, och minst ett kännetecken per planerad spelare. */
+export function validCastPool(pool: readonly CastSlot[], plannedPlayers: number): boolean {
+  if (!Array.isArray(pool) || pool.length < plannedPlayers || pool.length > 40) return false;
+  if (!pool.every((c) => typeof c?.charId === 'string' && SLOT_ID.test(c.charId) && typeof c.sticker === 'string' && SLOT_ID.test(c.sticker))) return false;
+  if (new Set(pool.map((c) => c.charId)).size !== pool.length) return false;
+  return new Set(pool.map((c) => c.sticker)).size >= plannedPlayers;
 }

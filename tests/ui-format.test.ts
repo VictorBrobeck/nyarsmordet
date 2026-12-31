@@ -53,10 +53,10 @@ describe('tidslinjen', () => {
 });
 
 describe('röstval', () => {
-  it('visar rätt val per omgångstyp (regel: omgång 1 häktning, sista omgången dom)', () => {
+  it('visar rätt val per omgångstyp (omgång 1 häktning, omgång 2–5 häkta/behåll, dom bara i slutröstningen)', () => {
     expect(actionsFor('detain-only')).toEqual(['detain']);
-    expect(actionsFor('choice')).toEqual(['detain', 'keep', 'convict']);
-    expect(actionsFor('convict-only')).toEqual(['convict']);
+    expect(actionsFor('choice')).toEqual(['detain', 'keep']);
+    expect(actionsFor('final')).toEqual(['convict']);
   });
 
   it('den häktade kan inte häktas igen men kan dömas', () => {

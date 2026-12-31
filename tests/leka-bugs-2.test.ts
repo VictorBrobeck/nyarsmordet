@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { isGameEnded } from '../src/app/game/session';
 import { fillVictim } from '../src/app/game/format';
+import { castFor } from '../src/app/game/case-builder';
 import { startGame, type CaseGenerator } from '../src/app/game/start-game';
 import { generateCase } from '../src/engine/generator';
 import { buildWorldIndex, type World } from '../src/engine/world';
@@ -13,13 +14,16 @@ import { GameError } from '../src/net/transport';
 import silvervik from '../src/worlds/silvervik.json';
 
 const idx = buildWorldIndex(silvervik as unknown as World);
-const gen: CaseGenerator = async (req) =>
-  buildSeed(idx, generateCase(idx, { players: req.playerIds.length, seed: 'leka-2', difficulty: req.difficulty }), req.playerIds);
+// Punkt 8: fallet byggs för de karaktärer servern delat ut (de som saknas i listan får en ledig).
+const gen: CaseGenerator = async (req) => {
+  const cast = castFor(idx, req.players.length > 0 ? req.players : req.playerIds.map((id) => ({ id, name: id, charId: null })), 'leka-2');
+  return buildSeed(idx, generateCase(idx, { players: cast.length, seed: 'leka-2', difficulty: req.difficulty, cast: cast.map((p) => p.charId) }), cast);
+};
 
 describe('Lekas buggar 2', () => {
   it('1: starten använder serverns aktuella spelarlista (den som gick med sist kommer med)', async () => {
     const t = new LocalTransport();
-    const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 6, maxRounds: 3, worldId: 'silvervik' });
+    const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 6, worldId: 'silvervik' });
     for (let i = 1; i < 4; i++) await t.joinGame(host.code, `Gäst ${i}`, 'sv');
     const stale = await t.snapshot(host);
     await t.joinGame(host.code, 'Sist in', 'sv');
@@ -33,7 +37,7 @@ describe('Lekas buggar 2', () => {
 
   it('1: ett nytt försök om någon hann gå med under genereringen', async () => {
     const t = new LocalTransport();
-    const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 6, maxRounds: 3, worldId: 'silvervik' });
+    const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 6, worldId: 'silvervik' });
     for (let i = 1; i < 4; i++) await t.joinGame(host.code, `Gäst ${i}`, 'sv');
     let calls = 0;
     const racy: CaseGenerator = async (req) => {
@@ -79,7 +83,7 @@ describe('Lekas buggar 2', () => {
 
   it('5: samma namn kan inte gå med två gånger (trim, stora/små bokstäver)', async () => {
     const t = new LocalTransport();
-    const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 8, maxRounds: 3, worldId: 'silvervik' });
+    const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 8, worldId: 'silvervik' });
     await t.joinGame(host.code, 'Linn', 'sv');
     await expect(t.joinGame(host.code, 'LINN', 'sv')).rejects.toMatchObject({ code: 'name-taken' });
     await expect(t.joinGame(host.code, '  linn ', 'en')).rejects.toMatchObject({ code: 'name-taken' });

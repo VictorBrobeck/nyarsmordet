@@ -38,6 +38,8 @@ export interface GameContextValue {
 }
 
 const Ctx = createContext<GameContextValue | null>(null);
+/** Kontexten själv, för tester som renderar en skärmdel utan transport (tests/place-address.test.ts). */
+export const GameContextForTests = Ctx;
 
 export function useGame(): GameContextValue {
   const v = useContext(Ctx);

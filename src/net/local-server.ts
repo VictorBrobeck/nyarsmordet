@@ -3,13 +3,15 @@
 // Detta är INTE en säkerhetsgräns: allt ligger i samma webbläsare. Semantiken är däremot densamma, så att
 // skärmarna beter sig likadant mot båda transporterna.
 import type { Lang } from '../engine/world';
-import { afterVote, eligibleVoters, isBallotAllowed, nextPhase, resolveVote, voteKind } from '../game/rules';
+import { afterVote, eligibleVoters, isBallotAllowed, nextPhase, nextRound, resolveVote, voteKind } from '../game/rules';
 import { queryKey } from '../game/queries';
 import {
+  ADDRESS_MAX,
   DEFAULT_DURATIONS,
-  MAX_ROUNDS,
-  MIN_ROUNDS,
+  PLACE_MAX,
+  ROUNDS,
   type Ballot,
+  type CastSlot,
   type CreateGameInput,
   type Detention,
   type ForcedCardTable,
@@ -26,7 +28,7 @@ import {
   type VoteResult,
 } from '../game/types';
 import { randomId } from '../game/seed';
-import { CODE_RE, cleanName, CONNECTED_MS, GameError, nameKey, randomCode, REJOIN_TTL_MS, SELFIE_MAX_CHARS, validName } from './transport';
+import { CODE_RE, cleanName, cleanOptionalText, CONNECTED_MS, GameError, nameKey, randomCode, REJOIN_TTL_MS, SELFIE_MAX_CHARS, validCastPool, validName } from './transport';
 
 export interface KeyValueStore {
   get(key: string): string | null;
@@ -118,6 +120,11 @@ interface ServerGame {
   reveal: Omit<Reveal, 'falseEntryIds'> | null;
   pausedAt?: number | null;
   rejoins?: ServerRejoin[];
+  /** Punkt 5: värdens platsnamn och adress (null = världens namn / ingen adress). */
+  place?: string | null;
+  address?: string | null;
+  /** Punkt 8: karaktärerna servern delar ut, en per kännetecken. */
+  castPool?: CastSlot[];
 }
 
 const PREFIX = 'nm.local.';
@@ -134,10 +141,14 @@ export class LocalServer {
   createGame(input: CreateGameInput): Session {
     if (!validName(input.name)) throw new GameError('bad-name');
     if (!Number.isInteger(input.plannedPlayers) || input.plannedPlayers < 4 || input.plannedPlayers > 16) throw new GameError('invalid');
-    if (!Number.isInteger(input.maxRounds) || input.maxRounds < MIN_ROUNDS || input.maxRounds > MAX_ROUNDS) throw new GameError('invalid');
+    // Samma kontroller som nm_create_game (20261231100000_final_vote.sql).
+    const place = cleanOptionalText(input.place, PLACE_MAX);
+    const address = cleanOptionalText(input.address, ADDRESS_MAX);
+    const castPool = input.cast ?? [];
+    if (!validCastPool(castPool, input.plannedPlayers)) throw new GameError('invalid');
     let code = randomCode();
     for (let i = 0; this.store.get(gameKey(code)) && i < 50; i++) code = randomCode();
-    const host: ServerPlayer = this.newPlayer(input.name, input.lang, true);
+    const host: ServerPlayer = { ...this.newPlayer(input.name, input.lang, true), ...dealCharacter(castPool, []) };
     const game: ServerGame = {
       id: randomId(8),
       code,
@@ -145,7 +156,7 @@ export class LocalServer {
       hostToken: randomId(),
       phase: 'lobby',
       round: 0,
-      maxRounds: input.maxRounds,
+      maxRounds: ROUNDS,
       plannedPlayers: input.plannedPlayers,
       durations: { ...DEFAULT_DURATIONS, ...input.durations },
       phaseStartedAt: null,
@@ -165,6 +176,9 @@ export class LocalServer {
       reveal: null,
       pausedAt: null,
       rejoins: [],
+      place,
+      address,
+      castPool: castPool.map((c) => ({ charId: c.charId, sticker: c.sticker })),
     };
     this.save(game);
     return { gameId: game.id, code, playerId: host.id, playerToken: host.token, hostToken: game.hostToken };
@@ -178,7 +192,10 @@ export class LocalServer {
     if (g.phase !== 'lobby') throw new GameError('started');
     if (g.players.some((p) => nameKey(p.name) === nameKey(name))) throw new GameError('name-taken');
     if (g.players.length >= g.plannedPlayers) throw new GameError('full');
-    const p = this.newPlayer(name, lang, false);
+    // Punkt 8: servern delar ut karaktären (och därmed kännetecknet) på måfå, unikt per spel.
+    const dealt = dealCharacter(g.castPool ?? [], g.players);
+    if (!dealt.charId) throw new GameError('full');
+    const p = { ...this.newPlayer(name, lang, false), ...dealt };
     this.save({ ...g, players: [...g.players, p] });
     return { gameId: g.id, code: c, playerId: p.id, playerToken: p.token };
   }
@@ -279,16 +296,6 @@ export class LocalServer {
     this.mutate(s, (g, me) => ({ ...g, players: g.players.map((p) => (p.id === me.id ? { ...p, ready } : p)) }));
   }
 
-  /** Samma regler som nm_pick_sticker: bara i lobbyn, först till kvarn, null ångrar. */
-  pickSticker(s: Session, sticker: string | null): void {
-    if (sticker !== null && !/^[a-z0-9-]{1,40}$/.test(sticker)) throw new GameError('invalid');
-    this.mutate(s, (g, me) => {
-      if (g.phase !== 'lobby') throw new GameError('started');
-      if (sticker !== null && g.players.some((p) => p.id !== me.id && p.sticker === sticker)) throw new GameError('sticker-taken');
-      return { ...g, players: g.players.map((p) => (p.id === me.id ? { ...p, sticker } : p)) };
-    });
-  }
-
   uploadSelfie(s: Session, dataUrl: string): void {
     if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(dataUrl) || dataUrl.length > SELFIE_MAX_CHARS) throw new GameError('invalid');
     const g = this.load(s.code);
@@ -377,9 +384,13 @@ export class LocalServer {
       const ids = new Set(g.players.map((p) => p.id));
       const assigned = new Set(payload.assignments.map((a) => a.playerId));
       if (assigned.size !== ids.size || ![...ids].every((id) => assigned.has(id))) throw new GameError('invalid');
-      // Ett val ur lobbyn får inte ändras (samma som nm_host_seed).
-      const picked = new Map(g.players.map((p) => [p.id, p.sticker]));
-      if (payload.assignments.some((a) => (picked.get(a.playerId) ?? a.sticker) !== a.sticker)) throw new GameError('invalid');
+      // Karaktären servern delat ut får inte ändras (samma som nm_host_seed).
+      const dealt = new Map(g.players.map((p) => [p.id, p]));
+      for (const a of payload.assignments) {
+        const p = dealt.get(a.playerId);
+        if (!p || (p.charId !== null && p.charId !== a.charId) || (p.sticker !== null && p.sticker !== a.sticker)) throw new GameError('invalid');
+      }
+      if (new Set(payload.assignments.map((a) => a.sticker)).size !== payload.assignments.length) throw new GameError('invalid');
       for (const sec of payload.secrets) {
         this.store.set(secretKey(g.code, sec.playerId), JSON.stringify({ role: sec.role, forced: sec.forced }));
       }
@@ -401,9 +412,9 @@ export class LocalServer {
 
   advance(s: Session): void {
     this.mutateHost(s, (g) => {
-      const next = nextPhase(g.phase);
+      const next = nextPhase(g.phase, g.round, g.maxRounds);
       if (!next) throw new GameError('bad-phase');
-      const round = next === 'play' ? g.round + 1 : g.round;
+      const round = nextRound(g.phase, g.round, g.maxRounds);
       return { ...this.resumed(g), phase: next, round, phaseStartedAt: this.now() };
     });
   }
@@ -575,5 +586,15 @@ function publicGame(g: ServerGame): PublicGame {
     outcome: g.phase === 'reveal' ? g.outcome : null,
     convictedId: g.phase === 'reveal' ? g.convictedId : null,
     pausedAt: g.pausedAt ?? null,
+    place: g.place ?? null,
+    address: g.address ?? null,
   };
+}
+
+/** Punkt 8: en ledig karaktär på måfå, vars kännetecken ingen annan i spelet har (samma som nm_private.deal). */
+function dealCharacter(pool: readonly CastSlot[], players: readonly { charId: string | null; sticker: string | null }[]): { charId: string | null; sticker: string | null } {
+  const used = new Set(players.map((p) => p.sticker));
+  const free = pool.filter((c) => !used.has(c.sticker));
+  const pick = free[Math.floor(Math.random() * free.length)];
+  return pick ? { charId: pick.charId, sticker: pick.sticker } : { charId: null, sticker: null };
 }

@@ -1,8 +1,9 @@
 // Victor 13:50 (30 dec): en spelare kan alltid komma tillbaka (B21) och värden kan pausa (B22). Samma regler
 // som supabase/migrations/20261230140000_rejoin_pause.sql (SQL-motsvarigheten: supabase/tests/rejoin-pause.sql).
+import { dealt } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { phaseRemaining, totalElapsed } from '../src/app/game/format';
-import type { RejoinTicket, RoleCard, SeedPayload, Session } from '../src/game/types';
+import type { PublicPlayer, RejoinTicket, RoleCard, SeedPayload, Session } from '../src/game/types';
 import { DEFAULT_DURATIONS } from '../src/game/types';
 import { LocalTransport, memorySignals } from '../src/net/local';
 import { memoryStore } from '../src/net/local-server';
@@ -10,17 +11,18 @@ import { CONNECTED_MS, REJOIN_TTL_MS } from '../src/net/transport';
 
 const VOTE_MS = DEFAULT_DURATIONS.vote * 1000;
 
-function seedFor(ids: readonly string[]): SeedPayload {
+function seedFor(players: readonly PublicPlayer[]): SeedPayload {
+  const ids = players.map((p) => p.id);
   const murderer = ids[ids.length - 1] as string;
   const role = (i: number): RoleCard => ({
-    charId: `c${i}`,
+    charId: players[i]?.charId ?? `c${i}`,
     role: ids[i] === murderer ? 'murderer' : 'innocent',
     lines: [{ id: `L${i}`, room: 'hall', from: 100, to: 110, text: { sv: `rad ${i}`, en: `line ${i}` } }],
   });
   return {
     seed: 's',
     victimId: 'offer',
-    assignments: ids.map((playerId, i) => ({ playerId, charId: `c${i}`, sticker: `s${i}` })),
+    assignments: dealt(players),
     secrets: ids.map((playerId, i) => ({ playerId, role: role(i), forced: {} })),
     murdererId: murderer,
     falseLineIds: [],
@@ -31,11 +33,11 @@ function seedFor(ids: readonly string[]): SeedPayload {
 async function startedGame() {
   let clock = 1_000_000;
   const t = new LocalTransport(memoryStore(), memorySignals(), () => clock);
-  const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 4, maxRounds: 5, worldId: 'silvervik' });
+  const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: 4, worldId: 'silvervik' });
   const guests = [];
   for (const name of ['Linn', 'Grace', 'Hack']) guests.push(await t.joinGame(host.code, name, 'sv'));
   const all: Session[] = [host, ...guests];
-  await t.seedCase(host, seedFor(all.map((s) => s.playerId)));
+  await t.seedCase(host, seedFor((await t.snapshot(host)).players));
   await t.advance(host); // intro -> play
   const tick = (ms: number) => (clock += ms);
   /** Alla utom `gone` hör av sig, och klockan går så länge att `gone` räknas som frånkopplad. */
@@ -144,7 +146,7 @@ describe('paus (B22)', () => {
     await expect(t.setPaused(guests[0], false)).rejects.toMatchObject({ code: 'forbidden' });
     expect((await t.snapshot(guests[1])).game.pausedAt).not.toBeNull();
     const lobby = new LocalTransport();
-    const h = await lobby.createGame({ name: 'V', lang: 'sv', plannedPlayers: 4, maxRounds: 5, worldId: 'silvervik' });
+    const h = await lobby.createGame({ name: 'V', lang: 'sv', plannedPlayers: 4, worldId: 'silvervik' });
     await expect(lobby.setPaused(h, true)).rejects.toMatchObject({ code: 'bad-phase' });
   });
 

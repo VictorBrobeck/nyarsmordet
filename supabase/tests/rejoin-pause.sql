@@ -4,7 +4,7 @@ begin;
 create temp table t_s (k text primary key, v jsonb) on commit drop;
 grant all on t_s to anon;
 set local role anon;
-insert into t_s values ('host', public.nm_create_game('Värd', 'sv', 4, 5, 'silvervik', '{"intro":240,"play":60,"discuss":180,"vote":60,"detention":60}'));
+insert into t_s values ('host', public.nm_create_game('Värd', 'sv', 4, 'silvervik', '{"intro":240,"play":60,"discuss":180,"vote":60,"detention":60}', '', '', (select jsonb_agg(jsonb_build_object('charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 16) k)));
 insert into t_s select 'p' || i, public.nm_join_game((select v ->> 'code' from t_s where k = 'host'), 'Gäst ' || i, 'sv') from generate_series(1, 3) i;
 
 do $$
@@ -25,7 +25,7 @@ begin
       '{}'::jsonb);
   end loop;
   perform public.nm_host_seed(ht, jsonb_build_object('seed', 't', 'victimId', 'v', 'murdererId', pid[4], 'falseLineIds', '[]'::jsonb,
-    'assignments', (select jsonb_agg(jsonb_build_object('playerId', pid[k], 'charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 4) k),
+    'assignments', (select jsonb_agg(jsonb_build_object('playerId', p ->> 'id', 'charId', p ->> 'charId', 'sticker', p ->> 'sticker')) from jsonb_array_elements(public.nm_get_state(tok[1]) -> 'players') p),
     'reveal', '{}'::jsonb));
   perform public.nm_host_advance(ht); -- intro -> play
   perform public.nm_add_line(tok[2], 'L2-1');
@@ -172,7 +172,7 @@ end $$;
 -- Lobbyn går inte att pausa, och anon når inte tabellen.
 do $$
 declare
-  h jsonb := public.nm_create_game('V', 'sv', 4, 5, 'silvervik', '{}'::jsonb);
+  h jsonb := public.nm_create_game('V', 'sv', 4, 'silvervik', '{}'::jsonb, '', '', (select jsonb_agg(jsonb_build_object('charId', 'c' || k, 'sticker', 's' || k)) from generate_series(1, 16) k));
 begin
   begin
     perform public.nm_host_set_paused(h ->> 'hostToken', true);

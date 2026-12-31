@@ -38,7 +38,7 @@ async function placeSticker(s: StickerInfo, key: string, crown: Crown): Promise<
 }
 
 export function SelfieEditor({ onDone }: SelfieEditorProps) {
-  const { t, lang, idx, role, me, transport, session, act, busy } = useGame();
+  const { t, lang, idx, role, me, snap, transport, session, act, busy } = useGame();
   const [photo, setPhoto] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Placed[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -57,6 +57,8 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
   const { videoRef, status } = useCamera(photo === null);
   const c = role ? idx.characters.get(role.charId) : undefined;
   const own = c ? propSticker(c) : undefined;
+  // Punkt 9: rekvisita som är någon annans kännetecken i det här spelet är reserverad och går inte att välja.
+  const reserved = new Set(snap.players.filter((p) => p.id !== me.id && p.sticker && p.sticker !== own).map((p) => p.sticker as string));
   // Frisyren nycklas efter karaktärens id (Vizors hair/<characterId>.png); platshållare när bilden saknas.
   const charId = c?.id;
   const anchors = charId ? hairAnchors(charId) : undefined;
@@ -234,7 +236,8 @@ export function SelfieEditor({ onDone }: SelfieEditorProps) {
             t={t}
             lang={lang}
             own={own}
-            onPick={(s) => void pick(s)}
+            reserved={reserved}
+            onPick={(s) => (reserved.has(s.id) ? undefined : void pick(s))}
             hair={charId && !placed.some((p) => isHairId(p.id)) ? hairId(charId) : null}
             onPickHair={pickHair}
             hasSelection={Boolean(selected && placed.some((p) => p.key === selected))}

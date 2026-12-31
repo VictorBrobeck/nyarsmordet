@@ -14,7 +14,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 async function setup(n = 4) {
   const t = new LocalTransport();
-  const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: n, maxRounds: 3, worldId: 'silvervik' });
+  const host = await t.createGame({ name: 'Värd', lang: 'sv', plannedPlayers: n, worldId: 'silvervik' });
   const others: Session[] = [];
   for (let i = 1; i < n; i++) others.push(await t.joinGame(host.code, `Gäst ${i}`, i % 2 ? 'en' : 'sv'));
   return { t, host, all: [host, ...others] };
@@ -23,8 +23,10 @@ async function setup(n = 4) {
 async function seeded(n = 4) {
   const s = await setup(n);
   const snap = await s.t.snapshot(s.host);
-  const c = generateCase(idx, { players: n, seed: 'flow-1' });
-  await s.t.seedCase(s.host, buildSeed(idx, c, snap.players.map((p) => p.id)));
+  // Punkt 8: fallet byggs för de karaktärer servern delat ut.
+  const cast = snap.players.map((p) => ({ id: p.id, name: p.name, charId: p.charId as string }));
+  const c = generateCase(idx, { players: n, seed: 'flow-1', cast: cast.map((p) => p.charId) });
+  await s.t.seedCase(s.host, buildSeed(idx, c, cast));
   return s;
 }
 
@@ -102,15 +104,25 @@ describe('LocalTransport', () => {
       code: 'forbidden',
     });
     await t.advance(host);
-    await t.advance(host); // vote, omgång 2: tre val
+    await t.advance(host); // vote, omgång 2: häkta annan eller behåll (ingen dom mitt i spelet)
     await expect(t.vote(all[3] as Session, { action: 'keep' })).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(t.vote(host, { action: 'convict', target })).rejects.toMatchObject({ code: 'invalid' });
     for (const s of all.slice(0, 3)) await t.vote(s, { action: 'keep' });
     await t.closeVote(host);
     snap = await t.snapshot(host);
     expect(snap.game).toMatchObject({ phase: 'play', round: 3, detainedId: target });
 
-    await t.advance(host);
-    await t.advance(host); // vote, sista omgången: bara dom
+    for (let round = 3; round <= 5; round++) {
+      await t.advance(host);
+      await t.advance(host); // vote
+      await t.closeVote(host); // inga röster: behåll
+    }
+    snap = await t.snapshot(host);
+    // Efter omgång 5: slutröstningen, inte avslöjandet.
+    expect(snap.game).toMatchObject({ phase: 'vote', round: 6 });
+    expect(snap.vote).toMatchObject({ kind: 'final', eligible: 3 });
+    await expect(t.vote(host, { action: 'detain', target })).rejects.toMatchObject({ code: 'invalid' });
+    await expect(t.vote(all[3] as Session, { action: 'convict', target })).rejects.toMatchObject({ code: 'forbidden' });
     const roles = await Promise.all(all.map((s) => t.myRole(s)));
     const murderer = all[roles.findIndex((r) => r?.role === 'murderer')] as Session;
     for (const s of all.filter((x) => x.playerId !== target)) await t.vote(s, { action: 'convict', target: murderer.playerId });

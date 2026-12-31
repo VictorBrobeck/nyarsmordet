@@ -60,9 +60,6 @@ export class BridgeTransport implements GameTransport {
   setReady(s: Session, ready: boolean): Promise<void> {
     return this.call('setReady', s, ready);
   }
-  pickSticker(s: Session, sticker: string | null): Promise<void> {
-    return this.call('pickSticker', s, sticker);
-  }
   uploadSelfie(s: Session, dataUrl: string): Promise<void> {
     return this.call('uploadSelfie', s, dataUrl);
   }

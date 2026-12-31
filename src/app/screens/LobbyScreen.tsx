@@ -1,41 +1,27 @@
-// Lobbyn: stor spelkod, delbar länk, språkval, val av kännetecken (först till kvarn) och de anslutna med sitt
-// kännetecken och namn. Värden startar spelet: klienten genererar fallet för de valda karaktärerna i en Worker,
-// laddar upp det och släpper det sedan ur minnet (PLAN 2). Den som inte valt får ett ledigt kännetecken.
-import { useEffect, useRef, useState } from 'react';
+// Lobbyn: stor spelkod, delbar länk, språkval, karaktären servern delat ut (punkt 8, 31 dec: spelarna väljer
+// inte själva) och de anslutna med sitt kännetecken och namn. Värden startar spelet: klienten genererar fallet
+// för de utdelade karaktärerna i en Worker, laddar upp det och släpper det sedan ur minnet (PLAN 2).
+import { useState } from 'react';
 import { DIFFICULTIES, type Difficulty } from '../../engine/types';
 import { MIN_PLAYERS } from '../../engine/world';
-import { AttributePicker } from '../game/AttributePicker';
-import { ConfirmSheet } from '../game/ConfirmSheet';
-import { playerLabel } from '../game/format';
+import { charTitle, playerCharacter, playerLabel } from '../game/format';
 import { GameShell } from '../game/GameShell';
 import { useGame } from '../game/GameContext';
 import { generateInWorker } from '../game/host-case';
 import { startGame } from '../game/start-game';
 import { joinLink } from '../game/links';
-import { loadProfile } from '../game/profile';
 import { LangSwitch } from '../ui/LangSwitch';
 import { PlayerChip } from '../ui/PlayerChip';
 
 export function LobbyScreen() {
   const { t, lang, setLang, snap, me, idx, isHost, online, transport, session, act, busy } = useGame();
-  const [confirming, setConfirming] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const { game, players } = snap;
   const enough = players.length >= MIN_PLAYERS;
-  const unpicked = players.filter((p) => !p.sticker).length;
-
-  // Förra spelets kännetecken väljs en gång när lobbyn öppnas, om det är ledigt (går att byta).
-  const autoPicked = useRef(false);
-  useEffect(() => {
-    if (autoPicked.current) return;
-    autoPicked.current = true;
-    const saved = loadProfile().sticker;
-    if (!saved || me.sticker || players.some((p) => p.sticker === saved)) return;
-    void transport.pickSticker(session, saved).catch(() => undefined);
-  }, [me.sticker, players, transport, session]);
+  const mine = playerCharacter(idx, me);
 
   const start = async () => {
     setGenerating(true);
@@ -63,16 +49,14 @@ export function LobbyScreen() {
         ? enough
           ? t.nowLobbyHostReady
           : t.nowLobbyHostFew(players.length)
-        : me.sticker
-          ? t.nowLobbyPlayer
-          : t.nowLobbyPick;
+        : t.nowLobbyPlayer;
 
   return (
     <GameShell
       now={now}
       primary={
         isHost
-          ? { label: generating ? t.generating : t.start, onClick: () => (unpicked > 0 ? setConfirming(true) : void start()), disabled: !enough || busy || generating }
+          ? { label: generating ? t.generating : t.start, onClick: () => void start(), disabled: !enough || busy || generating }
           : null
       }
       secondary={[isHost ? { label: copied ? t.linkCopied : t.copyLink, onClick: () => void copy() } : null]}
@@ -87,7 +71,15 @@ export function LobbyScreen() {
 
       <LangSwitch lang={lang} label={t.langLabel} onChange={setLang} />
 
-      <AttributePicker />
+      {mine ? (
+        <section className="nm-card dealt-card" aria-labelledby="dealt-title" data-testid="dealt-character">
+          <h2 id="dealt-title" className="section-title">
+            {t.dealtTitle}
+          </h2>
+          <PlayerChip name={playerLabel(idx, me)} sub={charTitle(idx, me.charId, lang)} sticker={me.sticker} />
+          <p className="muted">{t.dealtHint}</p>
+        </section>
+      ) : null}
 
       {isHost ? (
         <section className="nm-card">
@@ -127,18 +119,6 @@ export function LobbyScreen() {
           ))}
         </ul>
       </section>
-      {confirming ? (
-        <ConfirmSheet
-          question={t.unpickedQuestion(unpicked)}
-          confirmLabel={t.startAnywayLobby}
-          cancelLabel={t.wait}
-          onConfirm={() => {
-            setConfirming(false);
-            void start();
-          }}
-          onCancel={() => setConfirming(false)}
-        />
-      ) : null}
     </GameShell>
   );
 }

@@ -35,3 +35,8 @@ export function caseFor(w: TestWorld, players: number, seed: number): GeneratedC
   }
   return c;
 }
+
+/** Punkt 8: servern har delat ut karaktärerna; syntetiska fall i testerna måste använda just dem. */
+export function dealt(players: readonly { id: string; charId: string | null; sticker: string | null }[]): { playerId: string; charId: string; sticker: string }[] {
+  return players.map((p) => ({ playerId: p.id, charId: p.charId as string, sticker: p.sticker as string }));
+}
