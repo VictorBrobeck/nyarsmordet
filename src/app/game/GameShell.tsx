@@ -106,7 +106,7 @@ export function GameShell({ now, title, primary, secondary = [], barNote, childr
           {isHost ? (
             <button
               type="button"
-              className="nm-button-secondary game-meta__role"
+              className="nm-button-secondary game-meta__role game-meta__pause"
               aria-pressed={paused}
               disabled={busy}
               onClick={() => void act(() => transport.setPaused(session, !paused))}

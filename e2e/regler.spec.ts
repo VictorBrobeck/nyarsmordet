@@ -1,12 +1,13 @@
 // Reglerna och storyn från 30–31 dec i webbläsaren (390 × 844): klockan per omgång och ångbåtsvisslan i sista
 // omgången, röstbannern högst upp (täcker varken NU-raden eller innehållet), obligatorisk slutröstning efter
-// omgång 5, utdelade karaktärer och reserverade rekvisita i selfiebrickan. Skärmdumpar i test-results/regler/.
+// omgång 5, utdelade karaktärer och reserverade rekvisita i selfiebrickan. Skärmdumpar i test-results/regler/ (390 × 844).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { startFromLobby } from './lobby';
 
 const DIR = 'test-results/regler';
 const N = 4;
 const shot = (p: Page, name: string) => p.screenshot({ path: `${DIR}/${name}.png` });
+test.use({ viewport: { width: 390, height: 844 } });
 
 /** a ligger helt ovanför b (ingen överlappning). */
 async function above(a: Locator, b: Locator): Promise<void> {
@@ -85,6 +86,9 @@ test('klockan, båtsignalen, röstbannern, slutröstningen och reserverade rekvi
     el.scrollLeft = el.scrollWidth;
   });
   await page.waitForTimeout(200);
+  // v7: Pausa (värden) skärs inte av under NU-raden; sidan ryms utan att scrolla.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+  await above(page.locator('.screen__top'), page.getByRole('button', { name: 'Pausa' }));
   await shot(page, 'selfiebricka-reserverad');
   await page.getByRole('button', { name: 'Klar med selfien' }).click();
   for (const p of guests) {
@@ -159,6 +163,12 @@ test('klockan, båtsignalen, röstbannern, slutröstningen och reserverade rekvi
   await above(page.locator('.now-row'), banner);
   await above(banner, page.locator('.screen__title'));
   await noSideScroll(page);
+  // v7: storykortet går att läsa, helt ovanför knappraden, både överst och när det scrollas fram.
+  await above(page.getByTestId('final-story'), page.locator('.action-bar'));
+  await page.getByTestId('final-story').evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+  await page.waitForTimeout(150);
+  await above(page.getByTestId('final-story'), page.locator('.action-bar'));
+  await toTop(page);
   await shot(page, 'slutrostning');
 
   // Flest röster döms (ingen majoritet krävs): 2 på Linn, 1 på Grace, Hack röstar inte.

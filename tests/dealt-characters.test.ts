@@ -117,7 +117,11 @@ describe('karaktären delas ut av servern', () => {
     const { t, host } = await lobby(4);
     const snap = await t.snapshot(host);
     const mine = new Set(snap.players.map((p) => p.charId));
-    const other = [...selectableCharacters(idx).values()].find((c) => !mine.has(c.id)) as Character;
+    // Byteskaraktären är inte utdelad och delar inget kännetecken med de andra utdelade, så det enda som
+    // stoppar bytet är serverns regel och inte validCast i generatorn.
+    const keptStickers = new Set(snap.players.slice(1).map((p) => propSticker(idx.characters.get(p.charId as string) as Character)));
+    const other = [...selectableCharacters(idx)].find(([s, c]) => !mine.has(c.id) && !keptStickers.has(s))?.[1] as Character;
+    expect(other).toBeDefined();
     const swapped = snap.players.map((p, i) => ({ id: p.id, name: p.name, charId: i === 0 ? other.id : (p.charId as string) }));
     const c = generateCase(idx, { players: 4, seed: 'swap', cast: swapped.map((p) => p.charId) });
     await expect(t.seedCase(host, buildSeed(idx, c, swapped))).rejects.toMatchObject({ code: 'invalid' });

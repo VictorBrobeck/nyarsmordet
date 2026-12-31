@@ -86,11 +86,11 @@ test('selfie med huvudram: kameravy, glasögon och hatt', async ({ page }) => {
   expect((hatBox?.y ?? 0) + (hatBox?.height ?? 0)).toBeGreaterThan((hairBox?.y ?? 0) + 0.1 * (hairBox?.height ?? 0));
   await shot(page, '05-frisyr-och-hog-hatt');
   await page.screenshot({ path: 'test-results/hair/baron-frisyr-hog-hatt.png' });
-  // Det riktiga fotot (V1): ca 400 px högt, och fotot, märkesraden med Justera, Ta om och Klar syns utan scroll
-  // i 390 × 844.
+  // Det riktiga fotot (V1): ca 400 px högt (värden, med Pausa i fasraden, ca 360 px, v7), och fotot, märkesraden
+  // med Justera, Ta om och Klar syns utan scroll i 390 × 844.
   await expect(page.locator('.selfie-stage__photo')).toHaveAttribute('src', /^data:image\/jpeg/);
   const stage = await page.locator('.selfie-stage').boundingBox();
-  expect(stage?.height ?? 0).toBeGreaterThan(380);
+  expect(stage?.height ?? 0).toBeGreaterThan(350);
   const vh = page.viewportSize()?.height ?? 0;
   const tray = await page.locator('.tray').boundingBox();
   const bar = await page.locator('.action-bar').boundingBox();

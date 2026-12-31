@@ -285,8 +285,9 @@ select {
 }
 
 /* Den fasta foten får inte täcka det som scrollas fram (fokus, scrollIntoView). */
+/* v7: foten mäts i GameShell (--nm-action-bar-h), så att t.ex. storykortet i slutröstningen inte hamnar under knapparna. */
 :root:has(.action-bar) {
-  scroll-padding-bottom: 80px;
+  scroll-padding-bottom: calc(var(--nm-action-bar-h, 136px) + 16px);
 }
 
 /* V4: den fasta NU-raden (höjden mäts i GameShell som --nm-top-h) får inte täcka det som scrollas fram. */
@@ -300,12 +301,8 @@ select {
   scroll-margin-top: calc(var(--nm-top-h, 113px) + 8px);
 }
 
-:root:has(.action-bar__row) {
-  scroll-padding-bottom: 136px;
-}
-
 :root:has(.selfie-stage--photo) {
-  scroll-padding-bottom: 148px;
+  scroll-padding-bottom: max(148px, calc(var(--nm-action-bar-h, 136px) + 16px));
 }
 
 /* En primärhandling per vy, längst ner, nåbar utan scroll. */
@@ -733,6 +730,12 @@ button:disabled {
   width: min(100%, 324px, calc((100dvh - 440px) * 0.75));
   min-width: 210px;
   margin-inline: auto;
+}
+
+/* v7: värdens knapp Pausa bryter fasraden till två rader (ca 40 px till). Utan det avdraget blev sidan för hög,
+   scrollade och Pausa/Gäster skars av under NU-raden. */
+.screen:has(.game-meta__pause) .selfie-stage--photo {
+  width: min(100%, 324px, calc((100dvh - 480px) * 0.75));
 }
 
 .face-frame {
